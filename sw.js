@@ -1,8 +1,9 @@
-const CACHE = "pim-v138";
+const CACHE = "pim-v139";
 const FILES = ["./", "index.html", "questions.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "img/kin.webp", "img/dyn1.webp"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // Κάθε αρχείο ξεχωριστά: αν λείπει ένα (404), η εγκατάσταση του service worker ΔΕΝ αποτυγχάνει (χρειάζεται για push και offline).
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
