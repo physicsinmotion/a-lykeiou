@@ -471,7 +471,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v151";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v153";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -536,7 +536,7 @@ function kinMenu(){clearTimer();setBg("kin");const kin=LEVELS.find(l=>l.id==="ki
     if(c.k==="all")return start(kin,null);
     start({...kin,title:"Κινηματική · "+c.n,qs:kin.qs.filter(q=>q.sub===c.k),pk:"kin:"+c.k,sub:c.k,numId:"kin_"+c.k,nn:c.nn},null)})});
 }
-const DSUB=[{k:"comp",n:"Σύνθεση Δυνάμεων",d:"Συνισταμένη, συγγραμμικές δυνάμεις",e:"📐",g:"#d11fa8,#ff7a18",nn:2},{k:"newt",n:"Νόμοι Νεύτωνα",d:"Αδράνεια, ΣF = m·α, βάρος",e:"🍏",g:"#2f6fdc,#4cd9a0",nn:3},{k:"fall",n:"Ελεύθερη Πτώση",d:"α = g, u = g·t, h = ½·g·t²",e:"🪶",g:"#6a2cff,#2f6fdc",nn:3},{k:"all",n:"Συνδυαστικές",d:"Όλα μαζί",e:"🎯",g:"#ff7a18,#ffc857"}];
+const DSUB=[{k:"comp",n:"Σύνθεση Δυνάμεων",d:"Συνισταμένη, συγγραμμικές δυνάμεις",e:"📐",g:"#d11fa8,#ff7a18",nn:2},{k:"newt",n:"Νόμοι Νεύτωνα",d:"Αδράνεια, ΣF = m·α, βάρος",e:"🍏",g:"#2f6fdc,#4cd9a0",nn:3},{k:"fall",n:"Ελεύθερη Πτώση",d:"α = g, u = g·t, y = ½·g·t²",e:"🪶",g:"#6a2cff,#2f6fdc",nn:3},{k:"all",n:"Συνδυαστικές",d:"Όλα μαζί",e:"🎯",g:"#ff7a18,#ffc857"}];
 function dynMenu(){clearTimer();setBg("dyn1");const dyn=LEVELS.find(l=>l.id==="dyn1"),pr=prog();
   $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">${ICONS.dyn1}</span></div><h1>Δυναμική</h1><p>Διάλεξε τι θέλεις να δουλέψεις. Στις Συνδυαστικές παίζουν όλα μαζί.</p><div class="tgrid">`+
   DSUB.map((c,i)=>{const r=pr[c.k==="all"?"dyn1":"dyn1:"+c.k],n=c.k==="all"?dyn.qs.length:dyn.qs.filter(q=>q.sub===c.k).length;return `<button class="tile" data-k="${c.k}" style="--g:linear-gradient(135deg,${c.g});--i:${i}"><span class="tw">${c.e}</span><span class="ts">${stars(r?r.stars:0)}</span><span class="tb"><b>${esc(c.n)}</b><small>${esc(c.d)} · ${n} ερωτήσεις${r?" · Καλύτερο "+r.best+"/20":""}</small></span></button>`}).join("")+`</div>`;
@@ -1790,7 +1790,7 @@ function scene(q,lv){const s=q.sc||auto(q.q)||lv.sc,c=(d,e,a,i)=>`<div class="sc
   case"const":return c("3.5s","linear");
   case"acc":return c("3.5s","cubic-bezier(.6,0,1,.7)");
   case"brake":return c("3.5s","cubic-bezier(0,.4,.4,1)");
-  case"push":return c("3.5s","linear","normal","📦⬅️");
+  case"push":return "";
   case"slide":return c("3s","cubic-bezier(0,.4,.4,1)","normal","📦");
   case"fall":return `<div class="sc fall"><span class="ob" style="left:45%">⚽</span></div>`;
   case"fall2":return `<div class="sc fall"><span class="ob" style="left:30%">🔨</span><span class="ob" style="left:60%">🪶</span></div>`;
@@ -1855,7 +1855,7 @@ function quiz(){
 
 /* ---- Τυπολόγιο μέσα στο τεστ ---- */
 const FORM={kin:[["Ε.Ο.Κ. (σταθερή ταχύτητα)",["u = Δx / Δt","x = x₀ + u·t","Δx = x₂ − x₁","u > 0: κίνηση προς τα θετικά · u < 0: προς τα αρνητικά"]],["Συνάντηση",["Γράφουμε x₁ και x₂ με την ίδια αρχή και τον ίδιο χρόνο t","Στη συνάντηση: x₁ = x₂"]],["Ε.Ο.Μ.Κ. (σταθερή επιτάχυνση)",["α = Δu / Δt","u = u₀ + α·t","Δx = u₀·t + ½·α·t²","Από την ηρεμία: u = α·t και Δx = ½·α·t²"]],["Διαγράμματα",["x–t: η κλίση είναι η ταχύτητα u","u–t: η κλίση είναι η επιτάχυνση α","u–t: το εμβαδόν είναι η μετατόπιση Δx"]]],
- dyn1:[["Σύνθεση δυνάμεων",["Ομόρροπες: F = F₁ + F₂","Αντίρροπες: F = |F₁ − F₂|, με φορά της μεγαλύτερης","Ισορροπία: ΣF = 0"]],["Νόμοι του Νεύτωνα",["1ος: αν ΣF = 0, το σώμα ηρεμεί ή κινείται με σταθερή ταχύτητα","2ος: ΣF = m·α","3ος: F₁₂ = −F₂₁ (δράση–αντίδραση, σε διαφορετικά σώματα)","Βάρος: w = m·g, με g ≈ 10 m/s²"]],["Ελεύθερη πτώση",["α = g (σταθερή)","u = g·t","h = ½·g·t²"]]]};
+ dyn1:[["Σύνθεση δυνάμεων",["Ομόρροπες: F = F₁ + F₂","Αντίρροπες: F = |F₁ − F₂|, με φορά της μεγαλύτερης","Ισορροπία: ΣF = 0"]],["Νόμοι του Νεύτωνα",["1ος: αν ΣF = 0, το σώμα ηρεμεί ή κινείται με σταθερή ταχύτητα","2ος: ΣF = m·α","3ος: F₁₂ = −F₂₁ (δράση–αντίδραση, σε διαφορετικά σώματα)","Βάρος: w = m·g, με g ≈ 10 m/s²"]],["Ελεύθερη πτώση",["α = g (σταθερή)","u = g·t","y = ½·g·t²"]]]};
 function formulaSheet(id){const ids=id==="kin"?["kin"]:id==="dyn1"?["dyn1"]:["kin","dyn1"],T={kin:"Κινηματική",dyn1:"Δυναμική"};
  sheet("📐 Τυπολόγιο",()=>ids.map(k=>(ids.length>1?`<h3 class="ph">${T[k]}</h3>`:"")+FORM[k].map(g=>`<div class="card" style="margin:8px 0"><b>${g[0]}</b>${g[1].map(x=>`<div style="margin-top:6px;font-size:16px">${esc(x)}</div>`).join("")}</div>`).join("")).join("")+`<p style="color:var(--mute);font-size:13px">Στις ασκήσεις γράφουμε πάντα τις μονάδες (m, s, m/s, m/s²).</p>`,()=>{},null)}
 function feedback(q){$.innerHTML=`<h1>Σχόλιο για την ερώτηση</h1><p>${esc(q.q)}</p><textarea id="cm" rows="5" placeholder="Γιατί διαφωνείς; Ποια απάντηση νομίζεις ότι είναι σωστή;"></textarea><button class="btn primary" id="sd">Στείλε</button><button class="btn ghost" id="bk">Πίσω</button>`;
