@@ -355,6 +355,22 @@ body.hb main{padding-bottom:92px}
 .cbc .cbt{margin:auto 0 0;padding-top:10px;text-align:center;font-size:12px;color:#8ea0c8}
 .crb{display:flex;gap:10px;width:min(92vw,360px)}.crb .btn{margin:0;text-align:center;flex:1;padding:12px 10px}
 .crh{font-size:12.5px;color:#9fb0d6;margin-top:-4px}
+.cov{position:fixed;inset:0;z-index:320;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 38%,#4a3490,#0a0716 75%);overflow:hidden;animation:cvin .5s both;text-align:center}
+@keyframes cvin{from{opacity:0}to{opacity:1}}
+.cvf{position:absolute;inset:0;background:#fff;pointer-events:none;animation:cvfl 1.1s .1s both;z-index:5}
+@keyframes cvfl{0%{opacity:0}10%{opacity:.95}100%{opacity:0}}
+.cvr{position:absolute;left:50%;top:38%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;background:repeating-conic-gradient(from 0deg,rgba(255,216,107,.24) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 52%);mask:radial-gradient(circle,#000 0,transparent 52%);animation:cvsp 24s linear infinite,cvrin 1.4s .25s both;pointer-events:none}
+@keyframes cvsp{to{transform:rotate(360deg)}}@keyframes cvrin{from{opacity:0}to{opacity:1}}
+.cvt{position:relative;z-index:2;font-weight:800;letter-spacing:.14em;color:#ffd86b;font-size:15px;animation:cvup .7s .9s both}
+.cvh{position:relative;z-index:2;width:min(92vw,400px);height:min(50vh,430px);animation:cvpop 1.3s .3s both cubic-bezier(.2,1.25,.35,1)}
+.cvh .g3c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-mask:radial-gradient(ellipse at 50% 46%,#000 52%,transparent 74%);mask:radial-gradient(ellipse at 50% 46%,#000 52%,transparent 74%)}
+@keyframes cvpop{0%{transform:scale(.04);opacity:0;filter:brightness(5) blur(10px)}45%{opacity:1}100%{transform:scale(1);opacity:1;filter:none}}
+.cvn{position:relative;z-index:2;margin:0;font-size:36px;color:#fff;text-shadow:0 0 24px rgba(255,216,107,.7);animation:cvup .7s 1.1s both}
+.cvs{position:relative;z-index:2;margin:0;color:#d9d3f5;max-width:340px;animation:cvup .7s 1.3s both}
+.cvg{position:relative;z-index:2;margin:0;color:#ffd86b;font-size:14px;animation:cvup .7s 1.5s both,cvpl 2s 2.2s infinite}
+.cov .btn{position:relative;z-index:2;animation:cvup .7s 1.7s both;margin-top:6px}
+@keyframes cvup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes cvpl{50%{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.cov,.cvf,.cvr,.cvt,.cvh,.cvn,.cvs,.cvg,.cov .btn{animation:none}.cvf{display:none}}
 .crp{position:absolute;top:-10px;font-size:20px;pointer-events:none;animation:crfall 2.4s ease-in both}
 @keyframes crfall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
 @media(prefers-reduced-motion:reduce){.cri,.crv,.crv .crn,.crp{animation:none}.cri{transition:none}}
@@ -454,7 +470,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v145";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v149";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1122,7 +1138,7 @@ function qpool(lv,k){const D=d=>shuffle(lv.qs.filter(q=>q.diff===d&&!q.num));let
  return keep.concat(skip).slice(0,10-nn).concat(nn?NUMQ(lv.id,nn,k):[])}
 function qgo(w,k){const lv=LEVELS.find(l=>l.id===w),R=RULES[k];start(lv,qpool(lv,k));S.retry=k===3;S.quest={w,i:k,boss:k===3};const bx=k===3?Math.min(((qget()[w]||{}).bf)||0,2):0;S.hearts=R.h+bx;S.hmax=R.h+bx;S.tl=pget().nt?0:R.t;S.left=S.tl;S.tqi=-1;quiz()}
 function questReward(s){const{w,i,boss}=S.quest,W=WORLDS[w],qp=qget(),c=qp[w]||(qp[w]={s:[0,0,0],b:0});let h="";
- if(boss){if(!S.failed&&S.hearts>0){const f=!c.b;c.b=1;const cid=f?coFor(w):"";if(cid){const pp=pget();if(!pp.co){pp.co=cid;st.set("prof:"+P.code,pp)}}if(f)setTimeout(()=>cardReveal(w,3,null,true),900);h=f?"<p class=\"good\">Νίκησες τον αρχηγό!</p>"+cardHTML(W.cards[3],1,w,3)+(cid?`<div class="cbub ok newco">${coImg(cid)}<div><b>Νέος συνοδηγός: ${COMP[cid].n}!</b> Μπήκε στο όχημά σου και θα σε βοηθά όταν τον χρειαστείς. Τον βλέπεις στο Προφίλ → Το όχημά μου.</div></div>`:""):"<p class=\"good\">Νίκησες ξανά τον αρχηγό!</p>"}else h="<p class=\"bad\">Ο αρχηγός κέρδισε αυτή τη φορά. Δοκίμασε ξανά!</p>"}
+ if(boss){if(!S.failed&&S.hearts>0){const f=!c.b;c.b=1;const cid=f?coFor(w):"";if(cid){const pp=pget();if(!pp.co){pp.co=cid;st.set("prof:"+P.code,pp)}}if(f)setTimeout(()=>cardReveal(w,3,cid?()=>compReveal(cid):null,true),900);h=f?"<p class=\"good\">Νίκησες τον αρχηγό!</p>"+cardHTML(W.cards[3],1,w,3)+(cid?`<div class="cbub ok newco">${coImg(cid)}<div><b>Νέος συνοδηγός: ${COMP[cid].n}!</b> Μπήκε στο όχημά σου και θα σε βοηθά όταν τον χρειαστείς. Τον βλέπεις στο Προφίλ → Το όχημά μου.</div></div>`:""):"<p class=\"good\">Νίκησες ξανά τον αρχηγό!</p>"}else h="<p class=\"bad\">Ο αρχηγός κέρδισε αυτή τη φορά. Δοκίμασε ξανά!</p>"}
  else if(s>=2&&!S.failed){const f=c.s[i]<2;c.s[i]=Math.max(c.s[i],s);if(f)setTimeout(()=>cardReveal(w,i,null,true),900);h=f?"<p class=\"good\">Σημείο ελέγχου περασμένο!</p>"+cardHTML(W.cards[i],1,w,i):"<p class=\"good\">Σημείο ελέγχου περασμένο.</p>"}
  else{if(boss)c.bf=(c.bf||0)+1;c.s[i]=Math.max(c.s[i],s);h=S.failed?"<p class=\"bad\">Οι ζωές σου τελείωσαν. Δοκίμασε ξανά!</p>":"<p class=\"bad\">Χρειάζεσαι τουλάχιστον 2 αστέρια για να περάσεις. Δοκίμασε ξανά!</p>"}
  qset(qp);const win=(boss&&!S.failed&&S.hearts>0)||(!boss&&s>=2&&!S.failed);return gd(w,win?STORY[w].o[i]:"Δεν πειράζει! Δες τα λάθη σου και ξαναδοκίμασε, θα τα καταφέρεις.")+h+'<button class="btn primary" id="bw">Πίσω στον κόσμο</button>'}
@@ -1518,6 +1534,9 @@ function loadGLB(id){if(GLBC[id])return GLBC[id];return GLBC[id]=fetch(GLB_BASE+
  const parts=[],W=(nd,PM)=>{let M=nd.matrix?nd.matrix.slice():M4.mul(M4.tr(...(nd.translation||[0,0,0])),M4.mul(q2m(nd.rotation||[0,0,0,1]),M4.sc(...(nd.scale||[1,1,1]))));M=M4.mul(PM,M);
   if(nd.mesh!=null)J.meshes[nd.mesh].primitives.forEach(pr=>{const g=new Geo();const P=acc(pr.attributes.POSITION),N=acc(pr.attributes.NORMAL),T=acc(pr.attributes.TEXCOORD_0),I=acc(pr.indices);
    for(let k=0;k<P.length/3;k++)g.v([P[3*k],P[3*k+1],P[3*k+2]],[N[3*k],N[3*k+1],N[3*k+2]],[0,0,0],10,[T[2*k],T[2*k+1]]);for(let k=0;k<I.length;k++)g.i.push(I[k]);
+   {/* μαλακά σκιάσματα: ανάμεσα σε επιφάνειες με γωνία < ~52° οι κάθετοι ενώνονται, οι αιχμηρές ακμές μένουν */
+    const n0=g.n.slice(),mp=new Map(),cz=Math.cos(52*Math.PI/180);for(let k=0;k<P.length/3;k++){const key=Math.round(P[3*k]*2e3)+","+Math.round(P[3*k+1]*2e3)+","+Math.round(P[3*k+2]*2e3);let l=mp.get(key);if(!l)mp.set(key,l=[]);l.push(k)}
+    mp.forEach(l=>{if(l.length<2)return;l.forEach(k=>{let x=0,y=0,z=0;l.forEach(j=>{if(n0[3*k]*n0[3*j]+n0[3*k+1]*n0[3*j+1]+n0[3*k+2]*n0[3*j+2]>cz){x+=n0[3*j];y+=n0[3*j+1];z+=n0[3*j+2]}});const m=Math.hypot(x,y,z)||1;g.n[3*k]=x/m;g.n[3*k+1]=y/m;g.n[3*k+2]=z/m})})}
    const nm=(nd.name||"");parts.push({g,M,wheel:/^wheel/.test(nm),name:nm})});
   (nd.children||[]).forEach(c=>W(J.nodes[c],M))};
  const sc=J.scenes[J.scene||0];sc.nodes.forEach(i=>W(J.nodes[i],M4.ry(Math.PI/2)));return parts})}
@@ -1627,12 +1646,13 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
   st.glow=Math.max(0,st.glow-dt*.8);st.spin=Math.max(0,st.spin-dt*.45);wa+=dt*(.6+st.spin*14);
   gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if(opt.sprite){st.yaw=opt.yawS||0;st.pitch=opt.pitchS||.04;st.dist=40}
-  if(CO&&seat&&!st.fr&&ready){st.fr=1;const top=win?0:seat[1]+.3+1.25*fs();if(top>2.3){st.ty=Math.min(top/2,1.6);if(!opt.dist)st.dist*=Math.min(1.35,top/2.4)}}
-  const tg=opt.portrait&&seat?[seat[0],seat[1]+.3+(opt.pty||.72),0]:[0,opt.sprite?(opt.ty||.9):(st.ty||.62),0],e=[tg[0]+st.dist*Math.cos(st.pitch)*Math.sin(st.yaw),tg[1]+st.dist*Math.sin(st.pitch)+.25,tg[2]+st.dist*Math.cos(st.pitch)*Math.cos(st.yaw)];
-  const VP=M4.mul(M4.per(opt.sprite?(opt.fov||.16):.62,W/Math.max(H,1),.1,60),M4.look(e,tg,[0,1,0]));gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,e);gl.uniform1f(U.uTime,t);gl.uniform1f(U.uGlow,st.glow);gl.uniform1f(U.uGl,CO&&win&&!opt.portrait?1:0);
+  if(CO&&seat&&!st.fr&&ready){st.fr=1;if(!opt.portrait&&!opt.sprite&&!opt.dist)st.dist*=1.2}
+  const tg=opt.portrait&&seat?[seat[0],seat[1]+.3+(opt.pty||.72),0]:[CO&&!opt.portrait&&!opt.sprite&&0,opt.sprite?(opt.ty||.9):(st.ty||.62),0],e=[tg[0]+st.dist*Math.cos(st.pitch)*Math.sin(st.yaw),tg[1]+st.dist*Math.sin(st.pitch)+.25,tg[2]+st.dist*Math.cos(st.pitch)*Math.cos(st.yaw)];
+  const VP=M4.mul(M4.per(opt.sprite?(opt.fov||.16):.62,W/Math.max(H,1),.1,60),M4.look(e,tg,[0,1,0]));gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,e);gl.uniform1f(U.uTime,t);gl.uniform1f(U.uGlow,st.glow);gl.uniform1f(U.uGl,0);
   const mgl=(sel.a||[]).indexOf("maglev")>=0,lift=(car.hover?.32+Math.sin(t*2)*.07:0)+(mgl?.15+Math.sin(t*2.2)*.025:0),ROOT=M4.tr(0,lift,0);
   const scene=(mir)=>{const B=mir?M4.mul(M4.sc(1,-1,1),ROOT):ROOT;
-   if(CO&&seat&&ready){const F=fs(),ins=!!win&&!opt.portrait,jy=Math.sin(t*2.6)*.015+(st.glow>0?Math.sin((1-st.glow)*Math.PI*3)*(ins?.05:.16)*st.glow:0),ox=ins?win.xc:seat[0],oy=ins?(win.y0+win.y1)/2-.785*F+(WADJ[sel.t]||0):seat[1]+.3,Mo=M4.mul(B,M4.mul(M4.tr(ox-(DR?.3*F:0),oy+jy,0),M4.sc(F,F,F))),Mh=M4.mul(Mo,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(CO.b,Mo);draw(CO.h,Mh);if(!ins){draw(CO.pb,Mo);draw(CO.ph,Mh)}if(DR){const Md=M4.mul(B,M4.mul(M4.tr(ox+.3*F,oy+jy,0),M4.sc(F,F,F))),Mdh=M4.mul(Md,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(DR.b,Md);draw(DR.h,Mdh);if(!ins){draw(DR.pb,Md);draw(DR.ph,Mdh)}}}
+   if(CO&&seat&&ready){const out=!opt.portrait,F=out?.9:fs(),jy=Math.sin(t*2.6)*.015+(st.glow>0?Math.sin((1-st.glow)*Math.PI*3)*.1*st.glow:0),fx0=car.bb?car.bb.x1:car.T.L/2,gy=car.bb?car.bb.y0:0,Bg=mir?M4.sc(1,-1,1):M4.tr(0,0,0),ox=out?(car.bb?(car.bb.x0+car.bb.x1)/2+(car.bb.x1-car.bb.x0)*.15:0):seat[0],zs=car.bb?car.bb.z1:(car.T.W||1.9)/2,oy=out?gy+jy:seat[1]+.3,zc=DR?.58:0,
+    place=(z)=>M4.mul(out?Bg:B,M4.mul(M4.tr(ox+(out?z*.85:0),oy,out?zs+.62:0),M4.sc(F,F,F))),Mo=place(-zc),Mh=M4.mul(Mo,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(CO.b,Mo);draw(CO.h,Mh);draw(CO.pb,Mo);draw(CO.ph,Mh);if(DR){const Md=place(zc),Mdh=M4.mul(Md,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(DR.b,Md);draw(DR.h,Mdh);draw(DR.pb,Md);draw(DR.ph,Mdh)}}
    if(opt.portrait)return;
    GP.forEach(p=>{gl.uniform2f(U.uKey,GLBT[sel.t]>=0?GLBT[sel.t]:0,!p.wheel&&GLBT[sel.t]>=0?1:0);draw(p.m,M4.mul(B,p.wheel?M4.mul(p.M,M4.rx(wa)):p.M))});draw(body,B);
    wh.forEach(({m,w})=>draw(m,M4.mul(B,M4.mul(M4.tr(w.x,w.y,w.z),M4.rz(-wa)))));
@@ -1655,6 +1675,15 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
 return{mount,GLBT,reg(id,spec){FIG[id]=drvFig(spec)}}})();
 
 
+/* ---- Μεγάλη εμφάνιση νέου συνοδηγού ---- */
+function compReveal(cid){const C=COMP[cid];if(!C)return;const old=$$("cov");if(old)old.remove();
+ const d=document.createElement("div");d.id="cov";d.className="cov";d.setAttribute("role","dialog");d.setAttribute("aria-label","Νέος συνοδηγός: "+C.n);
+ d.innerHTML=`<i class="cvf"></i><div class="cvr"></div><div class="cvt">🎉 ΝΕΟΣ ΣΥΝΟΔΗΓΟΣ</div><div class="cvh" id="cvh"></div><h2 class="cvn">${esc(C.n)}</h2><p class="cvs">Μπήκε στο όχημά σου και θα σε βοηθά στις ερωτήσεις.</p><p class="cvg">👆 Σύρε αριστερά-δεξιά για να τον δεις από όλες τις πλευρές</p><button class="btn primary" id="cvc">Φύγαμε! 🚀</button>`;
+ document.body.appendChild(d);
+ try{sfx.done(3)}catch(e){}try{buzz(40)}catch(e){}
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let k=0;k<18;k++){const p=document.createElement("span");p.className="crp";p.textContent=["✨","⭐","🎉","🌟"][k%4];p.style.left=(3+k*5.4)+"%";p.style.animationDelay=(.5+(k%6)*.18)+"s";p.style.zIndex=3;d.appendChild(p);setTimeout(()=>p.remove(),4200)}
+ let m=null;try{const h=$$("cvh");m=G3.mount(h,{t:"rally",a:[]},carC(),carNum(),{co:cid,portrait:1,fsc:1,yaw:-.5,dist:3,pty:.5,minD:2,maxD:4.8,onTap:()=>{try{sfx.rev();buzz(30)}catch(e){}}});if(m){h.classList.add("on");m.st.vy=.22}}catch(e){}
+ const close=()=>{try{m&&m.destroy()}catch(e){}d.remove()};$$("cvc").onclick=close}
 /* ---- Συνοδηγοί φυσικοί ---- */
 const COMP={archimedes:{n:"Αρχιμήδης",g:"Αρχιμήδη",card:["kin",3],
   ok:["Εύρηκα! Σωστό!","Μπράβο! Η σπείρα μου δημιουργείται από ομαλή κίνηση, και εσύ την κατάλαβες!","Σωστό! Πιο καθαρό κι από τη μέθοδο της εξάντλησης!","Σωστό! Ούτε ο βασιλιάς Ιέρων δεν θα το αμφισβητούσε!"],
@@ -1960,6 +1989,8 @@ const TOUR=()=>[
  {s:"#cd",t:"Κάρτες 🃏",x:"Εδώ μαζεύονται οι κάρτες που κερδίζεις από τις Αποστολές."},
  {s:"#pf",t:"Προφίλ 🎨",x:"Φτιάξε το όχημά σου σε 3D: χρώμα, μοντέλο, αξεσουάρ, συνοδηγό και τον τυχερό σου αριθμό. Εκεί βρίσκεις και τις ρυθμίσεις."},
  {s:"#pg",t:"Πρόοδος 📊",x:"Δες πώς τα πας σε κάθε ενότητα και πόσα XP έχεις κερδίσει."},
+ {s:"#fr",t:"Φίλοι 🤝",x:"Πρόσθεσε φίλους με τον κωδικό τους. Όταν παίζετε και οι δύο την ίδια μέρα χτίζετε κοινό Strike, και με ειδοποίηση μαθαίνεις πότε παίζει φίλος σου. Την ειδοποίηση την ανοίγεις ή κλείνεις από τις Ρυθμίσεις."},
+ {s:"#lab",t:"Εργαστήριο κίνησης 🔬",x:"Το κινητό σου γίνεται όργανο μέτρησης: μετράει επιτάχυνση, κλίση και δυνάμεις ζωντανά. Ολοκληρώνεις αποστολές (ακίνητο, ανάβαση, κεκλιμένο επίπεδο, μπαλάκι) και κερδίζεις XP. Δουλεύει μόνο από κινητό."},
  {s:"#ch",t:"Challenge 🏆",x:"Κάθε μήνα το ίδιο σετ 10 ερωτήσεων για όλους, με χρονόμετρο και 5 προσπάθειες. Στην κατάταξη φαίνεται μόνο το ψευδώνυμό σου."},
  {s:"#ms",t:"Λάθη μου 🎯",x:"Εδώ εξασκείσαι ξανά στις ερωτήσεις που έκανες λάθος, μέχρι να τις μάθεις."},
  {s:"#sn",t:"Ήχοι και δόνηση",x:"Ανοίγεις ή κλείνεις τους ήχους και τη δόνηση του κινητού."},
