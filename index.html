@@ -454,7 +454,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v144";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v145";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -512,7 +512,7 @@ function practice(){const l=mlist(),pool=[];LEVELS.forEach(lv=>lv.qs.forEach(q=>
 const KSUB=[{k:"eok",n:"Ε.Ο.Κ.",d:"Μετατόπιση, ταχύτητα, x–t",e:"🚗",g:"#2f6fdc,#4cd9a0",nn:2},{k:"meet",n:"Ασκήσεις συνάντησης",d:"Πότε και πού συναντώνται",e:"🤝",g:"#d11fa8,#ff7a18",nn:4},{k:"eomk",n:"Ε.Ο.Μ.Κ.",d:"Επιτάχυνση, u–t",e:"🚀",g:"#6a2cff,#2f6fdc",nn:2},{k:"draw",n:"Σχεδίασε",d:"Σύρε και τοποθέτησε",e:"✏️",g:"#12b886,#2f6fdc",dr:1},{k:"all",n:"Συνδυαστικές",d:"Όλα μαζί",e:"🎯",g:"#ff7a18,#ffc857"}];
 function kinMenu(){clearTimer();setBg("kin");const kin=LEVELS.find(l=>l.id==="kin"),pr=prog();
   $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">${ICONS.kin}</span></div><h1>Κινηματική</h1><p>Διάλεξε τι θέλεις να δουλέψεις. Στις Συνδυαστικές παίζουν όλα μαζί.</p><div class="tgrid">`+
-  KSUB.map((c,i)=>{const r=pr[c.k==="all"?"kin":"kin:"+c.k],n=c.k==="all"?kin.qs.length:kin.qs.filter(q=>q.sub===c.k).length;return `<button class="tile" data-k="${c.k}" style="--g:linear-gradient(135deg,${c.g});--i:${i}"><span class="tw">${c.e}</span><span class="ts">${stars(r?r.stars:0)}</span><span class="tb"><b>${esc(c.n)}</b><small>${esc(c.d)} · ${c.dr?"3 σκηνές":n+" ερωτήσεις"}${r?" · Καλύτερο "+r.best+"/20":""}</small></span></button>`}).join("")+`</div>`;
+  KSUB.map((c,i)=>{const r=pr[c.k==="all"?"kin":"kin:"+c.k],n=c.k==="all"?kin.qs.length:kin.qs.filter(q=>q.sub===c.k).length;return `<button class="tile" data-k="${c.k}" style="--g:linear-gradient(135deg,${c.g});--i:${i}"><span class="tw">${c.e}</span><span class="ts">${stars(r?r.stars:0)}</span><span class="tb"><b>${esc(c.n)}</b><small>${esc(c.d)} · ${c.dr?"4 σκηνές":n+" ερωτήσεις"}${r?" · Καλύτερο "+r.best+"/20":""}</small></span></button>`}).join("")+`</div>`;
   $$("bk").onclick=home;
   $.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const c=KSUB.find(x=>x.k===b.dataset.k);enter(b,UG("kin"),()=>{
     if(c.dr)return drawGame();
@@ -552,17 +552,17 @@ const DSCENES=[
   hint:"Κοίτα τι κάνει το αυτοκίνητο: στο γκάζι η α έχει την ίδια κατεύθυνση με την u, στο φρένο αντίθετη.",
   why:"Γκάζι: η α έχει την ίδια κατεύθυνση με την u και το μέτρο της u αυξάνεται. Φρένο: η α είναι αντίθετη της u και το μέτρο της u μειώνεται. Δεν έχει σημασία προς τα πού πηγαίνει το αυτοκίνητο, μόνο αν τα δύο βέλη είναι ομόρροπα ή αντίρροπα."},
  {t:"Συνάντηση",task:"Δύο αυτοκίνητα ξεκινούν ταυτόχρονα, το ένα από το Α προς το Β και το άλλο από το Β προς το Α. Θέσε τον άξονα x με αρχή το Α, προς τα δεξιά, και συμπλήρωσε τα αυτοκίνητα, τις αρχικές θέσεις και τα πρόσημα των ταχυτήτων.",
-  chips:{cr:{t:"car",d:1,w:64,al:"αυτοκίνητο προς τα δεξιά"},cl:{t:"car",d:-1,w:64,al:"αυτοκίνητο προς τα αριστερά"},x0:{t:"tag",l:"x₀ = 0",al:"αρχική θέση 0"},xd:{t:"tag",l:"x₀ = d",al:"αρχική θέση d"},vp:{t:"tag",l:"u > 0",al:"ταχύτητα θετική"},vn:{t:"tag",l:"u < 0",al:"ταχύτητα αρνητική"}},
+  chips:{cr:{t:"car",d:1,w:64,al:"αυτοκίνητο προς τα δεξιά"},cl:{t:"car",d:-1,w:64,al:"αυτοκίνητο προς τα αριστερά"},x0:{t:"tag",l:"0",al:"αρχική θέση 0"},xd:{t:"tag",l:"d",al:"αρχική θέση d"},vp:{t:"tag",l:"u > 0",al:"ταχύτητα θετική"},vn:{t:"tag",l:"u < 0",al:"ταχύτητα αρνητική"}},
   bg:()=>`${dRoad(100)}<path d="M62 100V130M258 100V130" stroke="currentColor" stroke-dasharray="3 3" opacity=".55"/><path d="M62 130H258M62 124v12M258 124v12" stroke="currentColor" stroke-width="1.6" fill="none"/><text x="160" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor" ${DF}>d</text><text x="50" y="116" font-size="13" font-weight="700" fill="currentColor" ${DF}>Α</text><text x="268" y="116" font-size="13" font-weight="700" fill="currentColor" ${DF}>Β</text><text x="160" y="52" text-anchor="middle" font-size="11" ${DF} ${DM}>Ξεκινούν ταυτόχρονα</text><text x="160" y="66" text-anchor="middle" font-size="11" ${DF} ${DM}>και συναντιούνται</text>`,
-  slots:[{id:"vA",x:30,y:6,w:64,h:34,k:"tag",cap:"u",n:"ταχύτητα στο Α"},{id:"cA",x:30,y:48,w:64,h:50,k:"car",cap:"αυτοκίνητο",n:"αυτοκίνητο στο Α"},{id:"xA",x:30,y:146,w:64,h:30,k:"tag",cap:"x₀",n:"αρχική θέση στο Α"},{id:"vB",x:226,y:6,w:64,h:34,k:"tag",cap:"u",n:"ταχύτητα στο Β"},{id:"cB",x:226,y:48,w:64,h:50,k:"car",cap:"αυτοκίνητο",n:"αυτοκίνητο στο Β"},{id:"xB",x:226,y:146,w:64,h:30,k:"tag",cap:"x₀",n:"αρχική θέση στο Β"}],
+  slots:[{id:"vA",x:30,y:6,w:64,h:34,k:"tag",cap:"u",n:"ταχύτητα στο Α"},{id:"cA",x:30,y:48,w:64,h:50,k:"car",cap:"αυτοκίνητο",n:"αυτοκίνητο στο Α"},{id:"xA",x:30,y:146,w:64,h:30,k:"tag",cap:"x₀",n:"αρχική θέση στο Α"},{id:"vB",x:226,y:6,w:64,h:34,k:"tag",cap:"u",n:"ταχύτητα στο Β"},{id:"cB",x:226,y:48,w:64,h:50,k:"car",cap:"αυτοκίνητο",n:"αυτοκίνητο στο Β"},{id:"xB",x:226,y:146,w:64,h:30,k:"tag",cap:"x₁",n:"αρχική θέση στο Β"}],
   ok:{vA:"vp",cA:"cr",xA:"x0",vB:"vn",cB:"cl",xB:"xd"},
   hint:"Η αρχή του άξονα είναι στο Α και ο άξονας δείχνει προς τα δεξιά. Προς τα πού κινείται κάθε αυτοκίνητο ως προς τον άξονα;",
-  why:"Με αρχή το Α: x₀₁ = 0 και x₀₂ = d. Το (1) κινείται προς τα θετικά, άρα u₁ > 0. Το (2) κινείται προς τα αρνητικά, άρα u₂ < 0. Εξισώσεις κίνησης: x₁ = u₁·t και x₂ = d + u₂·t. Στη συνάντηση ισχύει x₁ = x₂."}
+  why:"Με αρχή το Α: η αρχική θέση του πρώτου αυτοκινήτου είναι x₀ = 0 και του δεύτερου x₁ = d. Το πρώτο κινείται προς τα θετικά, άρα u₁ > 0. Το δεύτερο κινείται προς τα αρνητικά, άρα u₂ < 0. Εξισώσεις κίνησης: xΑ = x₀ + u₁·t = u₁·t και xΒ = x₁ + u₂·t = d + u₂·t. Στη συνάντηση ισχύει xΑ = xΒ."}
 ];
 /* Σκηνές «από το διάγραμμα στην κίνηση»: δίνεται διάγραμμα, βάζεις φορά u και α τη στιγμή t=0 */
 const DGR={
  1:{l:"u",ax:0,p:[["M",0,.22],["L",1,.88]],v:"ur",a:"ar",why:"Στο u–t η καμπύλη είναι πάνω από τον άξονα, άρα u > 0: προς τα δεξιά. Η γραμμή ανεβαίνει, άρα η κλίση (η α) είναι θετική: προς τα δεξιά. Ίδια φορά u και α, άρα το μέτρο της u αυξάνεται."},
- 2:{l:"x",ax:0,p:[["M",0,0],["Q",.55,0,1,.88]],v:"zu",a:"ar",why:"Στο x–t η κλίση είναι η u. Στην αρχή η εφαπτομένη είναι οριζόντια, άρα u = 0. Μετά η κλίση μεγαλώνει προς τα θετικά, άρα η u αυξάνεται προς τα δεξιά και η α είναι προς τα δεξιά."},
+ 2:{l:"x",ax:0,p:[["M",0,0],["Q",.55,0,1,.88]],v:["zu","ur"],a:"ar",why:"Στο x–t η κλίση είναι η u. Στην αρχή η εφαπτομένη είναι οριζόντια, άρα u = 0. Δεκτό είναι και u προς τα δεξιά, αν το σώμα έχει ήδη μικρή ταχύτητα. Μετά η κλίση μεγαλώνει προς τα θετικά, άρα η u αυξάνεται προς τα δεξιά και η α είναι προς τα δεξιά."},
  3:{l:"x",ax:.8,p:[["M",0,.02],["Q",.3,.78,.7,.78],["L",1,.78]],v:"ur",a:"al",why:"Στο x–t η κλίση είναι η u. Στην αρχή είναι θετική και μεγάλη, άρα u προς τα δεξιά. Η κλίση μικραίνει, άρα η u μειώνεται και η α είναι αρνητική: προς τα αριστερά. Το σώμα επιβραδύνεται."},
  4:{l:"u",ax:.8,p:[["M",0,.62],["L",1,.08]],v:"ul",a:"al",why:"Στο u–t η γραμμή είναι κάτω από τον άξονα, άρα u < 0: προς τα αριστερά. Η γραμμή κατεβαίνει, άρα η κλίση (η α) είναι αρνητική: προς τα αριστερά. Ίδια φορά u και α, άρα το μέτρο της u αυξάνεται."},
  5:{l:"x",ax:.8,p:[["M",0,.62],["L",1,.08]],v:"ul",a:"za",why:"Στο x–t η γραμμή είναι ευθεία με αρνητική κλίση, άρα η u είναι σταθερή και αρνητική: προς τα αριστερά. Σταθερή u σημαίνει α = 0."}
@@ -609,12 +609,12 @@ function drawGame(){
     const fb=h=>{$$("dfb").innerHTML=h};
     $$("dck").onclick=()=>{if(solved)return;
       const r={};let ok=0,n=0,all=true;
-      sc.slots.forEach(s=>{const w=sc.ok[s.id]||null,g=placed[s.id]||null,good=w===g;r[s.id]=good?"ok":"bad";if(w){n++;if(good)ok++}if(!good)all=false});
+      sc.slots.forEach(s=>{const w0=sc.ok[s.id]||null,g=placed[s.id]||null,w=Array.isArray(w0)?(w0.indexOf(g)>=0?g:w0[0]):w0,good=w===g;r[s.id]=good?"ok":"bad";if(w){n++;if(good)ok++}if(!good)all=false});
       if(att===0){okT+=ok;xp+=ok*10;$$("dxp").textContent=xp+" XP"}
       att++;res=r;
       const nextBtn=()=>{solved=true;const b=$$("dck");b.disabled=false;b.textContent=k+1<N?"Επόμενη σκηνή":"Τέλος";b.onclick=()=>{k++;if(k<N)sceneUI();else finishDraw()}};
       if(all){sfx.right(0);paint();fb(`<div class="why"><b>Σωστό!</b> ${fm(sc.why)}</div>`);nextBtn()}
-      else if(att>=3){placed={};res={};sc.slots.forEach(s=>{if(sc.ok[s.id]){placed[s.id]=sc.ok[s.id]}res[s.id]="ok"});sfx.wrong();paint();fb(`<div class="why"><b>Η σωστή τοποθέτηση φαίνεται πάνω.</b> ${fm(sc.why)}</div>`);nextBtn()}
+      else if(att>=3){placed={};res={};sc.slots.forEach(s=>{if(sc.ok[s.id]){placed[s.id]=Array.isArray(sc.ok[s.id])?sc.ok[s.id][0]:sc.ok[s.id]}res[s.id]="ok"});sfx.wrong();paint();fb(`<div class="why"><b>Η σωστή τοποθέτηση φαίνεται πάνω.</b> ${fm(sc.why)}</div>`);nextBtn()}
       else{sfx.wrong();paint();fb(`<div class="why"><b>Όχι ακόμα.</b> ${fm(sc.hint)} Οι κόκκινες θέσεις θέλουν διόρθωση.</div>`)}
     };
     paint();
@@ -1103,7 +1103,7 @@ function enter(el,bg,cb){if(entering&&Date.now()-enterT<1500)return;entering=1;e
   setTimeout(()=>{done();z.style.opacity=0;setTimeout(()=>z.remove(),420)},520)}catch(e){done()}}
 const UG=id=>`linear-gradient(135deg,${WORLDS[id].g})`;
 const WK=()=>Object.keys(WORLDS),worldOpen=w=>{const k=WK(),i=k.indexOf(w);if(TST())return true;return unitOpen(w)&&(i<=0||!!qc(k[i-1]).b)};
-function quest(){setBg("kin");$.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🃏 ${cardCount()}/16</span></div><h1>Αποστολή</h1><p>Οι κόσμοι ανοίγουν ένας-ένας: νίκησε τον αρχηγό για να περάσεις στον επόμενο. Σε κάθε κόσμο υπάρχουν 3 σημεία ελέγχου (10 ερωτήσεις το καθένα, χρειάζεσαι 2 αστέρια) και ένας αρχηγός. Όποιος νικά τον αρχηγό κερδίζει και έναν μεγάλο φυσικό για συνοδηγό: μπαίνει στο όχημά σου και σε βοηθά στις ερωτήσεις, με δικές του ατάκες.</p>`+
+function quest(){setBg("kin");$.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🃏 ${cardCount()}/16</span></div><h1>Αποστολή</h1><p>Οι κόσμοι ανοίγουν ένας-ένας: νίκησε τον αρχηγό για να περάσεις στον επόμενο. Σε κάθε κόσμο υπάρχουν 3 σημεία ελέγχου (10 ερωτήσεις το καθένα, χρειάζεσαι 2 αστέρια) και ένας αρχηγός. Όποιος νικά τον αρχηγό κερδίζει και έναν μεγάλο φυσικό για συνοδηγό: μπαίνει στο όχημά σου και σε βοηθά στις ερωτήσεις.</p>`+
  Object.keys(WORLDS).map((w,i)=>{const W=WORLDS[w],n=cardsOn(w).filter(Boolean).length,op=worldOpen(w),pv=i>0?WORLDS[WK()[i-1]]:null;return `<button class="wcard${op?"":" lk"}" data-w="${w}" ${op?"":"disabled"} style="background:linear-gradient(135deg,${W.g});animation:up .5s both;animation-delay:${i*80}ms"><span class="wb">${op?W.e:"🔒"}</span><span><b>${W.n}</b><br><small>${op?`${"★".repeat(n)}${"☆".repeat(4-n)} · ${n}/4 κάρτες${coFor(w)?` · 🧑‍🔬 ${COMP[coFor(w)].n} ${coGot(coFor(w))?"✓":"(συνοδηγός)"}`:""}`:(unitOpen(w)?"Νίκησε πρώτα: "+esc(pv.boss):"Σύντομα")}</small></span></button>`}).join("")+`<button class="btn" id="cd">🃏 Οι κάρτες μου</button>`;
  $.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>enter(b,UG(b.dataset.w),()=>world(b.dataset.w)));$$("bk").onclick=home;$$("cd").onclick=cards}
 function world(w){if(!worldOpen(w))return quest();setBg(w);const W=WORLDS[w],c=qc(w),op=[1,c.s[0]>=2,c.s[1]>=2,c.s[2]>=2];
@@ -1111,7 +1111,7 @@ function world(w){if(!worldOpen(w))return quest();setBg(w);const W=WORLDS[w],c=q
  $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Χάρτης</button><span class="xp">${W.e}</span></div><div class="whero" style="background:linear-gradient(135deg,${W.g})"><span>${W.e}</span><h1>${W.n}</h1></div><p class="st">${W.story}</p><div class="path">${nodes}</div>`;
  $.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>enter(b,UG(w),()=>qstart(w,+b.dataset.k)));$$("bk").onclick=quest}
 const ruleTxt=k=>k===0?"χωρίς ζωές και χρόνο":RULES[k].h+" ❤️"+(pget().nt?"":" · "+RULES[k].t+"″ ανά ερώτηση");
-const RULES=[{h:null,t:0},{h:5,t:45},{h:4,t:30},{h:4,t:30}];
+const RULES=[{h:null,t:0},{h:5,t:45},{h:4,t:35},{h:4,t:30}];
 function qpool(lv,k){const D=d=>shuffle(lv.qs.filter(q=>q.diff===d&&!q.num));let a;
  if(k===0)a=D(1).slice(0,8).concat(D(2),D(1));
  else if(k===1)a=D(2).concat(D(1),D(3));
@@ -1247,30 +1247,30 @@ async function syncPull(){if(!P)return{ok:false,ch:false};let r=null;try{r=await
 /* ---- Ειδοποιήσεις (Web Push) ---- */
 const VAPID="BB24QHfV2JHbvGcRb6ynbt8JrTC8cROmUwZOzoNcED-Jrfb6aX6SG4ssOX41mboz5wd0Drk2zQPBnMd3NwfPVbM",PUSH_FN="https://uyfyuxztspxazfmxkpkm.supabase.co/functions/v1/push";let PM="";
 const pushOK=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window&&(!isIos()||isStd());
-const pushPref=()=>st.get("push:"+P.code,{on:false,remind:true,race:true});
+const pushPref=()=>{const p=st.get("push:"+P.code,{on:false,remind:true,race:true});if(p.friend===undefined)p.friend=true;return p};
 const b64u=t=>{const r=atob((t+"=".repeat((4-t.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 const pushGet=async()=>{try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription()}catch(e){return null}};
-const pushRow=(sub,o)=>{const j=sub.toJSON(),x=dget();return lrpc("push_save",{p_app:"a-lykeiou",p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_code:P.code,p_remind:o.remind,p_race:o.race,p_streak:dailyAlive(x),p_last:x.last||null})};
+const pushRow=(sub,o)=>{const j=sub.toJSON(),x=dget();return lrpc("push_save",{p_app:"a-lykeiou",p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_code:P.code,p_remind:o.remind,p_race:o.race,p_friend:o.friend!==false,p_streak:dailyAlive(x),p_last:x.last||null})};
 const syncHTML=()=>{const t=st.get("syncts:"+P.code,0),w=t?new Date(t).toLocaleString("el-GR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";return`<p class="pnt" style="margin-top:0">☁️ Η πρόοδός σου (XP, κάρτες, Strike) αποθηκεύεται με το όνομα και τον κωδικό σου. Αν αλλάξεις κινητό, βάζεις τα ίδια και τα βρίσκεις όλα.</p><div class="chips"><button class="chip" id="syn">${SY.busy?"⏳ Συγχρονισμός…":"🔄 Συγχρονισμός τώρα"}</button></div>`+(SY.msg?`<p class="pnt">${esc(SY.msg)}</p>`:t?`<p class="pnt">Τελευταίος συγχρονισμός: ${esc(w)}</p>`:"")};
 async function pushOn(o){PM="";if(!pushOK()){PM="Ο browser σου δεν υποστηρίζει ειδοποιήσεις.";return false}
  let pm=Notification.permission;if(pm==="default")try{pm=await Notification.requestPermission()}catch(e){}
  if(pm!=="granted"){PM="Δεν δόθηκε άδεια. Μπορείς να την αλλάξεις από τις ρυθμίσεις του browser.";return false}
  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
   const r=await pushRow(sub,o);if(!r||!r.ok){PM="Δεν έγινε η σύνδεση. Έλεγξε το internet και δοκίμασε ξανά.";return false}
-  st.set("push:"+P.code,{on:true,remind:o.remind,race:o.race});return true}catch(e){PM="Δεν κατάφερα να ενεργοποιήσω τις ειδοποιήσεις σε αυτή τη συσκευή.";return false}}
+  st.set("push:"+P.code,{on:true,remind:o.remind,race:o.race,friend:o.friend!==false});return true}catch(e){PM="Δεν κατάφερα να ενεργοποιήσω τις ειδοποιήσεις σε αυτή τη συσκευή.";return false}}
 async function pushOff(){const sub=await pushGet();if(sub){await lrpc("push_off",{p_endpoint:sub.endpoint});try{await sub.unsubscribe()}catch(e){}}st.set("push:"+P.code,{...pushPref(),on:false})}
 let pushT=0;async function pushTouch(){try{if(!P||!pushOK())return;const p=pushPref();if(!p.on||Date.now()-pushT<3e5)return;pushT=Date.now();const sub=await pushGet();if(!sub||Notification.permission!=="granted"){st.set("push:"+P.code,{...p,on:false});return}await pushRow(sub,p)}catch(e){}}
 async function pushTest(){const sub=await pushGet();if(!sub)return false;try{const r=await fetch(PUSH_FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"test",endpoint:sub.endpoint})});const j=await r.json();return!!j.ok}catch(e){return false}}
 const pushBanner=()=>{try{if(!pushOK()||Notification.permission!=="default"||pushPref().on||st.get("pnb:"+P.code,0)||!dget().last)return"";return`<div class="pnb" id="pnb"><span>🔔 Θες να σου θυμίζουμε το Strike σου και να σε ειδοποιούμε όταν ανοίγει live αγώνας;</span><div><button class="btn primary" id="pny">Ναι</button><button class="btn ghost" id="pnn">Όχι τώρα</button></div></div>`}catch(e){return""}};
-const pushBind=()=>{const y=$$("pny"),n=$$("pnn");if(y)y.onclick=async()=>{y.disabled=true;const ok=await pushOn({remind:true,race:true});const b=$$("pnb");if(b)b.innerHTML=ok?"<span>✅ Έτοιμο! Θα σε ειδοποιούμε.</span>":"<span>"+esc(PM||"Δεν έγινε.")+"</span>";setTimeout(()=>{const b=$$("pnb");if(b)b.remove()},ok?2500:4500);if(!ok)st.set("pnb:"+P.code,1)};if(n)n.onclick=()=>{st.set("pnb:"+P.code,1);const b=$$("pnb");if(b)b.remove()}};
+const pushBind=()=>{const y=$$("pny"),n=$$("pnn");if(y)y.onclick=async()=>{y.disabled=true;const ok=await pushOn({remind:true,race:true,friend:true});const b=$$("pnb");if(b)b.innerHTML=ok?"<span>✅ Έτοιμο! Θα σε ειδοποιούμε.</span>":"<span>"+esc(PM||"Δεν έγινε.")+"</span>";setTimeout(()=>{const b=$$("pnb");if(b)b.remove()},ok?2500:4500);if(!ok)st.set("pnb:"+P.code,1)};if(n)n.onclick=()=>{st.set("pnb:"+P.code,1);const b=$$("pnb");if(b)b.remove()}};
 const pushHTML=()=>{if(!P)return"";if(!pushOK())return`<p class="pnt">${isIos()&&!isStd()?"Για ειδοποιήσεις βάλε πρώτα την εφαρμογή στην αρχική οθόνη (Κοινοποίηση → Προσθήκη στην αρχική οθόνη) και άνοιξέ την από εκεί.":"Ο browser σου δεν υποστηρίζει ειδοποιήσεις."}</p>`;
  if(Notification.permission==="denied")return`<p class="pnt">Οι ειδοποιήσεις είναι μπλοκαρισμένες για αυτή την εφαρμογή. Ξεμπλόκαρέ τες από τις ρυθμίσεις του browser ή του κινητού σου.</p>`;
- const p=pushPref();return`<div class="chips"><button class="chip${p.on?" on":""}" id="pnon">${p.on?"🔔 Ενεργές · πάτα για απενεργοποίηση":"🔕 Ενεργοποίηση ειδοποιήσεων"}</button></div>`+(p.on?`<div class="chips"><button class="chip${p.remind?" on":""}" data-pn="remind">🔥 Υπενθύμιση Strike (18:30)</button><button class="chip${p.race?" on":""}" data-pn="race">🏁 Live αγώνες</button><button class="chip" id="pntest">📨 Δοκιμή</button></div>`:`<p class="pnt">Θα σου θυμίζουμε το Strike σου και θα σε ειδοποιούμε όταν ο καθηγητής ανοίγει live αγώνα.</p>`)+(PM?`<p class="pnt">${esc(PM)}</p>`:"")};
+ const p=pushPref();return`<div class="chips"><button class="chip${p.on?" on":""}" id="pnon">${p.on?"🔔 Ενεργές · πάτα για απενεργοποίηση":"🔕 Ενεργοποίηση ειδοποιήσεων"}</button></div>`+(p.on?`<div class="chips"><button class="chip${p.remind?" on":""}" data-pn="remind">🔥 Υπενθύμιση Strike (18:30)</button><button class="chip${p.race?" on":""}" data-pn="race">🏁 Live αγώνες</button><button class="chip${p.friend?" on":""}" data-pn="friend">🎮 Όταν παίζει φίλος</button><button class="chip" id="pntest">📨 Δοκιμή</button></div>`:`<p class="pnt">Θα σου θυμίζουμε το Strike σου, θα σε ειδοποιούμε όταν ανοίγει live αγώνας και όταν παίζει κάποιος φίλος σου.</p>`)+(PM?`<p class="pnt">${esc(PM)}</p>`:"")};
 function settingsSheet(){
  const body=()=>{const p=pget();return `<h3 class="ph">Χρονόμετρο στην Αποστολή</h3><div class="chips"><button class="chip${!p.nt?" on":""}" data-nt="0">⏱ Με χρονόμετρο</button><button class="chip${p.nt?" on":""}" data-nt="1">🌿 Χωρίς χρόνο</button></div><h3 class="ph">Ανώνυμα δεδομένα για έρευνα</h3><div class="chips"><button class="chip${consGet()&&consGet().a?" on":""}" data-cs="1">✅ Συμφωνώ</button><button class="chip${consGet()&&!consGet().a?" on":""}" data-cs="0">Όχι</button></div><h3 class="ph">Πρόοδος</h3>${syncHTML()}<h3 class="ph">Ειδοποιήσεις</h3>${pushHTML()}<h3 class="ph">Σχολείο (προαιρετικό)</h3><input class="chn" id="psc" list="scl" maxlength="30" placeholder="Γράψε ή άφησε κενό" autocomplete="off" value="${esc(P.school||"")}"><datalist id="scl">${SCHOOLS.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>`};
- const bind=(d,re)=>{d.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const q=pget();q.nt=b.dataset.nt==="1";st.set("prof:"+P.code,q);re()});d.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{consSet(b.dataset.cs==="1");re()});d.querySelectorAll("[data-pn]").forEach(b=>b.onclick=async()=>{const p=pushPref();p[b.dataset.pn]=!p[b.dataset.pn];if(!p.remind&&!p.race){await pushOff()}else{st.set("push:"+P.code,p);await pushOn(p)}re()});
+ const bind=(d,re)=>{d.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const q=pget();q.nt=b.dataset.nt==="1";st.set("prof:"+P.code,q);re()});d.querySelectorAll("[data-cs]").forEach(b=>b.onclick=()=>{consSet(b.dataset.cs==="1");re()});d.querySelectorAll("[data-pn]").forEach(b=>b.onclick=async()=>{const p=pushPref();p[b.dataset.pn]=!p[b.dataset.pn];if(!p.remind&&!p.race&&!p.friend){await pushOff()}else{st.set("push:"+P.code,p);await pushOn(p)}re()});
   if($$("syn"))$$("syn").onclick=async()=>{SY.busy=1;SY.msg="";re();const r=await syncPull();let ok=false;if(r.ok)ok=await syncPush();SY.busy=0;SY.msg=r.ok&&ok?"Έγινε! Η πρόοδός σου είναι αποθηκευμένη."+(r.ch?" Βρέθηκε και προστέθηκε πρόοδος από άλλη συσκευή.":""):r.err==="name"?"Ο κωδικός αυτός ανήκει σε άλλο όνομα. Γράψε το ίδιο όνομα που είχες βάλει στην αρχή.":"Δεν έγινε συγχρονισμός. Έλεγξε το internet.";re()};
-  if($$("pnon"))$$("pnon").onclick=async()=>{const p=pushPref();if(p.on){await pushOff();PM=""}else await pushOn({remind:p.remind!==false,race:p.race!==false});re()};
+  if($$("pnon"))$$("pnon").onclick=async()=>{const p=pushPref();if(p.on){await pushOff();PM=""}else await pushOn({remind:p.remind!==false,race:p.race!==false,friend:p.friend!==false});re()};
   if($$("pntest"))$$("pntest").onclick=async()=>{const b=$$("pntest");b.textContent="⏳ Στέλνω…";const ok=await pushTest();PM=ok?"Στάλθηκε! Αν δεν το δεις σε λίγα δευτερόλεπτα, έλεγξε τις ρυθμίσεις ειδοποιήσεων του κινητού σου.":"Δεν στάλθηκε. Δοκίμασε να τις απενεργοποιήσεις και να τις ενεργοποιήσεις ξανά.";re()};
   const i=$$("psc");i.onchange=()=>{P.school=schClean(i.value);i.value=P.school;st.set("profile",P)}};
  sheet("⚙️ Ρυθμίσεις",body,bind,profile)}
@@ -1718,8 +1718,9 @@ const STORY={
  en:{i:["Οι γεννήτριες είναι σβηστές. Υπολόγισε σωστά έργο και δύναμη για να ξαναδουλέψουν.","Κινητική και δυναμική ενέργεια: τα δύο κλειδιά για το επόμενο κύκλωμα.","Ισχύς και διατήρηση ενέργειας. Ακόμη ένα σημείο και το εργοστάσιο φωτίζεται.","Ο διευθυντής ελέγχει την τελική λειτουργία. Τρεις ζωές!"],o:["Οι πρώτες γεννήτριες ξεκίνησαν!","Το κύκλωμα φωτίστηκε.","Η ενέργεια διατηρείται και το εργοστάσιο βουίζει!","Όλα τα φώτα άναψαν! Ο διευθυντής υποκλίνεται."]}};
 const gd=(w,t)=>`<div class="dlg"><div class="av">${GUIDE[w][0]}</div><div class="bub"><b>${GUIDE[w][1]}</b><p>${esc(t)}</p></div></div>`;
 function qstart(w,k){setBg(w);$.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Πίσω</button><span class="xp">${WORLDS[w].e}</span></div>${gd(w,STORY[w].i[k])}<button class="btn primary" id="sg">▶ ${k<3?"Ξεκίνα το σημείο ελέγχου":"Αντιμετώπισε τον αρχηγό"}</button>${k>0?`<button class="btn ghost" id="nt">${pget().nt?"🌿 Χωρίς χρόνο · πάτα για να βάλεις χρονόμετρο":"⏱ "+RULES[k].t+"″ ανά ερώτηση · πάτα για να το κλείσεις"}</button>`:""}`;$$("bk").onclick=()=>world(w);$$("sg").onclick=()=>qgo(w,k);if($$("nt"))$$("nt").onclick=()=>{const q=pget();q.nt=!q.nt;st.set("prof:"+P.code,q);qstart(w,k)}}
+async function friendPing(){try{if(!P||!navigator.onLine||!frOk())return;const k="fping:"+P.code;if(Date.now()-st.get(k,0)<36e5)return;st.set(k,Date.now());await lrpc("friend_play",{p_app:"a-lykeiou",p_code:P.code,p_name:P.name})}catch(e){}}
 function start(lv,subset){
-  clearTimer();U.s++;U.u[lv.id]=1;U.q=1;lping(true);
+  clearTimer();U.s++;U.u[lv.id]=1;U.q=1;lping(true);friendPing();
   const nn=lv.nn||2,base=subset||(window.NUMQ?shuffle(lv.qs).slice(0,10-nn).concat(NUMQ(lv.numId||lv.id,nn,0)):lv.qs);
   let base2=base;try{if(LEVELS.some(l=>l.id===lv.id)){const wl=mlist(),src=subset||lv.qs,wr=shuffle(src.filter(q=>!q.num&&wl.indexOf(hq(q))>=0)).slice(0,3),ws=new Set(wr.map(hq));base2=wr.concat(shuffle(base.filter(q=>q.num||!ws.has(hq(q)))).slice(0,10-wr.length))}}catch(e){base2=base}
   const qs=shuffle(base2).slice(0,10).map(q=>{const ord=q.tf||q.num?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i));const uid=LEVELS.some(l=>l.id===lv.id)?lv.id:(typeof UM==="function"?UM()[hq(q)]:null);return{...q,tip:q.tip||(window.TIPFOR&&TIPFOR(uid,q))||undefined,opts:ord.map(i=>q.o[i]),ans:ord.indexOf(q.a),orig:q}});
@@ -1881,7 +1882,9 @@ const LABT=[
  {id:"rest",t:"Ακίνητο",ask:"Άφησε το κινητό ακίνητο πάνω στο θρανίο και περίμενε.",why:"Ακίνητο, αλλά δεν μετρά 0: δείχνει περίπου 9,8 m/s². Ο αισθητήρας νιώθει τη δύναμη στήριξης (κάθετη αντίδραση Ν) που ισορροπεί το βάρος: Ν = m·g."},
  {id:"up",t:"Άνοδος",ask:"Κράτα το κινητό οριζόντια και σήκωσέ το απότομα προς τα πάνω.",why:"Η ένδειξη ανέβηκε πάνω από 9,8. Επιταχύνεις προς τα πάνω, άρα Ν − m·g = m·α και η Ν γίνεται μεγαλύτερη από το βάρος. Το ίδιο νιώθεις στον ανελκυστήρα όταν ξεκινά προς τα πάνω."},
  {id:"down",t:"Κάθοδος",ask:"Κατέβασε το κινητό απότομα προς τα κάτω και σταμάτα το, χωρίς να το αφήσεις να πέσει.",why:"Η ένδειξη έπεσε κάτω από 9,8. Επιταχύνεις προς τα κάτω, άρα η Ν γίνεται μικρότερη από το βάρος: Ν = m·(g − α). Στην ελεύθερη πτώση θα έδειχνε 0."},
- {id:"shake",t:"Δόνηση",ask:"Κούνα το κινητό δυνατά, πάνω-κάτω ή πέρα-δώθε, για 2 δευτερόλεπτα.",why:"Οι γρήγορες αλλαγές της ταχύτητας δίνουν πολύ μεγάλες επιταχύνσεις. Δες πώς η γραφική ανεβαίνει πάνω από τις 2 g."}
+ {id:"incl",t:"Κεκλιμένο επίπεδο",ask:"Κράτα το κινητό σταθερό με κλίση 25° έως 35° ως προς το οριζόντιο για 1,5″ (σαν ράμπα).",why:"Το βάρος αναλύεται σε δύο συνιστώσες: g·ημφ κατά μήκος του επιπέδου και g·συνφ κάθετα σε αυτό. Στις 30° η συνιστώσα κατά μήκος είναι 4,9 m/s², δηλαδή η μισή του g. Αυτό θα το συναντήσεις στο κεφάλαιο των δυνάμεων."},
+ {id:"shake",t:"Δόνηση",ask:"Κούνα το κινητό δυνατά, πάνω-κάτω ή πέρα-δώθε, για 2 δευτερόλεπτα.",why:"Οι γρήγορες αλλαγές της ταχύτητας δίνουν πολύ μεγάλες επιταχύνσεις. Δες πώς η γραφική ανεβαίνει πάνω από τις 2 g."},
+ {id:"ball",t:"Μπαλάκι στον στόχο",ask:"Κλίνε το κινητό ώστε το μπαλάκι να κυλήσει μέσα στον πράσινο κύκλο και να μείνει εκεί 1,5″.",why:"Το μπαλάκι επιταχύνεται προς την πλευρά που χαμηλώνει, με α ≈ g·ημφ. Όσο μεγαλύτερη η κλίση, τόσο μεγαλύτερη η επιτάχυνση. Για να σταματήσει, πρέπει να φέρεις το κινητό σχεδόν οριζόντιο."}
 ];
 let LB=null;
 function labStop(){if(LB){try{window.removeEventListener("devicemotion",LB.h)}catch(e){}cancelAnimationFrame(LB.raf);LB=null}}
@@ -1891,9 +1894,13 @@ function labScreen(){labStop();setBg("kin");
  $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🔬</span></div><h1>Εργαστήριο κίνησης</h1>
   <p>Το κινητό σου έχει επιταχυνσιόμετρο. Δες ζωντανά τι «νιώθει» όταν το κουνάς.</p><div id="lbst"></div>
   <div class="lbbox"><div class="lbv"><b id="lbm">–</b> m/s² <span id="lbg"></span></div><canvas id="lbc" width="640" height="300"></canvas><div class="lbax">γραφική α–t · τελευταία 8″</div></div>
-  <button class="btn" id="lbf">⏸ Πάγωμα γραφικής</button><h3>Αποστολές</h3><div id="lbt"></div>`;
- const L=LB={s:[],m:0,got:0,mx:0,mn:99,st0:0,still:0,fz:0,h:null,raf:0,sh:0,hist:{}};
+  <button class="btn" id="lbf">⏸ Πάγωμα γραφικής</button>
+  <div class="card" id="lbtl" style="margin-top:12px"></div>
+  <h3>Μπαλάκι στο κεκλιμένο</h3><div style="text-align:center"><canvas id="lbb" width="300" height="300" style="width:100%;max-width:300px;border-radius:18px;background:rgba(255,255,255,.07)"></canvas></div>
+  <button class="btn" id="lbi" style="margin-top:8px">⇄ Αντιστροφή κατεύθυνσης</button><h3>Αποστολές</h3><div id="lbt"></div>`;
+ const L=LB={ax:0,ay:0,az:9.8,bx:150,by:150,bvx:0,bvy:0,inT:0,tl:0,sg:1,inc0:0,rec:st.get("labrec:"+P.code,0),s:[],m:0,got:0,mx:0,mn:99,st0:0,still:0,fz:0,h:null,raf:0,sh:0,hist:{}};
  $$("bk").onclick=()=>{labStop();home()};
+ $$("lbi").onclick=()=>{L.sg=-L.sg};
  $$("lbf").onclick=()=>{L.fz=!L.fz;$$("lbf").textContent=L.fz?"▶ Συνέχεια":"⏸ Πάγωμα γραφικής"};
  const cur=()=>LABT.find(t=>!labDone()[t.id]);
  const tasks=()=>{const c=cur();$$("lbt").innerHTML=LABT.map(t=>{const d=labDone()[t.id],a=c&&c.id===t.id;return `<div class="lbt${d?" dn":""}${a?" ac":""}"><b>${d?"✅":a?"▶":"🔒"} ${t.t}</b>${d?`<small>${t.why}</small>`:a?`<small>${t.ask}</small><em id="lbp"></em>`:""}</div>`}).join("")+(c?"":`<p class="good">🏅 Ολοκλήρωσες το εργαστήριο! Δοκίμασε ό,τι θες: η γραφική συνεχίζει να τρέχει.</p>`)};
@@ -1903,9 +1910,13 @@ function labScreen(){labStop();setBg("kin");
   if(c.id==="rest"){if(p)p.textContent="Ακινησία: "+Math.min(L.still,1.5).toFixed(1).replace(".",",")+"″ / 1,5″";if(L.still>=1.5)win(c)}
   else if(c.id==="up"){if(p)p.textContent="Στόχος: πάνω από 12 m/s² · μέγιστο μέχρι τώρα: "+(L.mx||0).toFixed(1).replace(".",",");if(L.mx>=12)win(c)}
   else if(c.id==="down"){if(p)p.textContent="Στόχος: κάτω από 7 m/s² · ελάχιστο μέχρι τώρα: "+(L.mn>50?0:L.mn).toFixed(1).replace(".",",");if(L.mn<=7)win(c)}
+  else if(c.id==="incl"){if(p)p.textContent="Κλίση τώρα: "+Math.round(L.ph)+"° · σταθερά: "+Math.min(L.inc0,1.5).toFixed(1).replace(".",",")+"″ / 1,5″";if(L.inc0>=1.5)win(c)}
+  else if(c.id==="ball"){if(p)p.textContent="Μέσα στον στόχο: "+Math.min(L.inT,1.5).toFixed(1).replace(".",",")+"″ / 1,5″";if(L.inT>=1.5)win(c)}
   else if(c.id==="shake"){if(p)p.textContent="Στόχος: πάνω από 20 m/s² · μέγιστο μέχρι τώρα: "+(L.mx||0).toFixed(1).replace(".",",");if(L.mx>=20)win(c)}};
  L.h=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null||a.y==null||a.z==null)return;const t=performance.now(),r=Math.hypot(a.x,a.y,a.z);
-  L.m=L.got?L.m*.4+r*.6:r;L.got=t;if(!L.fz)L.s.push([t,L.m]);while(L.s.length&&t-L.s[0][0]>8000)L.s.shift();
+  L.m=L.got?L.m*.4+r*.6:r;L.got=t;L.ax=a.x;L.ay=a.y;L.az=a.z;L.ph=Math.atan2(Math.hypot(a.x,a.y),Math.abs(a.z))*180/Math.PI;
+  if(L.ph>=25&&L.ph<=35){if(!L.i0)L.i0=t;L.inc0=(t-L.i0)/1000}else{L.i0=0;L.inc0=0}
+  if(r>L.rec&&r<60){L.rec=r;L.recd=1}if(!L.fz)L.s.push([t,L.m]);while(L.s.length&&t-L.s[0][0]>8000)L.s.shift();
   if(Math.abs(L.m-9.8)<.5){if(!L.st0)L.st0=t;L.still=(t-L.st0)/1000}else{L.st0=0;L.still=0}
   const c=cur();if(c&&c.id!=="rest"){if(r>L.mx)L.mx=r;if(r<L.mn)L.mn=r}check()};
  const draw=()=>{if(!LB||LB!==L||!document.body.contains($$("lbc"))){labStop();return}
@@ -1913,6 +1924,16 @@ function labScreen(){labStop();setBg("kin");
   g.font="22px sans-serif";g.lineWidth=1;[[0,"0"],[9.8,"1 g"],[19.6,"2 g"]].forEach(z=>{g.strokeStyle=z[0]===9.8?"rgba(245,197,66,.8)":"rgba(255,255,255,.2)";g.setLineDash(z[0]===9.8?[]:[6,6]);g.beginPath();g.moveTo(0,Y(z[0]));g.lineTo(W,Y(z[0]));g.stroke();g.fillStyle="rgba(255,255,255,.75)";g.fillText(z[1],6,Y(z[0])-5)});
   g.setLineDash([]);if(L.s.length>1){const t1=L.s[L.s.length-1][0];g.strokeStyle="#19e6c1";g.lineWidth=4;g.lineJoin="round";g.beginPath();L.s.forEach((q,i)=>{const x=W-(t1-q[0])/8000*W,y=Y(Math.min(q[1],25));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
   if(L.got){$$("lbm").textContent=L.m.toFixed(1).replace(".",",");$$("lbg").textContent="= "+(L.m/9.8).toFixed(2).replace(".",",")+" g · "+(L.m>10.8?"↑ μεγαλύτερο από το βάρος":L.m<8.8?"↓ μικρότερο από το βάρος":"≈ ίσο με το βάρος")}
+  const now=performance.now(),dt=Math.min(.05,(now-(L.tl||now))/1000);L.tl=now;
+  if(L.got){const k=L.sg,gx=-L.ax*k,gy=L.ay*k,sc=34;L.bvx=(L.bvx+gx*dt*sc)*.992;L.bvy=(L.bvy+gy*dt*sc)*.992;L.bx+=L.bvx*dt;L.by+=L.bvy*dt;
+   if(L.bx<16){L.bx=16;L.bvx*=-.35}if(L.bx>284){L.bx=284;L.bvx*=-.35}if(L.by<16){L.by=16;L.bvy*=-.35}if(L.by>284){L.by=284;L.bvy*=-.35}
+   const inn=Math.hypot(L.bx-150,L.by-150)<34;if(inn)L.inT+=dt;else L.inT=0;}
+  const bc=$$("lbb");if(bc){const q=bc.getContext("2d");q.clearRect(0,0,300,300);q.strokeStyle="rgba(255,255,255,.15)";q.lineWidth=1;q.beginPath();q.moveTo(150,0);q.lineTo(150,300);q.moveTo(0,150);q.lineTo(300,150);q.stroke();
+   q.fillStyle=L.inT>0?"rgba(25,230,120,.55)":"rgba(25,230,120,.25)";q.strokeStyle="#19e678";q.lineWidth=3;q.beginPath();q.arc(150,150,34,0,7);q.fill();q.stroke();
+   q.fillStyle="#f5c542";q.beginPath();q.arc(L.bx,L.by,14,0,7);q.fill();q.strokeStyle="#fff";q.lineWidth=2;q.stroke()}
+  const tl=$$("lbtl");if(tl&&L.got){const ph=L.ph||0,pr=Math.hypot(L.ax,L.ay),f=v=>v.toFixed(1).replace(".",",");
+   tl.innerHTML=`<b>Κλίση φ = ${Math.round(ph)}°</b><br><small>Συνιστώσα κατά μήκος: <b>${f(pr)}</b> m/s² (θεωρία g·ημφ = ${f(9.8*Math.sin(ph*Math.PI/180))}) · κάθετη: <b>${f(Math.abs(L.az))}</b> m/s² (g·συνφ = ${f(9.8*Math.cos(ph*Math.PI/180))})</small><br><small>🏆 Ρεκόρ έντασης: ${f(L.rec)} m/s²</small>`;
+   if(L.recd){L.recd=0;st.set("labrec:"+P.code,L.rec)}}
   L.raf=requestAnimationFrame(draw)};
  const go=()=>{window.addEventListener("devicemotion",L.h);$$("lbst").innerHTML="";tasks();draw();
   setTimeout(()=>{if(LB===L&&!L.got&&$$("lbst"))$$("lbst").innerHTML=`<div class="card bad">Δεν ήρθαν δεδομένα από αισθητήρα. Αν είσαι σε υπολογιστή, άνοιξε την εφαρμογή από το κινητό. Αν αρνήθηκες την άδεια, στο iPhone: Ρυθμίσεις → Safari → «Κίνηση και προσανατολισμός» ενεργό.</div>`},2500)};
