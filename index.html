@@ -443,6 +443,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}button,.tile,.mb,.wcard
 .chb.lk{opacity:.8;filter:saturate(.6)}
 .chb{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 14px;padding:14px 16px;border:0;border-radius:18px;background:linear-gradient(135deg,#7a3da8,#e0679a 60%,#f5a742);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:0 8px 22px -8px rgba(224,103,154,.7)}
 .chb span{font-size:30px}.chb b{display:block;font-size:17px}.chb small{opacity:.92;font-size:13px}
+.ttl{display:inline-block;margin:-4px 0 8px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;background:linear-gradient(90deg,rgba(255,200,60,.3),rgba(255,200,60,.08));box-shadow:inset 0 0 0 1.5px #f5c542}.ttl.r2{background:linear-gradient(90deg,rgba(207,214,228,.3),rgba(207,214,228,.08));box-shadow:inset 0 0 0 1.5px #cfd6e4}.ttl.r3{background:linear-gradient(90deg,rgba(208,138,74,.32),rgba(208,138,74,.08));box-shadow:inset 0 0 0 1.5px #d08a4a}.wm{font-size:.85em}
 .chr.g1{background:linear-gradient(90deg,rgba(255,200,60,.38),rgba(255,200,60,.1));box-shadow:inset 0 0 0 1.5px #f5c542;font-weight:700}.chr.g2{background:linear-gradient(90deg,rgba(205,214,230,.34),rgba(205,214,230,.08));box-shadow:inset 0 0 0 1.5px #cfd6e4;font-weight:700}.chr.g3{background:linear-gradient(90deg,rgba(214,134,72,.38),rgba(214,134,72,.1));box-shadow:inset 0 0 0 1.5px #d08a4a;font-weight:700}.chr.g1 i,.chr.g2 i,.chr.g3 i{font-size:22px}
 .chr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);margin:6px 0}.chr.me{background:rgba(245,167,66,.22);outline:2px solid #f5a742}
 .chr i{font-style:normal;width:30px;text-align:center;font-weight:700}.chr em{flex:1;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chr b{font-variant-numeric:tabular-nums}.chr small{color:var(--mute);font-size:12px}
@@ -473,7 +474,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v156";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v157";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -755,7 +756,7 @@ function home(){applyFs();clearS();clearTimer();U.q=0;rstop();{const c=consGet()
   const pp=pget(),newb=!got&&xp===0&&!dget().last,rk=RANKS.filter(r=>xp>=r[0]).pop()[1],nx=LEVELS.findIndex(l=>unitOpen(l.id)&&(!pr[l.id]||pr[l.id].stars<3));
   $.innerHTML=`<div class="livewrap"><div id="live" class="livebar" style="display:none"></div></div><div class="hero" id="hero"><div class="sun"></div><div class="rd" id="rd"></div>
     <span class="car svgc hbk${carSel().a.indexOf("wings")>=0?" fly":""}" id="hcar">${CAR(carC(),1)}</span><div class="spd"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0c1424" stroke="#3a5a8c" stroke-width="3"/><path d="M18.8 68.0L24.0 65.0" stroke="#cfd8e6" stroke-width="3" stroke-linecap="round"/><path d="M14.0 50.0L18.0 50.0" stroke="#cfd8e6" stroke-width="1.8" stroke-linecap="round"/><path d="M18.8 32.0L24.0 35.0" stroke="#cfd8e6" stroke-width="3" stroke-linecap="round"/><path d="M32.0 18.8L34.0 22.3" stroke="#cfd8e6" stroke-width="1.8" stroke-linecap="round"/><path d="M50.0 14.0L50.0 20.0" stroke="#cfd8e6" stroke-width="3" stroke-linecap="round"/><path d="M68.0 18.8L66.0 22.3" stroke="#cfd8e6" stroke-width="1.8" stroke-linecap="round"/><path d="M81.2 32.0L76.0 35.0" stroke="#cfd8e6" stroke-width="3" stroke-linecap="round"/><path d="M86.0 50.0L82.0 50.0" stroke="#ff5a5f" stroke-width="1.8" stroke-linecap="round"/><path d="M81.2 68.0L76.0 65.0" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/><g id="ndl" style="transform-origin:50px 50px;transform:rotate(-120deg)"><path d="M50 50L47.5 52 50 16 52.5 52Z" fill="#ff7a3d"/></g><circle cx="50" cy="50" r="5" fill="#cfd8e6"/><text id="dn" x="50" y="78" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">0</text></svg></div><div class="tbb"><button id="tbk" aria-label="Φρένο"><svg viewBox="0 0 56 40" aria-hidden="true"><rect x="2" y="3" width="52" height="34" rx="9" fill="#1b2233" stroke="#ff5a5f" stroke-width="3"/><path d="M14 10V30" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/><path d="M23 10V30" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/><path d="M32 10V30" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/><path d="M41 10V30" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/></svg></button><button id="tbt" aria-label="Γκάζι"><svg viewBox="0 0 40 60" aria-hidden="true"><rect x="3" y="2" width="34" height="56" rx="9" fill="#1b2233" stroke="#ffc83d" stroke-width="3"/><path d="M9 14H31" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/><path d="M9 24H31" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/><path d="M9 34H31" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/><path d="M9 44H31" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/></svg></button></div></div>${mascotBubble(newb,nx)}
-   <div class="brand">Physics in Motion <span>· Α΄ Λυκείου</span></div><div class="top"><h1>Γεια, ${esc(voc(P.name))}!</h1><div class="xpg"><div class="xp">${xp} XP</div><button class="gb" id="mn" aria-label="Μενού">⋯${mc?"<i></i>":""}</button></div></div>
+   <div class="brand">Physics in Motion <span>· Α΄ Λυκείου</span></div><div class="top"><h1>Γεια, ${esc(voc(P.name))}!</h1><div class="xpg"><div class="xp">${xp} XP</div><button class="gb" id="mn" aria-label="Μενού">⋯${mc?"<i></i>":""}</button></div></div>${chTitleHtml()}
    ${newb?"":`<div class="rank"><span>${rk}</span><div class="pbar"><i style="width:${got/tot*100}%"></i></div><small>${got}/${tot} ★</small></div>`}${newb?dailyPanel():homeMain(nx)}${newb?"":(nqFind()?"":pushBanner())}`+
   (newb?"":homeTwo()+`<div class="hms">Ενότητες</div>`)+
   `<div class="tgrid${newb?"":" hsl"}">`+LEVELS.map((l,i)=>{const r=pr[l.id],lk=!unitOpen(l.id);return `<button class="tile${PHOTOS.includes(l.id)?" pho":""}${i===nx?" nx":""}${lk?" lkd":""}" ${lk?"disabled":`data-i="${i}"`} style="--g:linear-gradient(135deg,${WORLDS[l.id].g});--i:${i};--p:url(img/${l.id}.webp)"><span class="tw">${ICONS[l.id]}</span><span class="ts">${lk?"🔒":stars(r?r.stars:0)}</span><span class="tb"><b>${esc(l.title)}</b><small>${lk?"Σύντομα":i===nx?"▶ "+(got?"Συνέχισε":"Ξεκίνα"):(r?"Καλύτερο "+r.best+"/20":"Νέο")}</small></span></button>`}).join("")+`</div>`+
@@ -765,6 +766,7 @@ function home(){applyFs();clearS();clearTimer();U.q=0;rstop();{const c=consGet()
   if($$("go"))$$("go").onclick=()=>enter($$("go"),UG(LEVELS[nx].id),()=>SUBM[LEVELS[nx].id]?SUBM[LEVELS[nx].id]():start(LEVELS[nx],null));
   if($$("ms"))$$("ms").onclick=practice;if($$("dr"))$$("dr").onclick=dailyRound;if($$("pf"))$$("pf").onclick=profile;if($$("pg"))$$("pg").onclick=progressScreen;if($$("sgx"))$$("sgx").onclick=suggest;if($$("qm"))$$("qm").onclick=()=>enter($$("qm"),"linear-gradient(135deg,#2a1b5a,#7a3da8)",quest);if($$("cd"))$$("cd").onclick=()=>enter($$("cd"),"linear-gradient(135deg,#4a2c8a,#c9a227)",cards);
   pushBind();pushTouch();frBind();
+  chPrevCheck(()=>{const t=document.querySelector(".top");if(t&&!document.querySelector(".ttl")&&document.querySelector(".brand")&&chTitle())t.insertAdjacentHTML("afterend",chTitleHtml())});
   {const wl=()=>{if(P&&!st.get("tour:"+P.code,0))showWelcome()};
    if((isIos()&&!isStd()&&!st.get("ios:seen",0))||location.hash==="#ios")showIosHint(0,wl);else wl()}
   if($$("lab"))$$("lab").onclick=()=>enter($$("lab"),"linear-gradient(135deg,#0f6b8a,#27c4a8)",labScreen);
@@ -1736,7 +1738,7 @@ let G3Y=-.65;function g3Into(h,still){if(!h)return;try{let m=null;const done=()=
  const iv=setInterval(()=>{if(!document.body.contains(m.cv)){clearInterval(iv);return}G3Y=m.st.yaw},500)}catch(e){}}
 function g3Mount(){g3Into($$("pv3"))}
 function profile(){const p=pget();setBg(p.bg);
- $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🎨</span></div><h1>Το προφίλ μου</h1><div class="pv pv3" id="pv3">${CAR(carC(),1)}<small class="g3h">👆 Σύρε για να το γυρίσεις · πάτα για μαρσάρισμα</small></div><p style="text-align:center;margin:0 0 12px"><b>${esc(P.name)}</b> · ${totXP()} XP</p>
+ $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🎨</span></div><h1>Το προφίλ μου</h1><div class="pv pv3" id="pv3">${CAR(carC(),1)}<small class="g3h">👆 Σύρε για να το γυρίσεις · πάτα για μαρσάρισμα</small></div><p style="text-align:center;margin:0 0 12px"><b>${esc(P.name)}</b> · ${totXP()} XP</p><div style="text-align:center">${chTitleHtml()}</div>
  <button class="chb" id="pgb" style="background:linear-gradient(135deg,#2f6fdc,#4cd9a0)"><span>📊</span><div><b>Η πρόοδός μου</b><small>Αστέρια, XP, αδύναμα σημεία</small></div></button>
  <button class="chb" id="pa"><span>🚗</span><div><b>Το όχημά μου</b><small>Χρώμα, όχημα, αξεσουάρ, σκηνικό</small></div></button>
  <button class="chb" id="ps"><span>⚙️</span><div><b>Ρυθμίσεις</b><small>Χρονόμετρο, ανώνυμα δεδομένα, σχολείο</small></div></button>
@@ -2040,15 +2042,21 @@ function chBanner(){const m=chM(),r=chRec(m),left=CHAL_TRIES-r.tries;
 function chFetch(m){if(!RESULTS_URL)return Promise.resolve(null);
   const u=RESULTS_URL+(RESULTS_URL.indexOf("?")<0?"?":"&")+"action=board&month="+m+"&code="+encodeURIComponent(P.code);
   return Promise.race([fetch(u).then(r=>r.json()),new Promise((_,j)=>setTimeout(j,7000))]).catch(()=>null)}
+let CHWP=null;
 function chBoard(d){const el=$$("bd");if(!el)return;
   if(!d||!d.top){el.innerHTML=RESULTS_URL?`<p style="color:var(--mute)">Δεν φορτώθηκε η κατάταξη. Έλεγξε τη σύνδεσή σου και ξαναδοκίμασε.</p>`:`<p style="color:var(--mute)">Η κατάταξη θα εμφανιστεί μόλις συνδεθεί η εφαρμογή. Οι πόντοι σου αποθηκεύονται κανονικά.</p>`;return}
   if(!d.top.length){el.innerHTML=`<p style="color:var(--mute)">Κανείς δεν έπαιξε ακόμα. Γίνε ο πρώτος!</p>`;return}
-  const row=(x,i)=>`<div class="chr${i<3?" g"+(i+1):""}${x[4]?" me":""}"><i>${chMed(i)}</i><em>${esc(x[0])}${x[5]?` <small>· ${esc(x[5])}</small>`:""}</em><b>${x[1]}</b><small>${x[2]}/10 · ${chFmt(x[3])}</small></div>`;
+  const row=(x,i)=>`<div class="chr${i<3?" g"+(i+1):""}${x[4]?" me":""}"><i>${chMed(i)}</i><em>${esc(x[0])}${CHW[x[0]]?` <span class="wm" title="Top 3 προηγούμενου μήνα">${chMed(CHW[x[0]]-1)}</span>`:""}${x[5]?` <small>· ${esc(x[5])}</small>`:""}</em><b>${x[1]}</b><small>${x[2]}/10 · ${chFmt(x[3])}</small></div>`;
   let h=d.top.map(row).join("");
   if(d.me&&d.me.rank>d.top.length)h+=`<div style="text-align:center;color:var(--mute)">⋮</div><div class="chr me"><i>${d.me.rank}.</i><em>Εσύ</em><b>${d.me.pts}</b><small>από ${d.total}</small></div>`;
   if(d.teams&&d.teams.length)h+=`<h3 style="margin:16px 0 4px">Κατάταξη σχολείων</h3><p style="color:var(--mute);font-size:13px;margin:0 0 4px">Μέσος όρος των 5 καλύτερων κάθε σχολείου (τουλάχιστον 3 παίκτες)</p>`+d.teams.map((t,i)=>`<div class="chr"><i>${chMed(i)}</i><em>${esc(t[0])}</em><b>${t[1]}</b><small>${t[2]} παίκτες</small></div>`).join("");
   el.innerHTML=h+`<p style="color:var(--mute);font-size:13px">${d.total} παίκτες συνολικά</p>`;
   const mr=el.querySelector(".chr.me");if(mr&&(window.scrollY||document.scrollingElement.scrollTop)<120&&d.top.length>6)setTimeout(()=>{try{mr.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}catch(e){}},400)}
+const CHT=["Champion","Αργυρός","Χάλκινος"];
+function chTitle(){try{const b=st.get("chb:"+P.code,{}),pm=chPrev();return b[pm]?{r:b[pm],m:pm}:null}catch(e){return null}}
+function chTitleHtml(){const t=chTitle();return t?`<div class="ttl r${t.r}"><span>${chMed(t.r-1)}</span> ${t.r===1?"Champion":"Top 3"} ${MONTHS_GEN[+t.m.slice(5)-1]}</div>`:""}
+let CHW={};
+function chPrevCheck(cb){if(!RESULTS_URL||!chOpen())return;const m=chM();if(st.get("chbchk:"+P.code,"")===m)return;const pm=chPrev();chFetch(pm).then(d=>{if(!d||!d.top)return;st.set("chbchk:"+P.code,m);if(d.me&&d.me.rank>=1&&d.me.rank<=3){const b=st.get("chb:"+P.code,{});b[pm]=d.me.rank;st.set("chb:"+P.code,b)}if(cb)cb()})}
 function chBadges(){const b=st.get("chb:"+P.code,{}),ks=Object.keys(b).sort();return ks.length?ks.map(k=>chMed(b[k]-1)+" "+chName(k)).join(" · "):""}
 function chalScreen(){setBg("dyn1");const m=chM(),pp=pget(),r=chRec(m),left=CHAL_TRIES-r.tries,n=new Date(),days=Math.ceil((new Date(n.getFullYear(),n.getMonth()+1,1)-n)/864e5);
   if(!pp.nick)return chNick();
@@ -2058,8 +2066,8 @@ function chalScreen(){setBg("dyn1");const m=chM(),pp=pget(),r=chRec(m),left=CHAL
    <button class="btn primary" id="cp" ${left<=0?"disabled":""}>${left>0?"▶ Παίξε ("+left+(left===1?" προσπάθεια":" προσπάθειες")+")":"Ολοκλήρωσες τις προσπάθειές σου"}</button>
    <h3>Κατάταξη μήνα</h3><div id="bd"><p style="color:var(--mute)">Φόρτωση…</p></div>`;
   $$("bk").onclick=home;$$("nk").onclick=chNick;if(left>0)$$("cp").onclick=chalStart;
-  chFetch(m).then(chBoard);
-  if(st.get("chbchk:"+P.code,"")!==m){const pm=chPrev();chFetch(pm).then(d=>{if(!d)return;st.set("chbchk:"+P.code,m);if(d.me&&d.me.rank>=1&&d.me.rank<=3){const b=st.get("chb:"+P.code,{});b[pm]=d.me.rank;st.set("chb:"+P.code,b);const e=$$("bgs");if(e)e.innerHTML=chBadges()}})}}
+  {const pm=chPrev();Promise.all([chFetch(m),CHWP||(CHWP=chFetch(pm))]).then(([d,w])=>{CHW={};if(w&&w.top)w.top.slice(0,3).forEach((x,i)=>CHW[x[0]]=i+1);chBoard(d)})}
+  chPrevCheck(()=>{const e=$$("bgs");if(e)e.innerHTML=chBadges()})}
 function chNick(){setBg("dyn1");const A=["Γρήγορο","Λαμπρό","Ατρόμητο","Κοσμικό","Φωτεινό","Ανήσυχο"],B=["Φωτόνιο","Ηλεκτρόνιο","Νετρόνιο","Πρωτόνιο","Κβάντο","Άτομο"],pp=pget();
   const def=pp.nick||A[Math.floor(Math.random()*A.length)]+" "+B[Math.floor(Math.random()*B.length)]+" "+(10+Math.floor(Math.random()*90));
   $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Πίσω</button><span class="xp">🏆</span></div><h1>Διάλεξε ψευδώνυμο</h1><p>Στην κατάταξη βλέπουν όλοι μόνο το ψευδώνυμο, όχι το όνομά σου. Μην γράψεις το πραγματικό σου όνομα ή επώνυμο.</p><input class="chn" id="ni2" maxlength="24" value="${esc(def)}" autocomplete="off" autocapitalize="off" spellcheck="false"><p id="ne" class="bad"></p><button class="btn primary" id="ok">Αποθήκευση</button>`;
