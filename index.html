@@ -474,7 +474,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v157";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v158";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -2172,6 +2172,8 @@ function raceJoinScreen(msg){rstop();setBg("kin");document.body.classList.add("s
  $$("bk").onclick=home;
  $$("rgo").onclick=async()=>{const code=$$("rcd").value.replace(/\D/g,"").slice(0,4),nick=$$("rnk").value.trim();if(code.length<4)return raceJoinScreen("Ο κωδικός έχει 4 ψηφία.");
   st.set("racenick",nick);const pid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);$$("rgo").disabled=true;$$("rgo").textContent="Σύνδεση...";
+  const s0=await lrpc("race_state",{p_code:code,p_pid:null});
+  if(s0&&String(s0.unit||"").indexOf("B:")===0)return raceJoinScreen("Αυτός ο κωδικός είναι για αγώνα άλλης τάξης (Physics in Motion Β΄).");
   const r=await lrpc("race_join",{p_code:code,p_pid:pid,p_nick:nick,p_car:myCar()});
   if(!r)return raceJoinScreen("Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.");
   if(!r.ok)return raceJoinScreen(r.err==="nocode"?"Δεν βρέθηκε αγώνας με αυτόν τον κωδικό.":r.err==="full"?"Ο αγώνας είναι γεμάτος.":"Κάτι πήγε στραβά. Δοκίμασε ξανά.");
