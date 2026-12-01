@@ -467,6 +467,22 @@ svg.fb{animation:hbob 1.3s ease-in-out infinite alternate}@keyframes hbob{from{t
 .tx .tf>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .25em .06em}.tx .tf>span:last-child{padding:.06em .25em 0}
 .tx .tsp{display:inline-block;width:.2em}
 .tx .tv{position:relative;display:inline-block}.tx .tv:before{content:"→";position:absolute;top:-.62em;left:.12em;font-size:.65em;font-style:normal}
+
+/* v160 */
+div.hch{background:none}
+.hm2{align-items:stretch!important}.hm2c{margin:0!important;min-height:128px;height:auto!important;position:relative;overflow:hidden;display:flex!important;flex-direction:column;justify-content:flex-start}
+.hm2c.hglow{animation:hglw 2.4s ease-in-out infinite}.hm2c.hglow:after{content:"";position:absolute;top:-30%;left:-60%;width:40%;height:160%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(20deg);animation:hshn 3.2s ease-in-out infinite}
+@keyframes hglw{0%,100%{box-shadow:0 0 0 0 rgba(255,216,107,.0),0 8px 22px -8px rgba(224,103,154,.6)}50%{box-shadow:0 0 0 3px rgba(255,216,107,.75),0 0 28px 4px rgba(255,200,87,.55)}}
+@keyframes hshn{0%{left:-60%}60%,100%{left:140%}}
+@media (prefers-reduced-motion:reduce){.hm2c.hglow,.hm2c.hglow:after{animation:none}}
+.tgrid.hsl{padding:8px 6px 10px;margin:-8px -6px 4px}.tgrid.hsl .tile{min-height:124px}
+.htb{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(0,0,0,.3);margin:8px 0 14px}.htb button{flex:1;padding:11px 8px;border:0;border-radius:12px;background:transparent;color:#cfd9f2;font:700 14px system-ui;cursor:pointer}.htb button.on{background:linear-gradient(135deg,#ffd86b,#ff9a3d);color:#1a1400;box-shadow:0 4px 12px -4px rgba(255,170,60,.7)}
+.usc{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}.usc::-webkit-scrollbar{display:none}.usc button{flex:none;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:inherit;font:600 13px system-ui;cursor:pointer;white-space:nowrap}.usc button.on{background:#ffd86b;color:#1a1400;border-color:#ffd86b}
+.uit{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin:8px 0 0;border-radius:16px;border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+.uit.on{border-color:#3ddc97;background:rgba(61,220,151,.13)}.uit[disabled]{opacity:.7;cursor:default}.uit.sb{margin:6px 0 0 22px;width:calc(100% - 22px);padding:10px 12px;border-radius:13px}
+.uit .ui{font-size:22px;flex:none}.uit.sb .ui{font-size:18px}.uit .ut{flex:1;min-width:0}.uit .ut b{display:block;font-size:15px}.uit .ut small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.uit .sw{flex:none;width:46px;height:26px;border-radius:13px;background:#55607f;position:relative;transition:background .15s}.uit.on .sw{background:#3ddc97}.uit .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.uit.on .sw i{left:23px}
+.usum{display:grid;gap:6px;font-size:13px}.usum div{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.06)}
 </style></head><body><main id="app"></main>
 <footer class="cr"><span>Created &amp; developed by <b>Spiros Voikopoulos</b> · 2026</span></footer>
 <script src="questions.js"></script>
@@ -475,7 +491,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v160";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v161";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -546,7 +562,7 @@ function kinMenu(){clearTimer();setBg("kin");const kin=LEVELS.find(l=>l.id==="ki
 const DSUB=[{k:"comp",n:"Σύνθεση Δυνάμεων",d:"Συνισταμένη, συγγραμμικές δυνάμεις",e:"📐",g:"#d11fa8,#ff7a18",nn:2},{k:"newt",n:"Νόμοι Νεύτωνα",d:"Αδράνεια, ΣF = m·α, βάρος",e:"🍏",g:"#2f6fdc,#4cd9a0",nn:3},{k:"fall",n:"Ελεύθερη Πτώση",d:"α = g, u = g·t, y = ½·g·t²",e:"🪶",g:"#6a2cff,#2f6fdc",nn:3},{k:"all",n:"Συνδυαστικές",d:"Όλα μαζί",e:"🎯",g:"#ff7a18,#ffc857"}];
 function dynMenu(){clearTimer();setBg("dyn1");const dyn=LEVELS.find(l=>l.id==="dyn1"),pr=prog(),sf=srcPref();
   $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">${ICONS.dyn1}</span></div><h1>Δυναμική</h1><p>Διάλεξε τι θέλεις να δουλέψεις. Στις Συνδυαστικές παίζουν όλα μαζί.</p>${srcRow(sf)}<div class="tgrid">`+
-  DSUB.map((c,i)=>{const r=pr[c.k==="all"?"dyn1":"dyn1:"+c.k],ar=c.k==="all"?dyn.qs:dyn.qs.filter(q=>q.sub===c.k),n=sf==="all"?ar.length:ar.filter(SRCF[sf]).length,off=sf!=="all"&&n<4;return `<button class="tile${off?" off":""}" ${off?"disabled":""} data-k="${c.k}" style="--g:linear-gradient(135deg,${c.g});--i:${i}"><span class="tw">${c.e}</span><span class="ts">${stars(r?r.stars:0)}</span><span class="tb"><b>${esc(c.n)}</b><small>${esc(c.d)} · ${off?"λίγες ερωτήσεις από αυτή την πηγή":n+" ερωτήσεις"}${r?" · Καλύτερο "+r.best+"/20":""}</small></span></button>`}).join("")+`</div>`;
+  DSUB.map((c,i)=>{const r=pr[c.k==="all"?"dyn1":"dyn1:"+c.k],ar=c.k==="all"?dyn.qs:dyn.qs.filter(q=>q.sub===c.k),n=sf==="all"?ar.length:ar.filter(SRCF[sf]).length,lk=!subOpen("dyn1",c.k),off=!lk&&sf!=="all"&&n<4;return `<button class="tile${lk?" lkd":off?" off":""}" ${off||lk?"disabled":""} data-k="${c.k}" style="--g:linear-gradient(135deg,${c.g});--i:${i}"><span class="tw">${c.e}</span><span class="ts">${lk?"🔒":stars(r?r.stars:0)}</span><span class="tb"><b>${esc(c.n)}</b><small>${lk?"Σύντομα":esc(c.d)+" · "+(off?"λίγες ερωτήσεις από αυτή την πηγή":n+" ερωτήσεις")}${r?" · Καλύτερο "+r.best+"/20":""}</small></span></button>`}).join("")+`</div>`;
   $$("bk").onclick=home;srcBind(dynMenu);
   $.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const c=DSUB.find(x=>x.k===b.dataset.k);enter(b,UG("dyn1"),()=>{
     if(c.k==="all")return start(sf==="all"?dyn:{...dyn,srcf:sf},null);
@@ -658,7 +674,9 @@ const TST=()=>!!(P&&/^test_user1$/i.test(P.name||"")&&(String(P.code)==="212"||S
 /* Ξεκλείδωμα ανά σχολείο από τον καθηγητή (Supabase): το σχολείο του μαθητή → λίστα ενοτήτων που έχουν ανοίξει στην τάξη του */
 const schKey=s=>{s=String(s||"").replace(/\s+/g," ").trim();const t=s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");if(/τριγλ|trigl/.test(t))return"ΓΕΛ Ν. Τρίγλιας";if(/μουδαν|moudan|mudan/.test(t))return"ΓΕΛ Μουδανιών";return s.slice(0,30)};
 const unlGet=()=>{const c=st.get("unl:v",null);return c&&Array.isArray(c.u)?c.u:[]};
-const unitOpen=id=>TST()||Object.keys(CHAL_Q).indexOf(id)>=0||unlGet().indexOf(id)>=0;
+const fullOpen=id=>TST()||Object.keys(CHAL_Q).indexOf(id)>=0||unlGet().indexOf(id)>=0;
+const subOpen=(id,k)=>fullOpen(id)||unlGet().indexOf(id+":"+k)>=0;
+const unitOpen=id=>fullOpen(id)||unlGet().some(k=>k.indexOf(id+":")===0);
 let _unlT=0;
 function unlSync(force){if(!P||typeof lrpc!=="function")return;const now=Date.now();if(!force&&now-_unlT<120000)return;_unlT=now;
  lrpc("unlock_get",{p_app:"a",p_school:schKey(P.school)}).then(r=>{if(!Array.isArray(r))return;const a=r.slice().sort(),b=unlGet().slice().sort();if(a.join()===b.join())return;st.set("unl:v",{u:a,t:now});if(document.getElementById("hero")&&typeof home==="function")home()})}
@@ -710,6 +728,7 @@ function mascotBubble(newb,nx){let nm="Ο οδηγός σου";try{const id=carC
   let m,btn="",act="";
   if(!hasDr&&(newb||xp0()===0)){m="Γεια! Πρώτα φτιάξε τον οδηγό σου. Αυτός θα σε συντροφεύει σε όλα τα τεστ.";btn="🎨 Φτιάξε τον";act="dv"}
   else if(newb){m="Έτοιμοι! Πάτα «Ξεκίνα» για το πρώτο σου τεστ. Οι ερωτήσεις έρχονται μία-μία, χωρίς βιασύνη."}
+  else if(hasDr&&chOpen()&&chRec(chM()).tries===0){m="Άνοιξε το Challenge του μήνα! Έχεις "+CHAL_TRIES+" προσπάθειες. Δοκίμασε τώρα και μπες στην κατάταξη.";btn="🏆 Challenge";act="ch"}
   else if(!t&&al>0){m=`Το Strike σου είναι ${al} ${al===1?"μέρα":"μέρες"}. Μην το χάσεις, ένας γύρος αρκεί.`;btn="▶ Ημερήσιος";act="dr"}
   else if(due>0){m=`Έχεις ${due} ${due===1?"ερώτηση":"ερωτήσεις"} για επανάληψη. Σήμερα είναι η καλύτερη στιγμή να τις θυμηθείς.`;btn="🔁 Επανάληψη";act="dr"}
   else if(mc>0){m=`Έχεις ${mc} ${mc===1?"λάθος":"λάθη"} στη λίστα σου. Διόρθωσέ τα και φεύγουν.`;btn="Διόρθωσέ τα";act="ms"}
@@ -781,7 +800,7 @@ function home(){applyFs();try{unlSync()}catch(e){}clearS();clearTimer();U.q=0;rs
   if($$("lab"))$$("lab").onclick=()=>enter($$("lab"),"linear-gradient(135deg,#0f6b8a,#27c4a8)",labScreen);
   if($$("ch"))$$("ch").onclick=()=>enter($$("ch"),"linear-gradient(135deg,#7a3da8,#e0679a)",chOpen()?chalScreen:chalSoon);
   if($$("mn"))$$("mn").onclick=moreSheet;mascotBind();heroInit();
-  if($$("cmg"))$$("cmg").onclick=()=>{const a=$$("cmg").dataset.a;if(a==="dv"){AVT="dr";avatarSheet(home)}else if(a==="dr")dailyRound();else if(a==="ms")practice();else if(a==="go")$$("go")?$$("go").click():enter($$("cmg"),UG(LEVELS[nx].id),()=>SUBM[LEVELS[nx].id]?SUBM[LEVELS[nx].id]():start(LEVELS[nx],null))};
+  if($$("cmg"))$$("cmg").onclick=()=>{const a=$$("cmg").dataset.a;if(a==="dv"){AVT="dr";avatarSheet(home)}else if(a==="dr")dailyRound();else if(a==="ms")practice();else if(a==="ch"){const c=$$("ch");if(c)c.click()}else if(a==="go")$$("go")?$$("go").click():enter($$("cmg"),UG(LEVELS[nx].id),()=>SUBM[LEVELS[nx].id]?SUBM[LEVELS[nx].id]():start(LEVELS[nx],null))};
 }
 
 const outbox=()=>st.get("outbox",[]);
@@ -2018,7 +2037,7 @@ function homeMain(nx){const x=dget(),t=x.last===ymd(),b=nqFind(),l=nx>=0?LEVELS[
   const mg=$$("mgo");if(mg)mg.onclick=()=>l?enter(mg,UG(l.id),()=>SUBM[l.id]?SUBM[l.id]():start(l,null)):dailyRound()},60);
  return `<div class="hmm">${b?`<span class="hmn"><b id="nqg">🆕 ${b.k} ${b.k===1?"νέα ερώτηση":"νέες ερωτήσεις"} ▶</b><i id="nqx" aria-label="Κλείσιμο">✕</i></span>`:""}<small>${l?(r?"ΣΥΝΕΧΙΖΟΥΜΕ ΑΠΟ ΕΔΩ":"ΞΕΚΙΝΑ ΕΔΩ"):"ΤΑ ΕΚΑΝΕΣ ΟΛΑ"}</small><h2>${l?esc(l.title):"Πήρες όλα τα αστέρια! 🌟"}</h2><p>${l?(r?"★".repeat(r.stars)+"☆".repeat(3-r.stars)+" · καλύτερο "+r.best+"/20":"Νέα ενότητα"):"Παίξε τον ημερήσιο στόχο για περισσότερα XP."}</p><button class="hmg" id="mgo">${l?(r?"▶ Συνέχισε":"▶ Ξεκίνα"):"▶ Ημερήσιος στόχος"}</button><div class="hmc"><button class="hmk" id="dr">🔥 ${dailyAlive(x)} Strike · ${t?"✅ έγινε σήμερα":"ξεκίνα σήμερα"}</button><span class="hmk">🛡️ ${x.pass} πάσο</span><span class="hmk">🔁 ${dueCount()} επαν.</span></div></div><button class="btn rjb" id="rj" style="text-align:center;display:none">🏁 Ο καθηγητής άνοιξε αγώνα · μπες με κωδικό</button>`}
 function homeTwo(){const m=chM(),r=chRec(m),left=CHAL_TRIES-r.tries,n=LABT.filter(t=>labDone()[t.id]).length;
- const c=chOpen()?`<button class="hm2c hch" id="ch"><span>🏆</span><b>Challenge</b><small>${r.best?r.best.pts+" πόντοι · ":""}${left>0?left+" προσπάθειες":"τέλος προσπαθειών"}</small></button>`:`<button class="hm2c hch lk" id="ch"><span>🏆</span><b>Challenge</b><small>Ξεκινά 1 ${MONTHS_GEN[+CHAL_START.slice(5)-1]}</small></button>`;
+ const c=chOpen()?`<button class="hm2c hch${left>0?" hglow":""}" id="ch"><span>🏆</span><b>Challenge</b><small>${r.best?r.best.pts+" πόντοι · ":""}${left>0?left+" προσπάθειες":"τέλος προσπαθειών"}</small></button>`:`<button class="hm2c hch lk" id="ch"><span>🏆</span><b>Challenge</b><small>Ξεκινά 1 ${MONTHS_GEN[+CHAL_START.slice(5)-1]}</small></button>`;
  return `<div class="hm2">${c}<button class="hm2c hlb" id="lab"><span>🔬</span><b>Εργαστήριο</b><small>${n}/${LABT.length} αποστολές</small></button></div>`}
 const TOUR=()=>[
  {t:"Καλώς ήρθες στο Physics in Motion 🚀",x:"Θα σου δείξω σε λίγα βήματα τι κάνει κάθε κουμπί. Πάτα «Επόμενο» για να προχωράς, ή «Παράλειψη» αν βιάζεσαι."},
@@ -2260,37 +2279,42 @@ function hostScreen(msg){rstop();document.body.classList.remove("hbig");setBg("k
   if(!r)return hostScreen("Δεν υπάρχει σύνδεση.");if(!r.ok){if(r.err==="secret")try{sessionStorage.removeItem("hsec")}catch(e){}return hostScreen(r.err==="secret"?"Λάθος κωδικός καθηγητή.":"Σφάλμα. Δοκίμασε ξανά.")}
   RC={role:"h",code:r.code,secret:s,key:""};try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>rstop.wl=w).catch(()=>{})}catch(e){}rstart()}}
 /* ---- καθηγητής: καρτέλες + ξεκλείδωμα ενοτήτων ανά σχολείο ---- */
-const hTabs=a=>`<div class="hch" id="htabs" style="margin:6px 0 10px"><button data-t="live" class="${a==="live"?"on":""}">🏁 Live αγώνας</button><button data-t="unl" class="${a==="unl"?"on":""}">🔓 Ξεκλείδωμα</button></div>`;
+const hTabs=a=>`<div class="htb" id="htabs"><button data-t="live" class="${a==="live"?"on":""}">🏁 Live αγώνας</button><button data-t="unl" class="${a==="unl"?"on":""}">🔓 Ξεκλείδωμα</button></div>`;
 const hTabsBind=()=>{const t=$$("htabs");if(!t)return;t.querySelectorAll("button").forEach(b=>b.onclick=()=>{b.dataset.t==="unl"?hostUnlock():hostScreen()})};
 async function hostUnlock(msg){rstop();document.body.classList.remove("hbig");setBg("kin");document.body.classList.add("sg");
  let sec="";try{sec=sessionStorage.getItem("hsec")||""}catch(e){}if(!sec)return hostScreen();
  const hb=()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}P?home():login()};
- $.innerHTML=`<div class="top"><button class="ex" id="hbk">‹ Αρχική</button><span class="xp">👨‍🏫</span></div>${hTabs("unl")}<h1>🔓 Ξεκλείδωμα ενοτήτων</h1><p>Φόρτωση...</p>`;$$("hbk").onclick=hb;hTabsBind();
+ const top=`<div class="top"><button class="ex" id="hbk">‹ Αρχική</button><span class="xp">👨‍🏫</span></div>${hTabs("unl")}`;
+ $.innerHTML=top+`<p>Φόρτωση...</p>`;$$("hbk").onclick=hb;hTabsBind();
  const r=await lrpc("host_unlocks",{p_secret:sec,p_app:"a"});
  if(!r)return hostUnlock("Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.");
  if(!r.ok){try{sessionStorage.removeItem("hsec")}catch(e){}return hostScreen("Λάθος κωδικός καθηγητή.")}
  let R=(r.rows||[]).slice(),cur="*",extra=[];try{cur=sessionStorage.getItem("hsch")||"*"}catch(e){}
- const BASE=Object.keys(CHAL_Q),PRE=["ΓΕΛ Μουδανιών","ΓΕΛ Ν. Τρίγλιας"],lc=x=>String(x).toLowerCase();
+ const BASE=Object.keys(CHAL_Q),PRE=["ΓΕΛ Μουδανιών","ΓΕΛ Ν. Τρίγλιας"],SUBS={dyn1:DSUB},lc=x=>String(x).toLowerCase();
  const has=(sc,u)=>R.some(x=>lc(x.s)===lc(sc)&&x.u===u);
  const schools=()=>{const o=["*"];[...PRE,...R.map(x=>x.s).filter(x=>x!=="*"),...extra].forEach(x=>{if(!o.some(y=>lc(y)===lc(x)))o.push(x)});if(!o.some(y=>lc(y)===lc(cur)))o.push(cur);return o};
  const nm=x=>x==="*"?"🌍 Όλα τα σχολεία":"🏫 "+x;
- const draw=(m)=>{const sc=schools(),all=cur==="*";
-  $.innerHTML=`<div class="top"><button class="ex" id="hbk">‹ Αρχική</button><span class="xp">👨‍🏫</span></div>${hTabs("unl")}<h1>🔓 Ξεκλείδωμα ενοτήτων</h1>${m?`<div class="why"><b>${esc(m)}</b></div>`:""}
-  <label>Σχολείο</label><div class="hch" id="usc">${sc.map(x=>`<button data-s="${esc(x)}" class="${lc(x)===lc(cur)?"on":""}">${esc(nm(x))}</button>`).join("")}<button id="uadd">＋ Νέο σχολείο</button></div>
-  <div id="unw" style="display:none;gap:6px;margin:6px 0"><input id="unn" maxlength="30" placeholder="π.χ. 1ο ΓΕΛ Κατερίνης" autocomplete="off" style="margin:0"><button class="btn primary" id="unok" style="width:auto;margin:0;padding:8px 14px">Προσθήκη</button></div>
-  <p style="font-size:13px;color:var(--mute);margin:8px 0">${all?"Ισχύει για <b>κάθε</b> σχολείο και για μαθητές χωρίς σχολείο.":"Ισχύει μόνο για μαθητές που έχουν γράψει αυτό το σχολείο στο προφίλ τους (το όνομα αναγνωρίζεται ακόμα κι αν το γράψουν λίγο διαφορετικά)."}</p>
-  <div id="ulist">${LEVELS.map(l=>{const base=BASE.indexOf(l.id)>=0,own=has(cur,l.id),inh=!all&&has("*",l.id),on=base||own||inh;
-   const sub=base?"Πάντα ανοιχτό (τρέχον κεφάλαιο Challenge)":own?"Ανοιχτό":inh?"Ανοιχτό από «Όλα τα σχολεία»":"Κλειστό — οι μαθητές το βλέπουν «Σύντομα»";
-   return `<button class="uit${on?" on":""}" data-u="${l.id}" ${base||inh?"disabled":""} style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;margin:6px 0;border-radius:14px;border:1.5px solid ${on?"#3ddc97":"var(--line,#2d3a5a)"};background:${on?"rgba(61,220,151,.12)":"rgba(255,255,255,.05)"};color:inherit;font:inherit;${base||inh?"opacity:.75":""}"><span style="font-size:24px">${on?"🔓":"🔒"}</span><span style="flex:1"><b>${esc(l.title)}</b><br><small style="color:var(--mute)">${sub}</small></span><span style="min-width:46px;height:26px;border-radius:13px;background:${on?"#3ddc97":"#55607f"};position:relative;flex:none"><i style="position:absolute;top:3px;${on?"right":"left"}:3px;width:20px;height:20px;border-radius:50%;background:#fff"></i></span></button>`}).join("")}</div>
-  <div class="hms" style="margin-top:14px">Σύνοψη</div><div style="font-size:13px;line-height:1.7">${schools().map(x=>{const o=LEVELS.map((l,i)=>(BASE.indexOf(l.id)>=0||has(x,l.id)||has("*",l.id))?"Κεφ."+(i+1):"").filter(Boolean);return `<div><b>${esc(nm(x))}:</b> ${o.join(", ")}</div>`}).join("")}</div>
-  <p style="font-size:12px;color:var(--mute);margin-top:12px">Οι μαθητές βλέπουν την αλλαγή όταν ανοίξουν ξανά την εφαρμογή (μέσα σε 1–2 λεπτά). Το Challenge μένει στο τρέχον κεφάλαιο.</p>`;
+ const row=(key,title,sub,on,dis,cls)=>`<button class="uit${on?" on":""}${cls?" "+cls:""}" data-u="${key}" ${dis?"disabled":""}><span class="ui">${on?"🔓":"🔒"}</span><span class="ut"><b>${esc(title)}</b><small>${sub}</small></span><span class="sw"><i></i></span></button>`;
+ const draw=m=>{const sc=schools(),all=cur==="*";
+  const list=LEVELS.map((l,i)=>{const base=BASE.indexOf(l.id)>=0,own=has(cur,l.id),inh=!all&&has("*",l.id),full=base||own||inh,subs=SUBS[l.id];
+   let h=row(l.id,l.title,base?"Πάντα ανοιχτό (τρέχον κεφάλαιο Challenge)":own?"Ανοιχτό ολόκληρο":inh?"Ανοιχτό από «Όλα τα σχολεία»":subs&&subs.some(c=>has(cur,l.id+":"+c.k)||(!all&&has("*",l.id+":"+c.k)))?"Ανοιχτό μερικώς (δες παρακάτω)":"Κλειστό · οι μαθητές το βλέπουν «Σύντομα»",full,base||inh);
+   if(subs)h+=subs.map(c=>{const k=l.id+":"+c.k,o=has(cur,k),ih=!all&&has("*",k),on=full||o||ih;return row(k,c.n,full?"Ανοιχτό με το κεφάλαιο":o?"Ανοιχτό":ih?"Ανοιχτό από «Όλα τα σχολεία»":"Κλειστό",on,full||ih,"sb")}).join("");
+   return h}).join("");
+  const opens=x=>LEVELS.map((l,i)=>{if(BASE.indexOf(l.id)>=0||has(x,l.id)||has("*",l.id))return"Κεφ."+(i+1);const sb=(SUBS[l.id]||[]).filter(c=>has(x,l.id+":"+c.k)||has("*",l.id+":"+c.k));return sb.length?"Κεφ."+(i+1)+" ("+sb.map(c=>c.n).join(", ")+")":""}).filter(Boolean).join(" · ");
+  $.innerHTML=top+`<h1 style="font-size:24px;margin:0 0 6px">Ξεκλείδωμα ενοτήτων</h1>${m?`<div class="why"><b>${esc(m)}</b></div>`:""}
+  <label>Σχολείο</label><div class="usc" id="usc">${sc.map(x=>`<button data-s="${esc(x)}" class="${lc(x)===lc(cur)?"on":""}">${esc(nm(x))}</button>`).join("")}<button id="uadd">＋ Νέο σχολείο</button></div>
+  <div id="unw" style="display:none;gap:6px;margin:4px 0 8px"><input id="unn" maxlength="30" placeholder="π.χ. 1ο ΓΕΛ Κατερίνης" autocomplete="off" style="margin:0"><button class="btn primary" id="unok" style="width:auto;margin:0;padding:8px 14px">Προσθήκη</button></div>
+  <p style="font-size:13px;color:var(--mute);margin:4px 0 2px">${all?"Ισχύει για <b>κάθε</b> σχολείο και για μαθητές χωρίς σχολείο.":"Ισχύει μόνο για μαθητές με αυτό το σχολείο στο προφίλ τους (αναγνωρίζεται και αν το γράψουν λίγο διαφορετικά)."}</p>
+  <div id="ulist">${list}</div>
+  <div class="hms" style="margin-top:18px">Σύνοψη ανά σχολείο</div><div class="usum">${sc.map(x=>`<div><b>${esc(nm(x))}</b><br>${esc(opens(x)||"—")}</div>`).join("")}</div>
+  <p style="font-size:12px;color:var(--mute);margin:12px 0 24px">Οι μαθητές βλέπουν την αλλαγή όταν ξανανοίξουν την εφαρμογή (1–2 λεπτά). Το Challenge μένει στο τρέχον κεφάλαιο.</p>`;
   $$("hbk").onclick=hb;hTabsBind();
   $$("usc").querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>{cur=b.dataset.s;try{sessionStorage.setItem("hsch",cur)}catch(e){}draw()});
   $$("uadd").onclick=()=>{const w=$$("unw");w.style.display="flex";$$("unn").focus()};
   const add=()=>{const v=schKey($$("unn").value);if(!v||v==="*")return;if(!extra.some(y=>lc(y)===lc(v)))extra.push(v);cur=v;try{sessionStorage.setItem("hsch",cur)}catch(e){}draw()};
   $$("unok").onclick=add;$$("unn").onkeydown=e=>{if(e.key==="Enter")add()};
-  $$("ulist").querySelectorAll(".uit:not([disabled])").forEach(b=>b.onclick=async()=>{const u=b.dataset.u,was=has(cur,u);
-   if(was)R=R.filter(x=>!(lc(x.s)===lc(cur)&&x.u===u));else R.push({s:cur,u});draw();try{buzz(15)}catch(e){}
+  $$("ulist").querySelectorAll(".uit:not([disabled])").forEach(b=>b.onclick=async()=>{const u=b.dataset.u,was=has(cur,u),y=scrollY;
+   if(was)R=R.filter(x=>!(lc(x.s)===lc(cur)&&x.u===u));else R.push({s:cur,u});draw();scrollTo(0,y);try{buzz(15)}catch(e){}
    const q=await lrpc("host_unlock_set",{p_secret:sec,p_app:"a",p_school:cur,p_unit:u,p_on:!was});
    if(!q||!q.ok){if(was)R.push({s:cur,u});else R=R.filter(x=>!(lc(x.s)===lc(cur)&&x.u===u));draw("Δεν αποθηκεύτηκε. Έλεγξε τη σύνδεση και ξαναπάτησε.")}})};
  draw(msg)}
