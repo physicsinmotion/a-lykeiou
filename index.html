@@ -495,7 +495,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v166";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v168";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -532,6 +532,7 @@ function login(){setBg("kin");document.body.classList.add("sg");
   <p class="lgh">Διάλεξε τον κωδικό που θες και θυμήσου τον: τον ξαναγράφεις αν μπεις από άλλη συσκευή. Αν είσαι κάτω των 15 ετών, ζήτα την άδεια του γονιού σου. Χωρίς εγγραφή.</p></div>
   <div class="lgt"><span>🧭 Κεφ. 1</span><span>🏎️ Κεφ. 2</span><span>🧲 Κεφ. 3</span><span>⚡ Κεφ. 4</span></div></div>`;
   if(RESULTS_URL)Promise.race([fetch(RESULTS_URL+(RESULTS_URL.indexOf("?")<0?"?":"&")+"action=schools").then(r=>r.json()),new Promise((_,j)=>setTimeout(j,3000))]).then(d=>{const dl=$$("scl");if(dl&&d&&d.schools)dl.innerHTML=SCHOOLS.concat(d.schools).map(s=>`<option value="${esc(s)}">`).join("")}).catch(()=>{});
+  try{const m=/^#pim=([^|]*)\|(.*)$/.exec(location.hash);if(m){$$("c").value=decodeURIComponent(m[1]).toUpperCase();$$("n").value=decodeURIComponent(m[2]);history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
   $$("go").onclick=async()=>{const name=$$("n").value.trim().slice(0,40),code=$$("c").value.trim().toUpperCase(),sch=$$("sc")?schClean($$("sc").value):((P&&P.school)||""),e=$$("lge"),g=$$("go");e.textContent="";
     if(!name||!code){e.textContent="Συμπλήρωσε όνομα και κωδικό.";return}
     if(!/^[\p{L}\p{N}_-]{3,16}$/u.test(code)){e.textContent="Ο κωδικός πρέπει να έχει 3 έως 16 γράμματα ή αριθμούς (χωρίς κενά).";return}
@@ -2237,6 +2238,8 @@ function raceJoinScreen(msg){rstop();setBg("kin");document.body.classList.add("s
  $$("bk").onclick=home;
  $$("rgo").onclick=async()=>{const code=$$("rcd").value.replace(/\D/g,"").slice(0,4),nick=$$("rnk").value.trim();if(code.length<4)return raceJoinScreen("Ο κωδικός έχει 4 ψηφία.");
   st.set("racenick",nick);const pid="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);$$("rgo").disabled=true;$$("rgo").textContent="Σύνδεση...";
+  const s0=await lrpc("race_state",{p_code:code,p_pid:null});
+  if(s0&&String(s0.unit||"").indexOf("B:")===0)return raceJoinScreen("Αυτός ο κωδικός είναι για αγώνα άλλης τάξης (Physics in Motion Β΄).");
   const r=await lrpc("race_join",{p_code:code,p_pid:pid,p_nick:nick,p_car:myCar()});
   if(!r)return raceJoinScreen("Δεν υπάρχει σύνδεση. Δοκίμασε ξανά.");
   if(!r.ok)return raceJoinScreen(r.err==="nocode"?"Δεν βρέθηκε αγώνας με αυτόν τον κωδικό.":r.err==="full"?"Ο αγώνας είναι γεμάτος.":"Κάτι πήγε στραβά. Δοκίμασε ξανά.");
