@@ -677,13 +677,14 @@ function drawGame(){
 const TST=()=>!!(P&&/^test_user1$/i.test(P.name||"")&&(String(P.code)==="212"||String(P.code)==="2121"));
 /* Ξεκλείδωμα ανά σχολείο από τον καθηγητή (Supabase): το σχολείο του μαθητή → λίστα ενοτήτων που έχουν ανοίξει στην τάξη του */
 const schKey=s=>{s=String(s||"").replace(/\s+/g," ").trim();const t=s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");if(/τριγλ|trigl/.test(t))return"ΓΕΛ Ν. Τρίγλιας";if(/μουδαν|moudan|mudan/.test(t))return"ΓΕΛ Μουδανιών";return s.slice(0,30)};
+const uKey=n=>"@"+String(n||"").replace(/\s+/g," ").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").slice(0,30);
 const unlGet=()=>{const c=st.get("unl:v",null);return c&&Array.isArray(c.u)?c.u:[]};
 const fullOpen=id=>TST()||Object.keys(CHAL_Q).indexOf(id)>=0||unlGet().indexOf(id)>=0;
 const subOpen=(id,k)=>fullOpen(id)||unlGet().indexOf(id+":"+k)>=0;
 const unitOpen=id=>fullOpen(id)||unlGet().some(k=>k.indexOf(id+":")===0);
 let _unlT=0;
 function unlSync(force){if(!P||typeof lrpc!=="function")return;const now=Date.now();if(!force&&now-_unlT<120000)return;_unlT=now;
- lrpc("unlock_get",{p_app:"a",p_school:schKey(P.school)}).then(r=>{if(!Array.isArray(r))return;const a=r.slice().sort(),b=unlGet().slice().sort();if(a.join()===b.join())return;st.set("unl:v",{u:a,t:now});if(document.getElementById("hero")&&typeof home==="function")home()})}
+ Promise.all([lrpc("unlock_get",{p_app:"a",p_school:schKey(P.school)}),lrpc("unlock_get",{p_app:"a",p_school:uKey(P.name)})]).then(rr=>{const r=rr[0];if(!Array.isArray(r))return;const a=[...new Set(r.concat(Array.isArray(rr[1])?rr[1]:[]))].sort(),b=unlGet().slice().sort();if(a.join()===b.join())return;st.set("unl:v",{u:a,t:now});if(document.getElementById("hero")&&typeof home==="function")home()})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)try{unlSync()}catch(e){}});
 function moreSheet(){const body=()=>{const mc=mlist().length;return `<div class="mnl">${mc?`<button class="btn ghost" id="ms">🎯 Λάθη μου <b>(${mc})</b></button>`:""}<button class="btn ghost" id="sn">${sndOn()?"🔊 Ήχοι: ανοιχτοί":"🔇 Ήχοι: κλειστοί"}</button>${instKind()?`<button class="btn ghost" id="minst">📲 Εγκατάσταση εφαρμογής</button>`:""}<button class="btn ghost" id="mset">⚙️ Ρυθμίσεις</button><button class="btn ghost" id="sgx">💬 Πρόταση ή πρόβλημα</button><button class="btn ghost" id="out">👤 Αλλαγή χρήστη</button></div>`};
  const bind=(d,re)=>{const c=f=>()=>{const o=$$("pov");if(o)o.remove();f()};if($$("ms"))$$("ms").onclick=c(practice);$$("sn").onclick=()=>{st.set("snd",!sndOn());re()};$$("mset").onclick=c(settingsSheet);if($$("minst"))$$("minst").onclick=c(instGo);$$("sgx").onclick=c(suggest);$$("out").onclick=c(login)};
@@ -2330,7 +2331,7 @@ async function hostUnlock(msg){rstop();document.body.classList.remove("hbig");se
  const BASE=Object.keys(CHAL_Q),PRE=["ΓΕΛ Μουδανιών","ΓΕΛ Ν. Τρίγλιας"],SUBS={dyn1:DSUB},lc=x=>String(x).toLowerCase();
  const has=(sc,u)=>R.some(x=>lc(x.s)===lc(sc)&&x.u===u);
  const schools=()=>{const o=["*"];[...PRE,...R.map(x=>x.s).filter(x=>x!=="*"),...extra].forEach(x=>{if(!o.some(y=>lc(y)===lc(x)))o.push(x)});if(!o.some(y=>lc(y)===lc(cur)))o.push(cur);return o};
- const nm=x=>x==="*"?"🌍 Όλα τα σχολεία":"🏫 "+x;
+ const isU=x=>String(x).charAt(0)==="@",nm=x=>x==="*"?"🌍 Όλα τα σχολεία":isU(x)?"👤 "+x.slice(1):"🏫 "+x;
  const row=(key,title,sub,on,dis,cls)=>`<button class="uit${on?" on":""}${cls?" "+cls:""}" data-u="${key}" ${dis?"disabled":""}><span class="ui">${on?"🔓":"🔒"}</span><span class="ut"><b>${esc(title)}</b><small>${sub}</small></span><span class="sw"><i></i></span></button>`;
  const draw=m=>{const sc=schools(),all=cur==="*";
   const list=LEVELS.map((l,i)=>{const base=BASE.indexOf(l.id)>=0,own=has(cur,l.id),inh=!all&&has("*",l.id),full=base||own||inh,subs=SUBS[l.id];
@@ -2339,19 +2340,20 @@ async function hostUnlock(msg){rstop();document.body.classList.remove("hbig");se
    return h}).join("");
   const opens=x=>LEVELS.map((l,i)=>{if(BASE.indexOf(l.id)>=0||has(x,l.id)||has("*",l.id))return"Κεφ."+(i+1);const sb=(SUBS[l.id]||[]).filter(c=>has(x,l.id+":"+c.k)||has("*",l.id+":"+c.k));return sb.length?"Κεφ."+(i+1)+" ("+sb.map(c=>c.n).join(", ")+")":""}).filter(Boolean).join(" · ");
   $.innerHTML=top+`<h1 style="font-size:24px;margin:0 0 6px">Ξεκλείδωμα ενοτήτων</h1>${m?`<div class="why"><b>${esc(m)}</b></div>`:""}
-  <label>Σχολείο</label><div class="usc" id="usc">${sc.map(x=>`<button data-s="${esc(x)}" class="${lc(x)===lc(cur)?"on":""}">${esc(nm(x))}</button>`).join("")}<button id="uadd">＋ Νέο σχολείο</button></div>
-  <div id="unw" style="display:none;gap:6px;margin:4px 0 8px"><input id="unn" maxlength="30" placeholder="π.χ. 1ο ΓΕΛ Κατερίνης" autocomplete="off" style="margin:0"><button class="btn primary" id="unok" style="width:auto;margin:0;padding:8px 14px">Προσθήκη</button></div>
-  <p style="font-size:13px;color:var(--mute);margin:4px 0 2px">${all?"Ισχύει για <b>κάθε</b> σχολείο και για μαθητές χωρίς σχολείο.":"Ισχύει μόνο για μαθητές με αυτό το σχολείο στο προφίλ τους (αναγνωρίζεται και αν το γράψουν λίγο διαφορετικά)."}</p>
+  <label>Σχολείο</label><div class="usc" id="usc">${sc.map(x=>`<button data-s="${esc(x)}" class="${lc(x)===lc(cur)?"on":""}">${esc(nm(x))}</button>`).join("")}<button id="uadd">＋ Νέο σχολείο</button><button id="uaddu">＋ Μαθητής</button></div>
+  <div id="unw" style="display:none;gap:6px;margin:4px 0 8px"><input id="unn" maxlength="30" placeholder="π.χ. 1ο ΓΕΛ Κατερίνης ή όνομα μαθητή" autocomplete="off" style="margin:0"><button class="btn primary" id="unok" style="width:auto;margin:0;padding:8px 14px">Προσθήκη</button></div>
+  <p style="font-size:13px;color:var(--mute);margin:4px 0 2px">${all?"Ισχύει για <b>κάθε</b> σχολείο και για μαθητές χωρίς σχολείο.":isU(cur)?"Ισχύει <b>μόνο για αυτόν τον μαθητή</b>, με όποιο σχολείο κι αν είναι γραμμένος. Γράψε το όνομα όπως το έβαλε στην εγγραφή (τόνοι και κεφαλαία δεν παίζουν ρόλο).":"Ισχύει μόνο για μαθητές με αυτό το σχολείο στο προφίλ τους (αναγνωρίζεται και αν το γράψουν λίγο διαφορετικά)."}</p>
   <div id="ulist">${list}</div>
   <div class="hms" style="margin-top:18px">Σύνοψη ανά σχολείο</div><div class="usum">${sc.map(x=>`<div><b>${esc(nm(x))}</b><br>${esc(opens(x)||"—")}</div>`).join("")}</div>
   <p style="font-size:12px;color:var(--mute);margin:12px 0 24px">Οι μαθητές βλέπουν την αλλαγή όταν ξανανοίξουν την εφαρμογή (1–2 λεπτά). Το Challenge μένει στο τρέχον κεφάλαιο.</p>`;
   $$("hbk").onclick=hb;hTabsBind();
   $$("usc").querySelectorAll("button[data-s]").forEach(b=>b.onclick=()=>{cur=b.dataset.s;try{sessionStorage.setItem("hsch",cur)}catch(e){}draw()});
-  $$("uadd").onclick=()=>{const w=$$("unw");w.style.display="flex";$$("unn").focus()};
-  const add=()=>{const v=schKey($$("unn").value);if(!v||v==="*")return;if(!extra.some(y=>lc(y)===lc(v)))extra.push(v);cur=v;try{sessionStorage.setItem("hsch",cur)}catch(e){}draw()};
+  let addU=false;$$("uadd").onclick=()=>{addU=false;const w=$$("unw");w.style.display="flex";$$("unn").placeholder="π.χ. 1ο ΓΕΛ Κατερίνης";$$("unn").focus()};
+  $$("uaddu").onclick=()=>{addU=true;const w=$$("unw");w.style.display="flex";$$("unn").placeholder="Όνομα μαθητή, όπως στην εγγραφή";$$("unn").focus()};
+  const add=()=>{const v=addU?uKey($$("unn").value):schKey($$("unn").value);if(addU&&v.length<2)return;if(!v||v==="*")return;if(!extra.some(y=>lc(y)===lc(v)))extra.push(v);cur=v;try{sessionStorage.setItem("hsch",cur)}catch(e){}draw()};
   $$("unok").onclick=add;$$("unn").onkeydown=e=>{if(e.key==="Enter")add()};
   $$("ulist").querySelectorAll(".uit:not([disabled])").forEach(b=>b.onclick=()=>{const u=b.dataset.u,was=has(cur,u),ttl=b.querySelector("b").textContent;
-   const o=document.createElement("div");o.className="hcf";o.innerHTML=`<div class="hcc"><div style="font-size:34px">${was?"🔒":"🔓"}</div><p><b>${was?"Να κλειδωθεί":"Να ξεκλειδωθεί"}</b><br>«${esc(ttl)}»<br><small>για ${esc(cur==="*"?"όλα τα σχολεία":cur)}</small></p><button class="btn primary" id="hcy">${was?"Ναι, κλείδωσέ το":"Ναι, ξεκλείδωσέ το"}</button><button class="btn ghost" id="hcn">Άκυρο</button></div>`;document.body.appendChild(o);
+   const o=document.createElement("div");o.className="hcf";o.innerHTML=`<div class="hcc"><div style="font-size:34px">${was?"🔒":"🔓"}</div><p><b>${was?"Να κλειδωθεί":"Να ξεκλειδωθεί"}</b><br>«${esc(ttl)}»<br><small>για ${esc(cur==="*"?"όλα τα σχολεία":isU(cur)?"τον μαθητή "+cur.slice(1):cur)}</small></p><button class="btn primary" id="hcy">${was?"Ναι, κλείδωσέ το":"Ναι, ξεκλείδωσέ το"}</button><button class="btn ghost" id="hcn">Άκυρο</button></div>`;document.body.appendChild(o);
    o.onclick=e=>{if(e.target===o)o.remove()};o.querySelector("#hcn").onclick=()=>o.remove();o.querySelector("#hcy").onclick=()=>{o.remove();doToggle(u,was)}});
   const doToggle=async(u,was)=>{const y=scrollY;
    if(was)R=R.filter(x=>!(lc(x.s)===lc(cur)&&x.u===u));else R.push({s:cur,u});draw();scrollTo(0,y);try{buzz(15)}catch(e){}
