@@ -501,7 +501,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v170";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v172";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -694,7 +694,7 @@ function unlSync(force){if(!P||typeof lrpc!=="function")return;const now=Date.no
  Promise.all([lrpc("unlock_get",{p_app:"a",p_school:schKey(P.school)}),lrpc("unlock_get",{p_app:"a",p_school:uKey(P.name)})]).then(rr=>{const r=rr[0];if(!Array.isArray(r))return;const a=[...new Set(r.concat(Array.isArray(rr[1])?rr[1]:[]))].sort(),b=unlGet().slice().sort();if(a.join()===b.join())return;st.set("unl:v",{u:a,t:now});if(document.getElementById("hero")&&typeof home==="function")home()})}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)try{unlSync()}catch(e){}});
 /* ---- Μοίρασε την εφαρμογή: μενού κοινοποίησης του κινητού (αλλιώς αντιγραφή συνδέσμου) ---- */
-const PROMO_URL=""; /* βάλε εδώ τον σύνδεσμο της ανάρτησης/βίντεο, για να εμφανιστεί το «Δες το βίντεο» στο μενού */
+const PROMO_URL="https://www.linkedin.com/feed/update/urn:li:activity:7534189187428675584/"; /* βάλε εδώ τον σύνδεσμο της ανάρτησης/βίντεο, για να εμφανιστεί το «Δες το βίντεο» στο μενού */
 function miniToast(m){const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#101530ee;color:#fff;padding:12px 20px;border-radius:99px;font:600 14px system-ui;z-index:99999;border:1px solid #ffffff33;box-shadow:0 10px 30px #0008";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 function shareApp(){const url=location.origin+location.pathname.replace(/index\.html$/,""),name=document.title||"Physics in Motion",text="Έλα να λύσουμε Φυσική σαν παιχνίδι! 🚀 "+name;
  if(navigator.share){navigator.share({title:name,text,url}).catch(()=>{})}
@@ -1895,7 +1895,7 @@ function startTimer(){clearTimer();if(!S||!S.tl||S.state||S.failed)return;const 
 document.addEventListener("visibilitychange",()=>{try{if(!S||!S.chal||S.state)return;if(document.hidden){S._hid=1;if(window.__tm)timeUp("leave")}else if(S._hid){S._hid=0;if(!S.state)timeUp("leave")}}catch(e){}});
 function loseLife(){if(S.hearts!=null){S.hearts--;if(S.hearts<=0){S.failed=1;clearTimeout(S.fto);S.fto=setTimeout(()=>{if(S&&S.failed)finish()},1800)}}}
 function timeUp(why){clearTimer();const q=S.qs[S.i];
-  if(!S.missed){S.missed=true;S.streak=0;mist(q,1);S.wrong.push({q:q.orig,mine:why==="leave"?"🚪 Βγήκες από την εφαρμογή":"⏱ Δεν πρόλαβες",right:q.opts[q.ans]});loseLife()}
+  if(!S.missed){S.missed=true;S.streak=0;mist(q,1);lans(q,0,why==="leave"?"🚪 Βγήκε":"⏱ Χρόνος");S.wrong.push({q:q.orig,mine:why==="leave"?"🚪 Βγήκες από την εφαρμογή":"⏱ Δεν πρόλαβες",right:q.opts[q.ans]});loseLife()}
   S.nv="";S.state="time";quiz();sfx.wrong();const d=$$("dot");if(d)d.classList.add("miss")}
 function NUMUI(q,right,wr,tm){const dis=right||wr||tm;return `<div class="nin${right?" ok":wr?" no":""}"><input id="ni" type="text" inputmode="none" readonly autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Αριθμός" aria-label="Η απάντησή σου" value="${dis?esc(S.nv||""):""}" ${dis?"disabled":""}><b>${esc(q.unit||"")}</b>${dis?"":'<button class="btn primary" id="ck">Έλεγχος</button>'}</div>${dis?"":`<div class="kp" id="kp">${["7","8","9","4","5","6","1","2","3",",","0","−"].map(k=>`<button data-k="${k}">${k}</button>`).join("")}<button data-k="C" class="kc">C</button><button data-k="B" class="kb" style="grid-column:span 2">⌫ Σβήσιμο</button></div>`}`}
 /* αποθήκευση τρέχοντος τεστ ώστε να συνεχίζει μετά από ανανέωση/κλείδωμα οθόνης (όχι για το Challenge) */
@@ -1921,12 +1921,12 @@ function quiz(){
     tm?`<div class="why"><b>⏱ Ο χρόνος τελείωσε.</b> ${dead?"Οι ζωές σου τελείωσαν. ":""}Σωστό: ${esc(q.opts[q.ans])}. ${fm(q.why||"")}</div>${dead?"":`<button class="ex fb" id="fb">⚑ Λάθος στην ερώτηση ή διαφωνείς; Στείλε αναφορά</button><button class="btn primary" id="nx">${S.i+1<n?"Επόμενη":"Δες το αποτέλεσμα"}</button>`}`:
     wr?(CO&&!dead?`<div class="cbub no">${coImg(CO)}<div><b>${COMP[CO].n}:</b> ${coLine(CO,"bad")}<span>${fm(q.tip||S.lv.tip)}</span></div></div>`:`<div class="why"><b>Λάθος.</b> ${S.quest?GUIDE[S.quest.w][0]+" "+BADL[S.i%3]+" ":""}${dead?"Οι ζωές σου τελείωσαν!":"Βοήθεια: "+fm(q.tip||S.lv.tip)}</div>`)+`${dead?"":`<button class="ex fb" id="fb">⚑ Λάθος στην ερώτηση ή διαφωνείς; Στείλε αναφορά</button><button class="btn primary" id="rt">Προσπάθησε ξανά</button><button class="btn" id="nx">Επόμενη</button>`}`:"");
   if(!right&&!wr||wr)$.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
-    if(k===q.ans){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2;mist(q,0,S.lv&&S.lv.id==="mist")}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
-    else{if(!S.missed){S.missed=true;S.streak=0;mist(q,1);S.wrong.push({q:q.orig,mine:q.opts[k],right:q.opts[q.ans]});loseLife()}
+    if(k===q.ans){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2;mist(q,0,S.lv&&S.lv.id==="mist");lans(q,1,"")}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
+    else{if(!S.missed){S.missed=true;S.streak=0;mist(q,1);lans(q,0,q.opts[k]);S.wrong.push({q:q.orig,mine:q.opts[k],right:q.opts[q.ans]});loseLife()}
       S.dis.add(k);S.state="wrong";quiz();$$("dot").classList.add("miss");sfx.wrong()}});
   if(q.num&&$$("ck")){const go=()=>{const raw=$$("ni").value.trim(),m=raw.replace("−","-").match(/^(-?\d+(?:[.,]\d+)?)/);if(!raw)return;S.nv=raw;const v=m?parseFloat(m[1].replace(",",".")):NaN;
-    if(!isNaN(v)&&Math.abs(v-q.ansv)<=Math.max(1e-6,Math.abs(q.ansv)*.01)){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
-    else{if(!S.missed){S.missed=true;S.streak=0;S.wrong.push({q:q.orig,mine:raw+" "+(q.unit||""),right:q.opts[q.ans]});loseLife()}S.state="wrong";quiz();const d=$$("dot");if(d)d.classList.add("miss");sfx.wrong()}};
+    if(!isNaN(v)&&Math.abs(v-q.ansv)<=Math.max(1e-6,Math.abs(q.ansv)*.01)){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2;lans(q,1,"")}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
+    else{if(!S.missed){S.missed=true;S.streak=0;lans(q,0,raw+" "+(q.unit||""));S.wrong.push({q:q.orig,mine:raw+" "+(q.unit||""),right:q.opts[q.ans]});loseLife()}S.state="wrong";quiz();const d=$$("dot");if(d)d.classList.add("miss");sfx.wrong()}};
    $$("ck").onclick=go;{const ni=$$("ni"),kp=(k)=>{let v=ni.value;if(k==="C")v="";else if(k==="B")v=v.slice(0,-1);else if(k==="−"||k==="-"){v=v.charAt(0)==="−"?v.slice(1):"−"+v}else if(k===","||k==="."){if(v.indexOf(",")<0&&v.length<12)v+=v===""||v==="−"?"0,":","}else if(v.length<12)v+=k;ni.value=v;try{buzz(8)}catch(e){}};
    $$("kp").querySelectorAll("button").forEach(b=>b.onclick=()=>kp(b.dataset.k));
    ni.onkeydown=e=>{if(e.key==="Enter"){go();return}if(e.ctrlKey||e.metaKey)return;if(e.key==="Backspace")kp("B");else if(/^[0-9,.\-]$/.test(e.key))kp(e.key);else return;e.preventDefault()}}}
@@ -2202,6 +2202,8 @@ addEventListener("keydown",e=>{try{if(e.ctrlKey||e.metaKey||e.altKey)return;cons
 const lrpc=(fn,body)=>{try{return fetch(LIVE_URL+fn,{method:"POST",headers:{"apikey":LIVE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{}),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null)}catch(e){return Promise.resolve(null)}};
 function lping(isNew){try{if(!uOn()||!navigator.onLine||document.visibilityState!=="visible")return;lrpc("ping",{p_sid:"s"+U.sid,p_state:U.q?"quiz":"online",p_new:!!isNew})}catch(e){}}
 setInterval(()=>lping(false),30000);
+/* Live πίνακας καθηγητή: μόνο όσοι έχουν συμφωνήσει στα ανώνυμα δεδομένα· στέλνει το αποτέλεσμα της 1ης προσπάθειας κάθε ερώτησης */
+function lans(q,ok,mine){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_push",{p_app:"a",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qid:q.num?"num":String(hq(q.orig||q)),p_qi:S.i+1,p_n:S.qs.length,p_ok:!!ok,p_q:String(q.q||"").slice(0,200),p_mine:String(mine||"").slice(0,100),p_right:String((q.opts&&q.opts[q.ans])||"").slice(0,100)})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lping(false)});
 function liveText(c){if(!c)return"";if(c.quiz>=LIVE_MIN)return"👥 "+c.quiz+" συμμαθητές λύνουν τεστ τώρα";if(c.tests_today>=LIVE_MIN)return"✅ Σήμερα η τάξη έλυσε "+c.tests_today+" τεστ";return""}
 function liveShow(){try{if(!uOn()||!navigator.onLine)return;lping(false);lrpc("live_counts").then(c=>{const e=document.getElementById("live"),t=liveText(c);if(e&&t){e.textContent=t;e.style.display="inline-block"}})}catch(e){}}
