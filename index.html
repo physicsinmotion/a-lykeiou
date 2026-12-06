@@ -562,7 +562,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v193";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v194";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1998,11 +1998,11 @@ function fuelUse(){const f=fuelGet();if(f.n<1)return false;if(f.n>=FUEL_MAX)f.t=
 function fuelTxt(){const f=fuelGet();if(f.n>=FUEL_MAX)return"⛽ "+f.n+"/"+FUEL_MAX;const m=Math.max(1,Math.ceil((FUEL_MS-(Date.now()-f.t))/60000));return"⛽ "+f.n+"/"+FUEL_MAX+" · +1 σε "+m+"′"}
 function rideGo(seed){
  if(totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
- if(!fuelUse()){alert("⛽ Άδειο το ρεζερβουάρ! "+fuelTxt());return}
- const dS=Math.floor(Date.now()/864e5),sd=(typeof seed==="number")?seed:dS,tn=sd===dS?"Πίστα της ημέρας":"🎲 Τυχαία πίστα #"+sd,rk=Math.max(0,CAR_TYPES.findIndex(t=>t[0]===carSel().t));
- const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,trackName:tn,rank:rk,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),fuel:fuelTxt,tryFuel:fuelUse,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
+ const BR=seed==="brake";if(!BR&&!fuelUse()){alert("⛽ Άδειο το ρεζερβουάρ! "+fuelTxt());return}
+ const dS=Math.floor(Date.now()/864e5),sd=BR?"brake":(typeof seed==="number")?seed:dS,tn=BR?"🛑 Δοκιμή φρένου":sd===dS?"Πίστα της ημέρας":"🎲 Τυχαία πίστα #"+sd,rk=Math.max(0,CAR_TYPES.findIndex(t=>t[0]===carSel().t));
+ const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,trackName:tn,rank:rk,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:engProf(carSel().t),fuel:fuelTxt,tryFuel:fuelUse,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   onFinish:r=>{const k="rd:"+P.code+":"+new Date().toISOString().slice(0,10),g=r.med==="🥇"?30:r.med==="🥈"?20:10;if(st.get(k,0))return"Το μπόνους XP της ημέρας το πήρες ήδη";st.set(k,1);st.set("bonus:"+P.code,bonusXP()+g);try{sfx.streak()}catch(e){}return"+"+g+" XP (πρώτη βόλτα της ημέρας)"}})}catch(e){alert("Η βόλτα δεν ξεκίνησε")}};
- if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=193";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=194";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
@@ -2241,11 +2241,52 @@ function ac(){if(!sndOn())return null;try{AC=AC||new(window.AudioContext||window
 function tone(f,t0,d,ty,v,f2){const a=ac();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),n=a.currentTime+t0;o.type=ty||"sine";o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v||.1,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(a.destination);o.start(n);o.stop(n+d+.05)}catch(e){}}
 ["touchstart","pointerdown","click"].forEach(ev=>document.addEventListener(ev,()=>{try{if(sndOn()){const a=ac();if(a&&!window.__au){window.__au=1;const b=a.createBuffer(1,1,22050),n=a.createBufferSource();n.buffer=b;n.connect(a.destination);n.start(0)}}}catch(e){}},{passive:true}));
 const buzz=p=>{if(sndOn()&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+/* v194: χαρακτηριστικός ήχος κινητήρα ανά όχημα. w/w2=κυματομορφές, f0=στροφές ρελαντί (Hz), fk=εύρος, r2=λόγος 2ου ταλαντωτή, g2=ένταση του, lp=φίλτρο, lfo/ld=«χτύπημα» (Hz, βάθος), g=ένταση */
+const ENGP={
+ rally:{w:"sawtooth",w2:"square",f0:44,fk:170,r2:.5,g2:.35,lp:1300,lfo:0,ld:0,g:1},
+ sedan:{w:"triangle",w2:"sine",f0:34,fk:120,r2:.5,g2:.4,lp:750,lfo:0,ld:0,g:1.1},
+ sport:{w:"sawtooth",w2:"square",f0:52,fk:215,r2:1.5,g2:.3,lp:1900,lfo:0,ld:0,g:1},
+ "hatchback-sports":{w:"sawtooth",w2:"square",f0:56,fk:200,r2:1.5,g2:.25,lp:1700,lfo:0,ld:0,g:1},
+ "sedan-sports":{w:"sawtooth",w2:"sawtooth",f0:62,fk:270,r2:.5,g2:.55,lp:2500,lfo:0,ld:0,g:1},
+ van:{w:"sawtooth",w2:"square",f0:30,fk:100,r2:.5,g2:.3,lp:600,lfo:0,ld:0,g:1.1},
+ taxi:{w:"sawtooth",w2:"square",f0:28,fk:95,r2:.5,g2:.45,lp:560,lfo:14,ld:.22,g:1.1},
+ jeep:{w:"sawtooth",w2:"square",f0:30,fk:105,r2:.5,g2:.4,lp:650,lfo:9,ld:.18,g:1.1},
+ suv:{w:"sawtooth",w2:"triangle",f0:30,fk:110,r2:.5,g2:.4,lp:700,lfo:0,ld:0,g:1.1},
+ "suv-luxury":{w:"triangle",w2:"sawtooth",f0:36,fk:140,r2:.5,g2:.3,lp:900,lfo:0,ld:0,g:1},
+ truck:{w:"square",w2:"sawtooth",f0:24,fk:72,r2:.5,g2:.5,lp:430,lfo:12,ld:.45,g:1.25},
+ "truck-flat":{w:"square",w2:"sawtooth",f0:25,fk:74,r2:.5,g2:.5,lp:440,lfo:13,ld:.45,g:1.25},
+ pickup:{w:"square",w2:"sawtooth",f0:27,fk:85,r2:.5,g2:.45,lp:520,lfo:11,ld:.35,g:1.2},
+ delivery:{w:"square",w2:"sawtooth",f0:23,fk:66,r2:.5,g2:.5,lp:400,lfo:10,ld:.5,g:1.3},
+ "delivery-flat":{w:"square",w2:"sawtooth",f0:23,fk:68,r2:.5,g2:.5,lp:400,lfo:10,ld:.5,g:1.3},
+ "garbage-truck":{w:"square",w2:"sawtooth",f0:21,fk:58,r2:.5,g2:.6,lp:360,lfo:9,ld:.55,g:1.35},
+ ambulance:{w:"sawtooth",w2:"square",f0:29,fk:98,r2:.5,g2:.4,lp:620,lfo:0,ld:0,g:1.15},
+ police:{w:"sawtooth",w2:"sawtooth",f0:46,fk:190,r2:.5,g2:.5,lp:1500,lfo:0,ld:0,g:1},
+ firetruck:{w:"square",w2:"sawtooth",f0:22,fk:62,r2:.5,g2:.6,lp:380,lfo:8,ld:.5,g:1.4},
+ tractor:{w:"square",w2:"square",f0:17,fk:36,r2:.5,g2:.5,lp:300,lfo:7,ld:.75,g:1.4},
+ "tractor-shovel":{w:"square",w2:"square",f0:16,fk:34,r2:.5,g2:.55,lp:280,lfo:6,ld:.8,g:1.45},
+ "tractor-police":{w:"square",w2:"sawtooth",f0:18,fk:40,r2:.5,g2:.5,lp:330,lfo:8,ld:.7,g:1.4},
+ hover:{w:"sine",w2:"sine",f0:190,fk:560,r2:2,g2:.35,lp:3200,lfo:0,ld:0,g:.7},
+ "kart-oobi":{w:"square",w2:"sine",f0:90,fk:330,r2:1.5,g2:.4,lp:1500,lfo:22,ld:.35,g:.9},
+ "kart-oodi":{w:"triangle",w2:"sine",f0:110,fk:380,r2:2,g2:.4,lp:1800,lfo:15,ld:.5,g:.9},
+ "kart-ooli":{w:"sawtooth",w2:"square",f0:70,fk:300,r2:.75,g2:.35,lp:1400,lfo:30,ld:.3,g:.9},
+ "kart-oopi":{w:"square",w2:"triangle",f0:130,fk:420,r2:1.33,g2:.4,lp:2000,lfo:18,ld:.4,g:.85},
+ "kart-oozi":{w:"sine",w2:"square",f0:100,fk:360,r2:2.5,g2:.3,lp:1800,lfo:26,ld:.6,g:.9},
+ race:{w:"sawtooth",w2:"sawtooth",f0:95,fk:430,r2:2,g2:.35,lp:3400,lfo:0,ld:0,g:.9},
+ "race-future":{w:"triangle",w2:"sine",f0:240,fk:1100,r2:1.5,g2:.45,lp:4600,lfo:0,ld:0,g:.7}
+};
+const engProf=t=>ENGP[t]||ENGP.rally;
+/* μαρσάρισμα στο προφίλ: ανεβαίνει και ξανακατεβαίνει με τον ήχο του οχήματος */
+function revEng(t){const a=ac();if(!a)return;try{const P=engProf(t),n=a.currentTime,D=2.3,lp=a.createBiquadFilter(),g=a.createGain(),am=a.createGain(),lo=P.f0*2.1,hi=(P.f0+P.fk*.92)*1.9;
+  lp.type="lowpass";lp.frequency.value=P.lp;am.gain.value=1-P.ld/2;lp.connect(am);am.connect(g);g.connect(a.destination);
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.05*P.g,n+.12);g.gain.setValueAtTime(.05*P.g,n+1.5);g.gain.exponentialRampToValueAtTime(.0001,n+D);
+  const mk=(ty,k,vol)=>{const o=a.createOscillator(),v=a.createGain();o.type=ty;v.gain.value=vol;o.frequency.setValueAtTime(lo*k,n);o.frequency.exponentialRampToValueAtTime(hi*k,n+1.0);o.frequency.exponentialRampToValueAtTime(lo*k*1.5,n+D);o.connect(v);v.connect(lp);o.start(n);o.stop(n+D+.05)};
+  mk(P.w,1,1);mk(P.w2,P.r2,P.g2);
+  if(P.lfo){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=P.lfo;lg.gain.value=P.ld/2;l.connect(lg);lg.connect(am.gain);l.start(n);l.stop(n+D+.05)}}catch(e){}}
 const sfx={
  right(s){const m=Math.pow(2,Math.min(s||0,7)/12);tone(660*m,0,.14,"sine",.13);tone(880*m,.08,.3,"sine",.13);tone(1760*m,.08,.2,"triangle",.035);buzz(25)},
  wrong(){tone(320,0,.16,"sine",.12,230);tone(230,.13,.3,"sine",.11,150);buzz([50,40,50])},
  done(s){const n=[523,659,784,1047];if(!s){tone(392,0,.22,"sine",.11);tone(330,.18,.4,"sine",.1,300)}else{n.slice(0,1+s).forEach((f,i)=>{tone(f,i*.12,.3,"sine",.12);tone(f*2,i*.12,.22,"triangle",.03)});if(s===3){[523,659,784,1047].forEach(f=>tone(f,.5,.9,"sine",.06))}}buzz(s?[40,30,40,30,90]:60)},
- rev(){tone(80,0,2.8,"sawtooth",.03,300);tone(160,0,2.8,"square",.01,600)},
+ rev(t){let id=t;if(!id){try{id=carSel().t}catch(e){id="rally"}}revEng(id)},
  streak(){tone(380,0,.3,"sine",.05,1000);[784,988,1175].forEach((f,i)=>tone(f,.28+i*.1,.35,"sine",.1));buzz([30,30,60])},
  scene(k){switch(k){
   case"acc":tone(80,0,1.4,"sawtooth",.03,240);break;
