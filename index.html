@@ -539,7 +539,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v184";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v185";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1626,6 +1626,13 @@ function airfoil(g,x,y,z,ch,th,span,col,k,tilt){const N=26,rings=[],ca=Math.cos(
 function flameGeo(len,r,cols){const g=new Geo(),M=12,K=14,R=[];
  for(let i=0;i<=M;i++){const u=i/M,rad=r*Math.pow(1-u,.75)*(.72+.28*Math.sin(Math.PI*Math.min(1,u*1.7))),ring=[];for(let j=0;j<K;j++){const a=2*Math.PI*j/K,wob=1+.08*Math.sin(a*3+u*9);ring.push([-len*u,rad*wob*Math.cos(a),rad*wob*Math.sin(a)])}R.push(ring)}
  grid(g,R,true,(i)=>{const u=i/M,c=u<.5?cols[0]:cols[1],d=u<.5?cols[1]:cols[2],q=u<.5?u*2:(u-.5)*2;return[4,[c[0]+(d[0]-c[0])*q,c[1]+(d[1]-c[1])*q,c[2]+(d[2]-c[2])*q]]});return g}
+function domeGeo(A,Bh,Cz,col){const g=new Geo(),R=16,K=72;
+ for(let i=0;i<=R;i++){const ph=Math.PI/2*i/R,cy=Math.sin(ph),cr=Math.cos(ph);for(let j=0;j<=K;j++){const a=2*Math.PI*j/K,x=A*cr*Math.cos(a),y=Bh*cy,z=Cz*cr*Math.sin(a);g.v([x,y,z],nrm([x/(A*A),y/(Bh*Bh),z/(Cz*Cz)]),col,9,[j/K,i/R])}}
+ for(let i=0;i<R;i++)for(let j=0;j<K;j++){const a=i*(K+1)+j,b=a+K+1;g.i.push(a,b,a+1,a+1,b,b+1)}return g}
+function torusGeo(Rr,r,col,k){const g=new Geo(),R=[],N=40,M=10;for(let i=0;i<=N;i++){const a=2*Math.PI*i/N,ca=Math.cos(a),sa=Math.sin(a),row=[];for(let j=0;j<M;j++){const b=2*Math.PI*j/M;row.push([r*Math.sin(b),(Rr+r*Math.cos(b))*ca,(Rr+r*Math.cos(b))*sa])}R.push(row)}grid(g,R,true,()=>[k,col]);return g}
+function tubeGeo(pts,rad,col,k){const g=new Geo(),R=[],M=8,n=pts.length;pts.forEach((p,i)=>{const u=i/(n-1),r=rad*(1-.65*u),row=[];for(let j=0;j<M;j++){const b=2*Math.PI*j/M;row.push([p[0],p[1]+r*Math.cos(b),p[2]+r*Math.sin(b)])}R.push(row)});grid(g,R,true,()=>[k,col]);
+ for(let i=0;i<n;i++)for(let j=0;j<M;j++)g.t[2*(i*M+j)]=i/(n-1),g.t[2*(i*M+j)+1]=j/M;return g}
+function discGeo(sz,col){const g=new Geo();quad(g,[-sz,0,-sz],[sz,0,-sz],[sz,0,sz],[-sz,0,sz],[0,1,0],col,9.3,[[0,0],[1,0],[1,1],[0,1]]);return g}
 function accNew(has,B,g,fx){const{x0,x1,y0,y1,z1,top}=B,Hh=y1-y0,wh=B.wh||[];
  if(has("carbon")){const CF=[.04,.045,.05],x=x0+.24,y=top(x0+.3)+.4,Wd=z1*2;
   airfoil(g,x,y,0,.5,.07,Wd*.98,CF,5,.12);airfoil(g,x-.08,y+.09,0,.22,.04,Wd*.98,CF,5,.28);
@@ -1634,13 +1641,11 @@ function accNew(has,B,g,fx){const{x0,x1,y0,y1,z1,top}=B,Hh=y1-y0,wh=B.wh||[];
  if(has("nitro")){const gy=y0+.2;fx.flames=fx.flames||[];
   [1,-1].forEach(s=>{cyl(g,[x0+.1,gy,s*z1*.3],[x0-.26,gy,s*z1*.3],.1,.13,CHR,3,10);cyl(g,[x0-.26,gy,s*z1*.3],[x0-.3,gy,s*z1*.3],.07,.07,[.1,.5,1],4,10);
    [0,1,2].forEach(q=>fx.flames.push({g:flameGeo(.95-q*.2,.1-q*.025,FLB[q]),x:x0-.3,y:gy,z:s*z1*.3}))})}
- if(has("plasma")){fx.trail=[];for(let k=0;k<26;k++){const q=new Geo(),r=.07+.05*Math.random();sphere(q,0,0,0,r,r*.7,r,k%2?[.1,.95,.85]:[.95,.2,.9],4,6);fx.trail.push({g:q,x:x0-.3,y:y0+.12+Math.random()*.3,z:(Math.random()-.5)*z1*1.2,ph:k/26})}}
- if(has("mach")){fx.mach=[0,1,2].map(i=>{const r=new Geo(),N=24;for(let k=0;k<N;k++){const a=k/N*6.283;sphere(r,0,Math.cos(a),Math.sin(a),.05,.05,.05,[.96,.98,1],4,5)}return{g:r,ph:i/3,x:x1+.05,y:(y0+y1)/2,ry:Hh*.62,rz:z1*1.2}})}
- if(has("maglev")){fx.mag=wh.map(w=>{const d=new Geo();sphere(d,0,0,0,.62,.012,.62,[.1,.9,.95],4,14);sphere(d,0,.01,0,.42,.012,.42,[.02,.12,.18],4,12);return{g:d,x:w[0],z:w[2]}})}
- if(has("shield")){const sh=new Geo(),A=(x1-x0)*.62,Bh=Hh*1.05+.3,Cz=z1*1.3,c=[.45,.88,1],pt=(lat,a)=>{const r=Math.sqrt(Math.max(0,1-lat*lat));return[A*r*Math.cos(a),Bh*lat,Cz*r*Math.sin(a)]};
-  [.2,.5,.74,.92].forEach(l=>{for(let k=0;k<36;k++){const p=pt(l,k/36*6.283);sphere(sh,p[0],p[1],p[2],.042,.042,.042,c,4,4)}});
-  for(let m=0;m<8;m++)for(let k=0;k<=10;k++){const p=pt(k/10*.99,m*Math.PI/4);sphere(sh,p[0],p[1],p[2],.036,.036,.036,c,4,4)}
-  fx.shield=[{g:sh,x:(x0+x1)/2,y:y0+.02}]}}
+ if(has("plasma")){fx.plasma=[[0,.12,[.1,.95,.85]],[1,.26,[.95,.2,.9]],[2,.18,[.55,.8,1]],[3,.3,[.1,.95,.85]]].map(([q,dy,c])=>{const pts=[];for(let k=0;k<=24;k++){const u=k/24;pts.push([-2.4*u,Math.sin(u*9+q*1.7)*.07*u,Math.cos(u*7+q*2.3)*.1*u+(q-1.5)*.16*Math.min(1,u*3)])}return{g:tubeGeo(pts,.09,c,9.1),x:x0-.3,y:y0+dy,z:0,ph:q*1.3}})}
+ if(has("mach")){fx.mach=[0,1,2].map(i=>({g:torusGeo(1,.035,[.96,.98,1],4),ph:i/3,x:x1+.05,y:(y0+y1)/2,ry:Hh*.62,rz:z1*1.2}))}
+ if(has("maglev")){fx.mag=wh.map(w=>{const ring=new Geo(),Rr=[];for(let i=0;i<=40;i++){const a=2*Math.PI*i/40,row=[];for(let j=0;j<8;j++){const b=2*Math.PI*j/8;row.push([(.52+.022*Math.cos(b))*Math.cos(a),.022*Math.sin(b),(.52+.022*Math.cos(b))*Math.sin(a)])}Rr.push(row)}grid(ring,Rr,true,()=>[4,[.2,.95,1]]);
+   return{g:ring,glow:discGeo(.78,[.1,.9,.95]),x:w[0],z:w[2]}})}
+ if(has("shield")){const A=(x1-x0)*.62,Bh=Hh*1.05+.3,Cz=z1*1.3;fx.shield=[{g:domeGeo(A,Bh,Cz,[.35,.9,1]),x:(x0+x1)/2,y:y0+.02}]}}
 function build(sel){const T=TY[sel.t]||TY.rally,g=new Geo(),has=a=>(sel.a||[]).indexOf(a)>=0,L=T.L,hl=L/2;
  const plan=x=>{const u=Math.min(1,Math.abs(x)/hl);return Math.pow(Math.max(0,1-Math.pow(u,6)),1/6)};
  const sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
@@ -1764,6 +1769,13 @@ void main(){float k=vK;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=norma
   vec3 b=lin(t);float gq=step(.85,min(t.b,t.g))*step(t.r,t.b);vec3 L1=normalize(vec3(.4,1.,.55)),L2=normalize(vec3(-.7,.45,-.4));vec3 amb=mix(vec3(.09,.08,.11),vec3(.34,.33,.4),N.y*.5+.5);
   float d=max(dot(N,L1),0.)*1.2+max(dot(N,L2),0.)*.35;vec3 H=normalize(L1+V);float sp=pow(max(dot(N,H),0.),mix(60.,180.,gq))*mix(.35,1.,gq);float fr=.05+.95*pow(1.-max(dot(N,V),0.),5.);
   vec3 col=b*(amb+d)+env(reflect(-V,N))*fr*mix(.7,1.4,gq)+vec3(sp);col=col/(1.+col)*1.25;col=pow(col,vec3(1./2.2));float a=(uGl>.5&&gl0>.5)?.4:1.;if(uRefl>.5)a*=.32*smoothstep(-1.3,-.02,vW.y);gl_FragColor=vec4(col,a);return;}
+ if(k>8.9){vec3 hc=vC;float fc=abs(dot(N,V)),rim=pow(1.-fc,2.2),a=0.;vec3 c=hc;
+  if(k<9.1){vec2 p=vec2(vT.x*36.,vT.y*9.);float l1=abs(fract(p.x)-.5),l2=abs(fract(p.y)-.5),l3=abs(fract(p.x+p.y)-.5);
+   float gl=max(smoothstep(.42,.5,l1),max(smoothstep(.43,.5,l2),smoothstep(.42,.5,l3)));float scan=smoothstep(.09,0.,abs(vT.y-fract(uTime*.3)))*.8,bs=smoothstep(.06,0.,vT.y);
+   c=hc*(.3+gl*1.5+scan+bs*1.2+rim*1.3)+vec3(.5)*gl*scan;a=clamp(.05+.42*rim+.55*gl+.4*scan+.6*bs,0.,.92);}
+  else if(k<9.25){float fl=.65+.35*sin(vT.x*26.-uTime*9.);a=(1.-vT.x)*(.15+.85*fc)*fl;c=hc*(1.1+.9*(1.-vT.x))+vec3(.35)*pow(fc,3.)*(1.-vT.x);}
+  else{float d=length(vT*2.-1.);float rg=smoothstep(.62,.84,d)*(1.-smoothstep(.84,1.,d));a=(1.-smoothstep(.15,1.,d))*.38+rg*.6;c=hc*(.8+rg*2.);}
+  if(uRefl>.5)a*=.3;gl_FragColor=vec4(min(c,vec3(1.4)),a);return;}
  if(k>7.5){float r=length(vW.xz);float ring=.5+.5*smoothstep(.0,.02,abs(fract(r*1.4)-.5)-.47);vec3 c=lin(vec3(.075,.07,.1))*mix(.75,1.,ring)+vec3(.05,.045,.07)*smoothstep(3.2,2.,r);
   float a=.78*(1.-smoothstep(3.3,3.6,r));c+=vec3(.035)*smoothstep(3.25,3.35,r)*(1.-smoothstep(3.35,3.45,r));gl_FragColor=vec4(pow(c,vec3(1./2.2)),a);return;}
  if(k>6.5){float d=length(vT*2.-1.);gl_FragColor=vec4(0.,0.,0.,.62*(1.-smoothstep(.15,1.,d)));return;}
@@ -1810,7 +1822,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
   seat=ac.seat;car.T.L=ac.bb.x1-ac.bb.x0;car.T.W=ac.bb.z1*2;car.bb=ac.bb;ready=true;if(!opt.dist)st.dist*=Math.max(.95,car.T.L/4.9,(ac.bb.y1-ac.bb.y0)/2.3);try{opt.onReady&&opt.onReady(ac.bb)}catch(e){}}).catch(()=>{try{opt.onFail&&opt.onFail()}catch(e){}});
  const S=3.6;quad(fl,[-S,0,-S],[S,0,-S],[S,0,S],[-S,0,S],[0,1,0],[0,0,0],8);const floor=up(fl);
  const bl=new Geo(),bw=2.6,bd=1.35;quad(bl,[-bw,.004,-bd],[bw,.004,-bd],[bw,.004,bd],[-bw,.004,bd],[0,1,0],[0,0,0],7,[[0,0],[1,0],[1,1],[0,1]]);const blob=up(bl);
- Object.keys(car.fx).forEach(k=>FX[k]=car.fx[k].map(o=>Object.assign({m:up(o.g)},o)));
+ Object.keys(car.fx).forEach(k=>FX[k]=car.fx[k].map(o=>Object.assign({m:up(o.g)},o,o.glow?{mg:up(o.glow)}:{})));
  gl.uniform3fv(U.uPaint,hex(color));gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
  Object.assign(st,{yaw:opt.yaw!=null?opt.yaw:-.65,pitch:.2,dist:opt.dist||(host.clientWidth/Math.max(host.clientHeight,1)<1.6?8.4:7.3),vy:0,idle:0,spin:0,glow:0,drag:null});
  const P=new Map();
@@ -1843,9 +1855,10 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
    if(FX.flames)FX.flames.forEach((o,q)=>{const f=1+Math.sin(t*25+q*2)*.18+st.spin*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-(f-1)*.3,o.y,o.z),M4.sc(f,1,1))))});
    if(FX.trail)FX.trail.forEach(o=>{const u=(t*.9+o.ph)%1,k=1-u*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-u*2.8,o.y+Math.sin(t*5+o.ph*9)*.06,o.z+Math.sin(t*3+o.ph*7)*.1),M4.sc(k*1.8,k,k))))});
    if(FX.mach)FX.mach.forEach(o=>{const u=(t*.7+o.ph)%1,k=.45+u*.9;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x+u*1.5,o.y,0),M4.sc(1,o.ry*k,o.rz*k))))});
-   if(FX.shield)FX.shield.forEach(o=>draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x,o.y,0),M4.ry(t*.45)))));
+   if(FX.plasma)FX.plasma.forEach(o=>{gl.depthMask(false);draw(o.m,M4.mul(B,M4.tr(o.x,o.y+Math.sin(t*4+o.ph)*.03,o.z+Math.sin(t*3+o.ph)*.04)));gl.depthMask(true)});
+   if(FX.shield)FX.shield.forEach(o=>{gl.depthMask(false);draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x,o.y,0),M4.ry(t*.3))));gl.depthMask(true)});
    if(FX.spark)FX.spark.forEach(o=>{const a=o.a+t*o.sp,sc=.6+.6*Math.abs(Math.sin(t*3+o.ph));draw(o.m,M4.mul(B,M4.mul(M4.tr(Math.cos(a)*o.r,o.h+Math.sin(t+o.ph)*.15,Math.sin(a)*o.r*.75),M4.sc(sc,sc,sc))))})};
-  const Mrot=M4.ry(0),magD=mir=>{if(FX.mag)FX.mag.forEach(o=>draw(o.m,M4.mul(mir?M4.sc(1,-1,1):M4.sc(1,1,1),M4.tr(o.x,.02,o.z))))};
+  const Mrot=M4.ry(0),magD=mir=>{if(FX.mag)FX.mag.forEach(o=>{const M=M4.mul(mir?M4.sc(1,-1,1):M4.sc(1,1,1),M4.tr(o.x,.02,o.z));draw(o.m,M);if(o.mg){gl.depthMask(false);draw(o.mg,M4.mul(M,M4.sc(.9+.12*Math.sin(t*3),1,.9+.12*Math.sin(t*3))));gl.depthMask(true)}})};
 
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   if(!opt.sprite){gl.uniform1f(U.uRefl,1);scene(true);gl.uniform1f(U.uRefl,0);
