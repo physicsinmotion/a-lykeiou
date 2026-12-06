@@ -34,7 +34,7 @@ function makeTrack(seed){
 }
 /* ============ ΦΥΣΙΚΗ (καθαρή, δοκιμάζεται και στο node) ============ */
 function carPerf(rank,wet){const r=clamp(rank||0,0,29);return{vm:26+r*30/29,ac:21+r*.35,wet:wet?1:0}}
-function newState(T,cp){cp=cp||{vm:44,ac:25,wet:0};const q=N-6;return{vm:cp.vm,ac:cp.ac,wet:cp.wet,x:T.pts[q][0],z:T.pts[q][1],y:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0}}
+function newState(T,cp,q0){cp=cp||{vm:44,ac:25,wet:0};const q=q0==null?N-6:q0;return{vm:cp.vm,ac:cp.ac,wet:cp.wet,x:T.pts[q][0],z:T.pts[q][1],y:0,h:Math.atan2(T.tan[q][0],T.tan[q][1]),vx:0,vz:0,steer:0,idx:q,prog:q-N,t:0,started:false,done:false,off:false,top:0,spin:0,pitch:0,roll:0,slip:0,lat:0,hit:0,aL:0,vF:0,skid:false,lastIdx:q,nitro:0,boost:false,driftD:0}}
 function step(s,inp,dt,T){
   const{pts,tan,nrm}=T;let ev=null;
   if(!s.started&&inp.gas>0&&inp.go)s.started=true;
@@ -274,19 +274,18 @@ function start(opts){
 #rv-nt .nbar{height:12px;border-radius:6px;background:rgba(255,255,255,.28);overflow:hidden;margin:3px 0 6px}#rv-nt .nbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82ff,#7de3ff)}
 #rv-nt.lk .nbar i{background:#888}#rv-dr{font-size:12px;font-weight:700}#rv-tl{font-size:10px;opacity:.9;margin-top:3px;letter-spacing:0;font-variant-numeric:tabular-nums}
 #rv-pr{position:relative;width:210px;height:10px;border-radius:5px;background:rgba(255,255,255,.3);margin:7px auto 0}#rv-pr i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#19e6c1,#ffd34d)}#rv-pr b{position:absolute;right:-16px;top:-7px;font-size:17px}
-#rv-dl{left:50%;bottom:10px;transform:translateX(-50%);width:128px;height:128px}
+#rv-dl{left:50%;bottom:6px;transform:translateX(-50%);width:100px;height:100px}
 #rv-sl{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 3deg at 50% 54%,rgba(255,255,255,0) 0 5deg,rgba(255,255,255,.34) 5deg 5.7deg);-webkit-mask-image:radial-gradient(circle at 50% 54%,transparent 34%,#000 88%);mask-image:radial-gradient(circle at 50% 54%,transparent 34%,#000 88%)}
-#rv-hn{left:calc(50% - 142px);bottom:22px;width:54px;height:54px;border-radius:50%;align-items:center}
-#rv-nw{position:absolute;right:max(138px,calc(env(safe-area-inset-right,0px) + 128px));bottom:146px;width:96px;display:none}
-#rv-nb{position:relative;right:auto;bottom:auto;width:96px;height:78px;align-items:center;flex-direction:column;justify-content:center;gap:2px;border-color:rgba(110,180,255,.95);background:linear-gradient(180deg,#1f4fb4,#0a1a45)}#rv-nb b{padding:0;font-size:11px}
+#rv-nw{position:absolute;right:max(96px,calc(env(safe-area-inset-right,0px) + 86px));bottom:104px;width:62px;display:none}
+#rv-nb{position:relative;right:auto;bottom:auto;width:62px;height:52px;align-items:center;flex-direction:column;justify-content:center;gap:2px;border-color:rgba(110,180,255,.95);background:linear-gradient(180deg,#1f4fb4,#0a1a45)}#rv-nb b{padding:0;font-size:10px}
 #rv-nb::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--p,0)*1%);background:rgba(125,227,255,.38)}#rv-nb svg{position:relative}
-#rv-nbw{height:12px;border-radius:6px;background:rgba(0,0,20,.55);border:1.5px solid rgba(125,227,255,.9);margin-bottom:6px;overflow:hidden;opacity:0;transition:opacity .15s}#rv-nbw.on{opacity:1}#rv-nbw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3b82ff,#7de3ff);box-shadow:0 0 10px #7de3ff}
+#rv-nbw{height:9px;border-radius:5px;background:rgba(0,0,20,.55);border:1.5px solid rgba(125,227,255,.9);margin-bottom:5px;overflow:hidden;opacity:0;transition:opacity .15s}#rv-nbw.on{opacity:1}#rv-nbw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3b82ff,#7de3ff);box-shadow:0 0 10px #7de3ff}
 #rv-tm{left:50%;top:8px;transform:translateX(-50%);text-align:center;font-size:11px;letter-spacing:.12em}
 #rv-tm b{display:block;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
-#rv-tm small{display:block;margin-top:2px;font-size:11px;opacity:.85}
+#rv-tm small{display:none}#rv-tt{left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;display:none;white-space:nowrap}
 #rv-warn{left:50%;top:82px;transform:translateX(-50%);color:#ff6272;font-size:15px;letter-spacing:.12em;opacity:0;transition:opacity .15s}
 #rv-warn.on{opacity:1}
-#rv-mm{right:max(16px,env(safe-area-inset-right,0px));top:58px;width:128px;height:128px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.45);position:absolute;pointer-events:none}
+#rv-mm{right:max(16px,env(safe-area-inset-right,0px));top:58px;width:104px;height:104px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.45);position:absolute;pointer-events:none}
 #rv-wx,#rv-rn,#rv-fv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
 #rv-wx.r{display:block;background:linear-gradient(rgba(62,76,96,.62),rgba(96,108,124,.38))}
 #rv-wx.n{display:block;mix-blend-mode:multiply;background:radial-gradient(ellipse 46% 58% at 50% 68%,#fff 0%,#aab2d4 42%,#2b3361 78%,#101530 100%)}
@@ -307,11 +306,11 @@ function start(opts){
 #rv-jk{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(25,230,193,.9);box-shadow:0 0 18px rgba(25,230,193,.6)}
 #rv-jh{position:absolute;left:max(40px,calc(env(safe-area-inset-left,0px) + 24px));bottom:34px;width:130px;height:130px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.7);font-size:22px;pointer-events:none}
 .rvp{position:absolute;bottom:22px;border-radius:20px 20px 26px 26px;display:flex;align-items:flex-end;justify-content:center;touch-action:none;overflow:hidden;border:2px solid rgba(255,255,255,.38);background:linear-gradient(180deg,#3a404c,#171a21);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 6px 14px rgba(0,0,0,.45);transition:transform .06s}
-.rvp .rib{position:absolute;inset:8px 10px 26px;border-radius:12px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.34) 0 4px,rgba(0,0,0,.35) 4px 11px);box-shadow:inset 0 0 0 2px rgba(0,0,0,.3)}
-.rvp b{position:relative;font-size:12px;letter-spacing:.12em;padding-bottom:6px;text-shadow:0 1px 3px #000}
+.rvp .rib{position:absolute;inset:7px 9px 9px;border-radius:12px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.34) 0 4px,rgba(0,0,0,.35) 4px 11px);box-shadow:inset 0 0 0 2px rgba(0,0,0,.3)}
+.rvp b{display:none;position:relative;font-size:10px;letter-spacing:.1em;padding-bottom:4px;text-shadow:0 1px 3px #000}#rideov.lab .rvp b{display:block}#rideov.lab .rvp .rib{bottom:22px}
 .rvp.on{transform:translateY(5px) scale(.97);filter:brightness(1.35)}
-#rv-pg{right:max(20px,calc(env(safe-area-inset-right,0px) + 10px));width:104px;height:158px;border-color:rgba(25,230,193,.95);background:linear-gradient(180deg,#1c6b60,#0b2a27)}
-#rv-pb{right:max(138px,calc(env(safe-area-inset-right,0px) + 128px));width:96px;height:112px;border-color:rgba(255,77,94,.95);background:linear-gradient(180deg,#7a2430,#2b0c11)}
+#rv-pg{right:max(20px,calc(env(safe-area-inset-right,0px) + 10px));width:68px;height:100px;border-color:rgba(25,230,193,.95);background:linear-gradient(180deg,#1c6b60,#0b2a27)}
+#rv-pb{right:max(96px,calc(env(safe-area-inset-right,0px) + 86px));width:62px;height:70px;border-color:rgba(255,77,94,.95);background:linear-gradient(180deg,#7a2430,#2b0c11)}
 #rv-cd{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:100px;font-weight:900;text-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;opacity:0}
 .rvo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:rgba(6,10,22,.7);backdrop-filter:blur(4px);padding:20px;box-sizing:border-box}
 .rvo.on{display:flex}.rvo h1{margin:0 0 6px;font-size:32px}.rvo p{margin:4px 0;color:#c4d0e8;max-width:440px;line-height:1.45}
@@ -320,18 +319,17 @@ function start(opts){
 </style>
 <div id="rv-h" style="position:absolute;inset:0"></div><div id="rv-vg"></div>
 <div id="rv-wx"></div><canvas id="rv-rn"></canvas><div id="rv-mb"></div><div id="rv-sl"></div><canvas id="rv-fv"></canvas>
-<div class="hd" id="rv-nt"><div class="nlb" id="rv-nl"></div><div id="rv-dr">DRIFT 0 m</div><div id="rv-tl"></div></div>
-<div class="hd" id="rv-tm">ΧΡΟΝΟΣ<b id="rv-t">0:00.0</b><small id="rv-b"></small><div id="rv-pr"><i></i><b>🏁</b></div></div>
+<div class="hd" id="rv-tt"></div><div class="hd" id="rv-nt"><div class="nlb" id="rv-nl"></div><div id="rv-dr">DRIFT 0 m</div><div id="rv-tl"></div></div>
+<div class="hd" id="rv-tm"><b id="rv-t">0:00.0</b><small id="rv-b"></small><div id="rv-pr"><i></i><b>🏁</b></div></div>
 <canvas class="hd" id="rv-dl" width="260" height="260"></canvas>
 <div class="hd" id="rv-warn">⚠ ΕΚΤΟΣ ΠΙΣΤΑΣ</div><canvas id="rv-mm" width="256" height="256"></canvas>
 <button class="rvb" id="rv-x" aria-label="Έξοδος">✕</button><button class="rvb" id="rv-sn" aria-label="Ήχος">🔊</button><button class="rvb" id="rv-ps" aria-label="Παύση">⏸</button><button class="rvb" id="rv-fb" aria-label="Διανύσματα">↗ u,α</button><div class="rvb" id="rv-fu"></div>
 <div id="rv-cd"></div>
 <div id="rv-lz"><div id="rv-jb"><div id="rv-jk"></div></div></div><div id="rv-jh">◀ ▶</div>
-<div class="rvp" id="rv-hn"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 9v6h3l5 4V5L7 9H4z" fill="#fff"/><path d="M15 8.5a5 5 0 010 7M17.5 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
-<div id="rv-nw"><div id="rv-nbw"><i></i></div><div class="rvp" id="rv-nb"><svg viewBox="0 0 24 32" width="30" height="38"><path d="M12 1c1 6 8 9 8 17a8 8 0 01-16 0c0-4 2-6 4-8 0 3 1 4 2 4 1-5-1-8 2-13z" fill="#7de3ff"/><path d="M12 14c.5 3 4 4.5 4 8a4 4 0 01-8 0c0-2 1-3 2-4 0 1.5.5 2 1 2 .5-2.5-.5-4 1-6z" fill="#fff"/></svg><b>NITRO</b></div></div>
+<div id="rv-nw"><div id="rv-nbw"><i></i></div><div class="rvp" id="rv-nb"><svg viewBox="0 0 24 32" width="22" height="28"><path d="M12 1c1 6 8 9 8 17a8 8 0 01-16 0c0-4 2-6 4-8 0 3 1 4 2 4 1-5-1-8 2-13z" fill="#7de3ff"/><path d="M12 14c.5 3 4 4.5 4 8a4 4 0 01-8 0c0-2 1-3 2-4 0 1.5.5 2 1 2 .5-2.5-.5-4 1-6z" fill="#fff"/></svg><b>NITRO</b></div></div>
 <div class="rvp" id="rv-pb"><div class="rib"></div><b>ΦΡΕΝΟ</b></div><div class="rvp" id="rv-pg"><div class="rib"></div><b>ΓΚΑΖΙ</b></div>
 <div class="rvo on" id="rv-ld"><h1>🏁 Go for a ride</h1><p id="rv-lt">Φορτώνω την πίστα…</p></div>
-<div class="rvo" id="rv-end"><div style="font-size:50px" id="rv-md">🥇</div><h1 id="rv-et">Τερμάτισες!</h1><div class="rvbig" id="rv-ti">0:00.0</div><p id="rv-ei"></p><div><button class="rvg" id="rv-ag">ΞΑΝΑ</button><button class="rvg s" id="rv-nt3">🎲 Νέα πίστα</button><button class="rvg s" id="rv-ex">Έξοδος</button></div></div>
+<div class="rvo" id="rv-end"><div style="font-size:50px" id="rv-md">🥇</div><h1 id="rv-et">Τερμάτισες!</h1><div class="rvbig" id="rv-ti">0:00.0</div><p id="rv-ei"></p><div id="rv-qz" style="display:none;max-width:520px"></div><div><button class="rvg" id="rv-ag">ΞΑΝΑ</button><button class="rvg s" id="rv-nt3">🎲 Νέα πίστα</button><button class="rvg s" id="rv-qb">🧠 Ερώτηση</button><button class="rvg s" id="rv-ex">Έξοδος</button></div></div>
 <div class="rvo" id="rv-in"><div id="rv-ib"><canvas id="rv-ic" width="660" height="660"></canvas><div id="rv-ii"><div id="rv-it"></div><div id="rv-is"></div><div id="rv-iw"></div><div id="rv-im2"></div><div><button class="rvg" id="rv-go">ΕΚΚΙΝΗΣΗ ▶</button><button class="rvg s" id="rv-nt2">🎲 Νέα πίστα</button></div></div></div></div>
 <div class="rvo" id="rv-pz"><div style="font-size:46px">⏸</div><h1>Παύση</h1><p id="rv-pf"></p><div><button class="rvg" id="rv-rs">ΣΥΝΕΧΕΙΑ</button><button class="rvg s" id="rv-rx">Έξοδος</button></div></div>
 <div class="rvo" id="rv-rot"><div style="font-size:60px">📱↻</div><h1>Γύρισε το κινητό οριζόντια</h1><p>Η βόλτα παίζεται σε landscape.</p></div>`;
@@ -363,7 +361,6 @@ function start(opts){
     const bp2=ac.createBiquadFilter();bp2.type="lowpass";bp2.frequency.value=600;wg=ac.createGain();wg.gain.value=0;ns.connect(bp2);bp2.connect(wg);wg.connect(ac.destination);ns.start()}catch(e){ac=null}};
   const beep=(f,d)=>{if(!ac||muted)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}};
   const thump=()=>{if(!ac||muted)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=70;g.gain.value=.3;o.connect(g);g.connect(ac.destination);o.start();o.frequency.exponentialRampToValueAtTime(28,ac.currentTime+.18);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);o.stop(ac.currentTime+.22)}catch(e){}};
-  const horn=()=>{audio();if(!ac||muted)return;try{[392,523].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(ac.destination);o.start();g.gain.setValueAtTime(.07,ac.currentTime+.3);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.42);o.stop(ac.currentTime+.45)});navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
   const gw=()=>s.vm/5.2,gearOf=v=>Math.min(5,Math.floor(v/gw()));
   const sound=()=>{if(!ac||!eo)return;const v=Math.max(0,s.vF),g=gearOf(v),lo=g*gw(),rpm=clamp(.18+(v-lo)/gw()*.78+(inp.gas>0?.06:0),.12,1);s.rpm=rpm;
     const on=running&&!muted&&!paused;eo.frequency.value=38+rpm*150+(s.boost?30:0);eo2.frequency.value=19+rpm*75;eg.gain.value=on?(.05+.05*(inp.gas>0?1:.4)):0;
@@ -376,11 +373,10 @@ function start(opts){
   const jup=e=>{if(e.pointerId!==jid)return;jid=null;inp.steer=0;jb.style.display="none";jh.style.opacity=1};lz.addEventListener("pointerup",jup);lz.addEventListener("pointercancel",jup);
   const pad=(id,k)=>{const el=$(id);el.addEventListener("pointerdown",e=>{el.setPointerCapture(e.pointerId);inp[k]=1;el.classList.add("on");e.preventDefault()});const off=()=>{inp[k]=0;el.classList.remove("on")};el.addEventListener("pointerup",off);el.addEventListener("pointercancel",off)};
   pad("rv-pg","gas");pad("rv-pb","brake");pad("rv-nb","nitro");
-  $("rv-hn").addEventListener("pointerdown",e=>{e.preventDefault();horn()});
   const keys={},kb=()=>{const l=keys.ArrowLeft||keys.a||keys.A,r=keys.ArrowRight||keys.d||keys.D;if(l||r||keys._w)inp.steer=(l?1:0)-(r?1:0);keys._w=!!(l||r);
     if(keys.ArrowUp||keys.w||keys.W)inp.gas=1;else if(!$("rv-pg").classList.contains("on"))inp.gas=0;
     if(keys.ArrowDown||keys.s||keys.S||keys[" "])inp.brake=1;else if(!$("rv-pb").classList.contains("on"))inp.brake=0};
-  const kd=e=>{if(e.key==="Escape"){setP(!paused);return}if(e.key==="p"||e.key==="P"){auto=!auto;return}if(e.key==="h"||e.key==="H"){horn();return}if(e.key==="n"||e.key==="N"){inp.nitro=1;return}keys[e.key]=true;kb();if(e.key===" "||e.key.startsWith("Arrow"))e.preventDefault()},ku=e=>{keys[e.key]=false;if(e.key==="n"||e.key==="N")inp.nitro=0;kb()};
+  const kd=e=>{if(e.key==="Escape"){setP(!paused);return}if(e.key==="p"||e.key==="P"){auto=!auto;return}if(e.key==="n"||e.key==="N"){inp.nitro=1;return}keys[e.key]=true;kb();if(e.key===" "||e.key.startsWith("Arrow"))e.preventDefault()},ku=e=>{keys[e.key]=false;if(e.key==="n"||e.key==="N")inp.nitro=0;kb()};
   addEventListener("keydown",kd);addEventListener("keyup",ku);
   $("rv-sn").onclick=()=>{muted=!muted;$("rv-sn").textContent=muted?"🔇":"🔊"};
 
@@ -446,22 +442,31 @@ function start(opts){
     if(c1>1)arrow(nr[0]*sg,nr[1]*sg,Math.min(5,c1*.32),"#ff5ec8","α","κ",fm(c1)+" m/s²")};
   /* είσοδος: ο χάρτης πριν το countdown */
   const RT=mkRoute(660,34,22,true);
+  let tutNeed=true,tutT=0;try{tutNeed=localStorage.getItem("pim_ride_tut")!=="1"}catch(_){}if(opts.auto)tutNeed=false;if(tutNeed)root.classList.add("lab");
+  const tutEl=$("rv-tt");
+  const startTut=()=>{Object.assign(s,newState(T,cpNow(),N-91));rec=[];drv.ghost=null;camP=null;tutT=0;inp.go=true;running=true;gstate="tut";tutEl.style.display="block";tutEl.textContent="🎮 Δοκιμή 5″ · γκάζι δεξιά · στρίψιμο: σύρε αριστερά"};
+  const endTut=()=>{running=false;gstate="tutend";inp.gas=0;inp.brake=0;inp.steer=0;inp.nitro=0;tutNeed=false;try{localStorage.setItem("pim_ride_tut","1")}catch(_){}root.classList.remove("lab");tutEl.textContent="✅ Έτοιμος! Ξεκινάμε στα σοβαρά";setTimeout(()=>{if(closed)return;tutEl.style.display="none";softReset();countdown()},1300)};
   const intro=()=>{gstate="in";running=false;const e=$("rv-in"),c=$("rv-ic").getContext("2d");c.clearRect(0,0,660,660);c.drawImage(RT.cv,0,0);
     const a=RT.mp(T.pts[0][0],T.pts[0][1]);c.fillStyle="#fff";c.font="800 22px system-ui";c.textAlign="center";c.fillText("START",a[0],a[1]+40);
-    $("rv-it").textContent=opts.trackName||"Πίστα";const info=()=>{const w=wx==="r"?"🌧️ βρεγμένο οδόστρωμα (λιγότερη πρόσφυση)":wx==="n"?"🌙 νύχτα":"☀️ ημέρα";$("rv-is").textContent=Math.round(T.L)+" m · "+T.corners+" στροφές · τούνελ · "+w;
+    $("rv-it").textContent=opts.trackName||"Πίστα";const info=()=>{const w=wx==="r"?"🌧️ βρεγμένο οδόστρωμα (λιγότερη πρόσφυση)":wx==="n"?"🌙 νύχτα":"☀️ ημέρα";$("rv-is").textContent=Math.round(T.L)+" m · "+T.corners+" στροφές · τούνελ · "+w+(fuelTxt()?" · "+fuelTxt().split(" · ")[0]:"");
       $("rv-im2").textContent="🥇 ≤ "+fmt(gold)+"  ·  🥈 ≤ "+fmt(silver)+"  ·  όχημα έως "+Math.round(s.vm*3.6)+" km/h"+(bestT?"  ·  🏆 "+fmt(bestT):"")};
     const wb=$("rv-iw");wb.innerHTML="";[["d","☀️ Ημέρα"],["r","🌧️ Βροχή"],["n","🌙 Νύχτα"]].forEach(([k,l])=>{const b=document.createElement("button"),ok=wxOK(k);b.className="rvw"+(wx===k?" on":"")+(ok?"":" lk");b.textContent=ok?l:"🔒 "+l.slice(3)+" "+WXU[k]+" XP";
       b.onclick=()=>{if(!ok){$("rv-im2").textContent="Ξεκλειδώνει στα "+WXU[k]+" XP";return}setWx(k);wb.querySelectorAll(".rvw").forEach(x=>x.classList.remove("on"));b.classList.add("on");info()};wb.appendChild(b)});
     info();e.classList.add("on");
-    $("rv-go").onclick=()=>{e.classList.remove("on");audio();countdown()};$("rv-nt2").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}}};
+    $("rv-go").onclick=()=>{e.classList.remove("on");audio();if(ac&&ac.state==="suspended")ac.resume();tutNeed?startTut():countdown()};$("rv-nt2").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}}};
 
   const finish=()=>{running=false;gstate="end";const t=s.t,med=t<=gold?"🥇":t<=silver?"🥈":"🥉";let info="Τελική ταχύτητα "+Math.round(s.top*3.6)+" km/h · Drift "+Math.round(s.driftD)+" m"+(s.driftD>=250?" 🌀":"")+" · 🥇 ≤ "+fmt(gold)+" · 🥈 ≤ "+fmt(silver);
     const nb=!best||t<best.t;if(nb){try{best={t,rec:rec.slice(),med};localStorage.setItem(bkey(),JSON.stringify(best))}catch(e){}bestT=t;lblB();info="🏆 Νέο ρεκόρ! "+info}
     let xpTxt="";try{if(opts.onFinish){const r=opts.onFinish({t,med,top:s.top,record:nb});if(r)xpTxt=r}}catch(e){}
-    $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt?"<br><b>"+xpTxt+"</b>":"")+(fuelTxt()?"<br>"+fuelTxt():"");fu();$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
-  const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>";return}fu();Object.assign(s,newState(T,cpNow()));inp.go=false;rec=[];recT=0;ghostI=0;skSeg.length=0;skid.g=new G3.Geo();skid.dirty=true;lastW=null;puffs.length=0;camP=null;
-    const b=best&&best.rec&&best.rec.length?best:null;drv.ghost=b?{x:b.rec[0][0],y:0,z:b.rec[0][1],h:b.rec[0][2]}:null;
-    $("rv-end").classList.remove("on");countdown()};
+    $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt?"<br><b>"+xpTxt+"</b>":"")+(fuelTxt()?"<br>"+fuelTxt():"");fu();lastT=t;$("rv-qz").style.display="none";$("rv-ei").style.display="";$("rv-qb").style.display="";$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
+  let lastT=0;const quiz=()=>{const Lr=Math.round(T.L),tr=Math.round(lastT*10)/10,u=Lr/tr,fm=x=>x.toFixed(1).replace(".",","),o=[[u,1],[u/2,0],[u*2,0],[u*3.6,0]],R2=rnd(Math.round(lastT*100)+7);o.sort(()=>R2()-.5);
+    const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-qb").style.display="none";
+    q.innerHTML='<div style="font-size:15px;line-height:1.4;margin:4px 0 8px">🧠 Έκανες απόσταση s = '+Lr+' m σε χρόνο t = '+fm(tr)+' s. Ποια είναι η μέση ταχύτητα u<sub>μ</sub>;</div><div id="rv-qo"></div><div id="rv-qf" style="margin-top:8px;font-size:14px"></div>';
+    o.forEach(([v,ok])=>{const b=document.createElement("button");b.className="rvw";b.textContent=fm(v)+" m/s";b.onclick=()=>{[...$("rv-qo").children].forEach(x=>x.disabled=true);b.classList.add("on");b.style.background=ok?"#19e6c1":"#ff4d5e";$("rv-qf").innerHTML=(ok?"✅ Σωστά! ":"❌ Όχι. ")+"u<sub>μ</sub> = s / t = "+Lr+" / "+fm(tr)+" = <b>"+fm(u)+" m/s</b> (= "+fm(u*3.6)+" km/h)"};$("rv-qo").appendChild(b)})};
+  $("rv-qb").onclick=quiz;
+  const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>";return}fu();softReset();$("rv-end").classList.remove("on");countdown()};
+  const softReset=()=>{Object.assign(s,newState(T,cpNow()));inp.go=false;inp.gas=0;inp.brake=0;inp.steer=0;rec=[];recT=0;ghostI=0;skSeg.length=0;skid.g=new G3.Geo();skid.dirty=true;lastW=null;puffs.length=0;camP=null;
+    const b=best&&best.rec&&best.rec.length?best:null;drv.ghost=b?{x:b.rec[0][0],y:0,z:b.rec[0][1],h:b.rec[0][2]}:null};
   const countdown=()=>{gstate="cd";running=false;const el=$("rv-cd");let n=3;el.style.opacity=1;audio();if(ac&&ac.state==="suspended")ac.resume();
     (function tick(){if(closed)return;if(n>0){el.textContent=n;beep(520,.2);n--;setTimeout(tick,700)}else{el.textContent="GO!";beep(880,.4);running=true;inp.go=true;gstate="run";setTimeout(()=>{el.style.opacity=0},600)}})()};
   $("rv-ag").onclick=reset;$("rv-nt3").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}};
@@ -471,7 +476,7 @@ function start(opts){
   const setP=v=>{if(v&&gstate!=="run")return;paused=v;$("rv-pz").classList.toggle("on",v);$("rv-pf").textContent=fuelTxt()+" · όχημα έως "+Math.round(s.vm*3.6)+" km/h";$("rv-ps").textContent=v?"▶":"⏸";try{if(ac)v?ac.suspend():(!muted&&ac.resume())}catch(e){}};
   $("rv-ps").onclick=()=>setP(!paused);$("rv-rs").onclick=()=>setP(false);
   const vis=()=>{if(document.hidden)setP(true)};document.addEventListener("visibilitychange",vis);
-  const fu=()=>{const t=fuelTxt(),e=$("rv-fu");e.style.display=t?"block":"none";e.textContent=t};fu();
+  const fu=()=>{$("rv-fu").textContent=fuelTxt()};fu();
   const resize=()=>{$("rv-rot").classList.toggle("on",innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();
   try{const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 
@@ -485,11 +490,12 @@ function start(opts){
         const i=auto?autoInput(s,T,.5):inp;if(auto)i.go=inp.go;
         const ev=running?step(s,i,1/60,T):step(s,{steer:0,gas:0,brake:0,go:false},1/60,T);
         if(ev==="wall"){shk=Math.max(shk,s.hit);thump();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}for(let k=0;k<3;k++)spawnPuff(s.x,s.z,[1,.8,.4],.6,.5)}
-        if(ev==="finish")finish();
+        if(ev==="finish"&&gstate!=="tut")finish();
         {const dh=wrapPi(s.h-hPrev);hPrev=s.h;wR+=(dh*60-wR)*.12}
         if(running&&s.started){recT+=1/60;if(recT>=.05){recT-=.05;rec.push([+s.x.toFixed(2),+s.z.toFixed(2),+s.h.toFixed(3)])}}
       }
       if(n>=4)acc=0;
+      if(gstate==="tut"){if(s.started){tutT+=dt;tutEl.textContent="🎮 Δοκιμή · "+Math.max(0,Math.ceil(5-tutT))+"″";if(tutT>=5)endTut()}}
     }
     /* ύψος, κλίση, αναρτήσεις */
     {const d2=Math.min(dt,.04),tp=clamp(s.aL*.0042,-.09,.09),tr=clamp(-s.lat*.015-s.steer*s.vF*.0018,-.12,.12),ty=(s.off?Math.sin(performance.now()*.05)*.03*clamp(s.vF/12,0,1):0)-clamp(Math.abs(s.aL)*.0016,0,.035);
@@ -517,7 +523,7 @@ function start(opts){
     $("rv-t").textContent=fmt(s.t);$("rv-warn").classList.toggle("on",s.off&&running);
     $("rv-vg").style.opacity=clamp((v/s.vm-.59)/.41,0,1)*.8;$("rv-sl").style.opacity=clamp((v/s.vm-.61)/.36,0,1)*.7+(s.boost?.3:0);$("rv-mb").classList.toggle("on",!!s.boost);
     $("rv-pr").firstElementChild.style.width=Math.round(clamp(s.prog/N,0,1)*100)+"%";
-    $("rv-nbw").classList.toggle("on",!!s.boost);$("rv-nbw").firstElementChild.style.width=Math.round(s.nitro*100)+"%";$("rv-nb").style.setProperty("--p",Math.round(s.nitro*100));$("rv-dr").textContent="DRIFT "+Math.round(s.driftD)+" m";
+    $("rv-nbw").classList.toggle("on",!!s.boost);$("rv-nbw").firstElementChild.style.width=Math.round(s.nitro*100)+"%";$("rv-nb").style.setProperty("--p",Math.round(s.nitro*100));$("rv-dr").textContent=s.skid?"DRIFT "+Math.round(s.driftD)+" m":"";$("rv-tl").style.display=fvOn?"block":"none";
     $("rv-tl").textContent="u "+Math.abs(s.vF).toFixed(0)+" m/s · α "+s.aL.toFixed(1)+" m/s² · x "+(Math.max(0,s.prog)*T.SP).toFixed(0)+" m";
     drawDial();
     drawMap();if(fvOn)drawVec();if(wx==="r")drawRain(dt);
