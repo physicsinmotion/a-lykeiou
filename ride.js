@@ -49,11 +49,12 @@ function step(s,inp,dt,T){
   const sn=Math.sin(s.h),cs=Math.cos(s.h);
   let vF=s.vx*sn+s.vz*cs,vL=s.vx*cs-s.vz*sn;
   if(inp.go){
-    if(inp.gas>0)vF+=inp.gas*s.ac*(s.wet?.82:1)*(1-Math.max(0,vF)/vmax)*dt;
+    if(inp.gas>0){if(s.lab){vF+=inp.gas*3*dt;if(s.lab===1&&vF>20)vF=20}else vF+=inp.gas*s.ac*(s.wet?.82:1)*(1-Math.max(0,vF)/vmax)*dt}
     if(inp.brake>0){if(vF>.8)vF-=inp.brake*(s.real?(s.wet?4.2:7):(s.wet?30:40))*dt;else vF-=inp.brake*7*dt}
   }
   if(boost){vF+=18*(1-Math.max(0,vF)/vmax)*dt;s.nitro=Math.max(0,s.nitro-dt*.34)}
-  vF-=vF*(road?.035:.9)*dt;if(Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),1.1*dt);
+  if(s.lab){if(!(inp.gas>0&&inp.go)&&Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),.4*dt)}
+  else{vF-=vF*(road?.035:.9)*dt;if(Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),1.1*dt)}
   vF-=Math.abs(s.steer)*vF*Math.abs(vF)*.0022*dt;
   vF=clamp(vF,-8,vmax+8);
   const hard=inp.brake>.5&&vF>16,grip=road?(hard?3.4:6.8)*(s.wet?.66:1):2.1;
@@ -90,7 +91,48 @@ function autoInput(s,T,fr){
   return{steer:clamp(err*2.6,-1,1),gas,brake:br,go:true};
 }
 function apLap(T,cp){const s=newState(T,cp);for(let k=0;k<4000;k++){const i=autoInput(s,T,.5);step(s,i,1/60,T);if(s.done)return{t:s.t,top:s.top}}return null}
-const Core={makeTrack,newState,step,autoInput,carPerf,apLap,N,W};
+
+/* ============ v198: ΣΤΑΔΙΑ ΟΔΗΓΗΣΗΣ (Ράλι Κινηματικής) ============ */
+const gr=x=>(Math.round(x*10)/10).toFixed(1).replace(".",",");
+const STG_DEF=[
+ {n:"Ομαλή κίνηση",guide:"ar",gres:"gal",
+  say:"«Ένα σώμα κινείται μόνο όσο το σπρώχνεις. Όταν σταματήσεις να σπρώχνεις, σταματά αμέσως.»",
+  task:"Πάτα γκάζι μέχρι τα 20 m/s και κράτα την ταχύτητα 6 s. Μετά άφησε το γκάζι και δες τι γίνεται.",
+  pq:{q:"Όσο κρατάς σταθερή ταχύτητα, πώς θα φαίνεται η θέση x στον χρόνο (γράφημα x–t);",o:[["line","Ευθεία που ανεβαίνει",1],["flat","Οριζόντια ευθεία"],["up","Καμπύλη που ανεβαίνει όλο και πιο απότομα"]]},
+  res:"Σταθερή ταχύτητα σημαίνει ευθεία στο x–t, με κλίση ίση με την ταχύτητα u. Και όταν άφησες το γκάζι δεν σταμάτησες αμέσως: το σώμα συνεχίζει με αδράνεια και το επιβραδύνουν μόνο οι τριβές. Ο Αριστοτέλης έκανε λάθος!"},
+ {n:"Επιτάχυνση",guide:"gal",gres:"gal",
+  say:"«Σε κεκλιμένα επίπεδα έδειξα ότι ένα σώμα που ξεκινά από ηρεμία διανύει απόσταση ανάλογη του τετραγώνου του χρόνου.»",
+  task:"Ξεκίνησε από στάση και κράτα πατημένο το γκάζι για 6 s χωρίς να το αφήσεις.",
+  pq:{q:"Με σταθερή επιτάχυνση από στάση, πώς θα φαίνεται η θέση x στον χρόνο (x–t);",o:[["line","Ευθεία που ανεβαίνει"],["up","Καμπύλη που ανεβαίνει όλο και πιο απότομα",1],["flatten","Καμπύλη που ανεβαίνει και ισιώνει"]]},
+  res:"Με σταθερή επιτάχυνση η ταχύτητα αυξάνεται ομοιόμορφα (u = α·t) και η θέση ακολουθεί παραβολή: x = ½·α·t². Διπλάσιος χρόνος, τετραπλάσια απόσταση."},
+ {n:"Φρενάρισμα",guide:"gal",gres:"gal",
+  say:"«Η απόσταση που χρειάζεται ένα όχημα για να σταματήσει είναι θέμα ζωής ή θανάτου στον δρόμο.»",
+  task:"Φτάσε τουλάχιστον 80 km/h, πέρασε την κόκκινη γραμμή και φρέναρε μέχρι να σταματήσεις.",
+  pq:{q:"Αν διπλασιάσεις την ταχύτητα πριν το φρένο (ίδιο φρένο), η απόσταση σταματήματος γίνεται…",o:[["x2","Διπλάσια"],["x4","Τετραπλάσια",1],["x1","Ίδια"]]},
+  res:"Από u² = 2·α·s η απόσταση σταματήματος είναι ανάλογη του u². Διπλάσια ταχύτητα σημαίνει τετραπλάσια απόσταση, γι' αυτό η ταχύτητα στον δρόμο μετράει τόσο πολύ."}
+];
+/* ερωτήσεις από τα ΔΙΚΑ σου δεδομένα. d: {u,ur,u4,a,u6,x6,u0,s}. Επιστρέφει [{q,o:[{t,ok}],x}] */
+function stgQs(k,d,rnd){
+  rnd=rnd||Math.random;
+  const mk=(q,ok,bad,x,fmt)=>{const f=fmt||(v=>gr(v)+" m/s");const seen=new Set([f(ok)]),o=[{t:f(ok),ok:1}];
+    let g=0;bad.forEach(v=>{let t=f(v);while(seen.has(t)&&g++<20){v=v*1.37+.3;t=f(v)}if(!seen.has(t)){seen.add(t);o.push({t})}});
+    o.sort(()=>rnd()-.5);return{q,o,x}};
+  const tx=(q,okT,bad,x)=>{const o=[{t:okT,ok:1}].concat(bad.map(t=>({t})));o.sort(()=>rnd()-.5);return{q,o,x}};
+  const x4=(q,x)=>tx(q,"Τετραπλάσια",["Διπλάσια","Ίδια","Τριπλάσια"],x);
+  if(k===0){const u=d.u,x5=u*5,a=(d.ur-d.u4)/4;
+    return[mk("Η ταχύτητά σου ήταν σταθερή, "+gr(u)+" m/s. Πόση απόσταση έκανες σε 5 s;",x5,[u/5,u+5,u*5/2],"x = u·t = "+gr(u)+" · 5 = "+gr(x5)+" m",v=>gr(v)+" m"),
+      mk("Άφησες το γκάζι στα "+gr(d.ur)+" m/s και μετά από 4 s η ταχύτητα ήταν "+gr(d.u4)+" m/s. Πόση ήταν η μέση επιβράδυνση |α|;",a,[d.ur/4,d.u4/4,a*8],"|α| = Δu/Δt = ("+gr(d.ur)+" − "+gr(d.u4)+") / 4 = "+gr(a)+" m/s². Μικρή, γιατί μόνο οι τριβές επιβραδύνουν.",v=>gr(v)+" m/s²"),
+      tx("Ο Αριστοτέλης έλεγε ότι χωρίς δύναμη το σώμα σταματά αμέσως. Τι έδειξε το πείραμά σου;","Συνέχισε να κινείται και επιβραδύνθηκε λίγο από τριβές",["Σταμάτησε αμέσως","Επιτάχυνε μόνο του","Γύρισε προς τα πίσω"],"Αδράνεια: χωρίς καθαρή δύναμη η ταχύτητα δεν αλλάζει. Εδώ άλλαξε λίγο μόνο λόγω τριβών.")]}
+  if(k===1){const a=d.u6/6,x6=d.x6;
+    return[mk("Η ταχύτητα ανέβηκε από 0 στα "+gr(d.u6)+" m/s σε 6 s. Πόση ήταν η επιτάχυνση α;",a,[d.u6,2*a,a/2],"α = Δu/Δt = "+gr(d.u6)+" / 6 = "+gr(a)+" m/s²",v=>gr(v)+" m/s²"),
+      mk("Πόση απόσταση έκανες στα 6 s;",x6,[d.u6*6,d.u6,x6/2],"Το εμβαδόν κάτω από το u–t (τρίγωνο): x = ½·"+gr(d.u6)+"·6 = "+gr(x6)+" m. Όχι u·t, γιατί η ταχύτητα δεν ήταν σταθερή.",v=>gr(v)+" m"),
+      x4("Αν κρατούσες το γκάζι 12 s αντί για 6 s (ίδια α), η απόσταση θα ήταν…","x = ½·α·t²: διπλάσιος χρόνος, τετραπλάσια απόσταση.")]}
+  const a=d.u0*d.u0/(2*d.s);
+  return[mk("Ξεκίνησες το φρενάρισμα στα "+gr(d.u0)+" m/s και σταμάτησες σε "+gr(d.s)+" m. Πόση ήταν η |α|;",a,[d.u0*d.u0/d.s,d.u0/d.s,d.s/d.u0],"|α| = u₀²/(2s) = "+gr(d.u0)+"² / (2·"+gr(d.s)+") = "+gr(a)+" m/s²",v=>gr(v)+" m/s²"),
+    x4("Αν φρέναρες από διπλάσια ταχύτητα με το ίδιο φρένο, η απόσταση θα ήταν…","s = u²/(2α): διπλάσια u, τετραπλάσιο s."),
+    tx("Στη βροχή η πρόσφυση μικραίνει. Τι αλλάζει στο φρενάρισμα;","Η α μικραίνει και η απόσταση μεγαλώνει",["Η α μεγαλώνει και η απόσταση μικραίνει","Δεν αλλάζει τίποτα","Το όχημα σταματά αμέσως"],"Λιγότερη πρόσφυση σημαίνει μικρότερη α, άρα μεγαλύτερο s για την ίδια u.")]
+}
+const Core={makeTrack,newState,step,autoInput,carPerf,apLap,N,W,STG_DEF,stgQs};
 if(typeof module!=="undefined")module.exports=Core;
 if(typeof window==="undefined"||typeof document==="undefined")return;
 window.RIDE_CORE=Core;
@@ -330,6 +372,16 @@ function start(opts){
 #rv-pa{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}#rv-pa .rvg{margin:0;padding:8px 14px;font-size:15px}#rv-pv{-webkit-appearance:none;appearance:none;width:140px;height:6px;padding:0;margin:0 6px;border:0;border-radius:3px;background:rgba(255,255,255,.3);outline:0}#rv-pv::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#19e6c1;border:0}#rv-pv::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#19e6c1;border:0}#rv-pe{font-size:13px!important}#rv-gc{touch-action:none;display:block;margin:0 auto}#rv-gt{display:flex;gap:6px;justify-content:center;margin-bottom:4px}#rv-gt button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:700 14px system-ui;padding:6px 16px}#rv-gt button.on{background:#19e6c1;color:#04251f}.rvo.gz #rv-md,.rvo.gz #rv-et{display:none}.rvo.gz .rvbig{font-size:30px;margin:0}
 .rvg{margin-top:14px;border:0;border-radius:14px;background:#19e6c1;color:#04251f;font:800 18px system-ui;padding:13px 32px}.rvg.s{background:rgba(255,255,255,.16);color:#fff;margin-left:8px}
 .rvbig{font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}
+.stg #rv-ic,.stg #rv-iw{display:none}.stg #rv-ii{max-width:min(600px,92vw)}
+#rv-pq .pqq{font-size:13px;font-weight:700;margin:4px 0}#rv-pq .pqo{display:flex;gap:8px;flex-wrap:wrap}
+.pqb{border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:5px 8px;font:600 12px system-ui;display:flex;flex-direction:column;align-items:center;gap:3px;width:108px}
+.pqb.on{background:#19e6c1;color:#04251f;border-color:#19e6c1}.pqb svg{width:70px;height:38px}
+.gsp{display:flex;gap:10px;align-items:flex-start;text-align:left;background:rgba(255,255,255,.1);border-radius:14px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.35}
+.gsp .gf{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:#1b2440}.gsp .gf svg,.gsp .gf img{width:100%;height:100%;object-fit:cover}
+#rv-sgb{display:flex;gap:14px;align-items:flex-start;justify-content:center;width:100%;max-width:100%}#rv-sgl,#rv-sgr{flex:1 1 46%;min-width:0;max-width:430px}#rv-sgr{text-align:left;font-size:13px;line-height:1.4}
+#rv-sgx{margin-top:4px;display:flex;flex-wrap:wrap;justify-content:center}#rv-sgx .rvg{padding:7px 14px;font-size:14px;margin:4px 3px 0}
+.sgq b{display:block;margin-bottom:5px}.sgq .rvw{display:block;width:100%;text-align:left;margin:4px 0 0}.sgq .rvw.ok{background:#19e6c1;color:#04251f;border-color:#19e6c1}.sgq .rvw.no{background:#ff4d5e;border-color:#ff4d5e}
+@media(max-height:340px){.stg #rv-it{font-size:14px;margin:0 0 2px}.stg #rv-pq .pqq{font-size:12px;margin:2px 0}#rv-pq .pqo{flex-wrap:nowrap;gap:6px}.pqb{width:auto;flex:1 1 0;min-width:0;max-width:none;flex-direction:row;padding:4px 6px;gap:5px;font-size:11px;text-align:left;line-height:1.15}.pqb span{min-width:0;overflow-wrap:anywhere}.pqb svg{width:36px;height:22px;flex:none}.stg #rv-go{padding:8px 22px;font-size:15px;margin-top:2px}#rv-sgt{display:none}.gsp{padding:5px 8px;font-size:12px;margin:3px 0}.gsp .gf{width:34px;height:34px}.pqb{width:96px}.pqb svg{height:30px}}
 </style>
 <div id="rv-h" style="position:absolute;inset:0"></div><div id="rv-vg"></div>
 <div id="rv-wx"></div><canvas id="rv-rn"></canvas><div id="rv-mb"></div><div id="rv-sl"></div><canvas id="rv-fv"></canvas>
@@ -344,7 +396,8 @@ function start(opts){
 <div class="rvp" id="rv-pb"><div class="rib"></div><b>ΦΡΕΝΟ</b></div><div class="rvp" id="rv-pg"><div class="rib"></div><b>ΓΚΑΖΙ</b></div>
 <div class="rvo on" id="rv-ld"><h1>🏁 Go for a ride</h1><p id="rv-lt">Φορτώνω την πίστα…</p></div>
 <div class="rvo" id="rv-end"><div style="font-size:50px" id="rv-md">🥇</div><h1 id="rv-et">Τερμάτισες!</h1><div class="rvbig" id="rv-ti">0:00.0</div><p id="rv-ei"></p><div id="rv-qz" style="display:none;max-width:520px"></div><div><button class="rvg" id="rv-ag">ΞΑΝΑ</button><button class="rvg s" id="rv-nt3">🎲 Νέα πίστα</button><button class="rvg s" id="rv-qb">🧠 Ερώτηση</button><button class="rvg s" id="rv-gb">📈 Γραφήματα</button><button class="rvg s" id="rv-ex">Έξοδος</button></div></div>
-<div class="rvo" id="rv-in"><div id="rv-ib"><canvas id="rv-ic" width="660" height="660"></canvas><div id="rv-ii"><div id="rv-it"></div><div id="rv-is"></div><div id="rv-iw"></div><div id="rv-im2"></div><div><button class="rvg" id="rv-go">ΕΚΚΙΝΗΣΗ ▶</button><button class="rvg s" id="rv-nt2">🎲 Νέα πίστα</button><button class="rvg s" id="rv-bk2">🛑 Δοκιμή φρένου</button></div></div></div></div>
+<div class="rvo" id="rv-in"><div id="rv-ib"><canvas id="rv-ic" width="660" height="660"></canvas><div id="rv-ii"><div id="rv-it"></div><div id="rv-is"></div><div id="rv-iw"></div><div id="rv-im2"></div><div id="rv-pq" style="display:none"></div><div><button class="rvg" id="rv-go">ΕΚΚΙΝΗΣΗ ▶</button><button class="rvg s" id="rv-nt2">🎲 Νέα πίστα</button><button class="rvg s" id="rv-bk2">🛑 Δοκιμή φρένου</button></div></div></div></div>
+<div class="rvo" id="rv-sg"><h1 id="rv-sgt"></h1><div id="rv-sgb"><div id="rv-sgl"><div id="rv-sgg"></div></div><div id="rv-sgr"><div id="rv-sgm"></div><div id="rv-sgq"></div></div></div><div id="rv-sgx"></div></div>
 <div class="rvo" id="rv-bkp"><div style="font-size:40px">🛑</div><h1>Φρενάρισμα</h1><div id="rv-bkr" style="font-size:15px;line-height:1.55;max-width:460px"></div><div><button class="rvg" id="rv-ba">ΞΑΝΑ</button><button class="rvg s" id="rv-bw">🌧️</button><button class="rvg s" id="rv-bx">Έξοδος</button></div></div>
 <div class="rvo" id="rv-pz"><div style="font-size:46px">⏸</div><h1>Παύση</h1><p id="rv-pf"></p><div id="rv-pa"><button class="rvg s" id="rv-pm">🔊</button><input type="range" id="rv-pv" min="0" max="100" aria-label="Ένταση"><button class="rvg s" id="rv-pe">Ήχος κινητήρα: νέος</button></div><div><button class="rvg" id="rv-rs">ΣΥΝΕΧΕΙΑ</button><button class="rvg s" id="rv-rx">Έξοδος</button></div></div>
 <div class="rvo" id="rv-rot"><div style="font-size:60px">📱↻</div><h1>Γύρισε το κινητό οριζόντια</h1><p>Η βόλτα παίζεται σε landscape.</p></div>`;
@@ -362,11 +415,11 @@ function start(opts){
   let wx="d";const XPv=opts.xp||0,WXU={d:0,r:300,n:600};
   let gold=30,silver=38,best=null,bestT=0,rec=[],recT=0,ghostI=0,ut=[],utA=0;
   const bkey=()=>"pim_ride:"+(P.code||"x")+":"+(T.seed||0)+":"+Math.round(RK)+":"+wx;
-  const medals=()=>{if(BRK)return;let r=null;try{r=apLap(T,carPerf(RK,wx==="r"))}catch(e){}const ap=r?r.t:T.L/(s.vm*.62);gold=Math.ceil(ap*1.14*10)/10;silver=Math.ceil(ap*1.43*10)/10};
+  const medals=()=>{if(T.brake)return;let r=null;try{r=apLap(T,carPerf(RK,wx==="r"))}catch(e){}const ap=r?r.t:T.L/(s.vm*.62);gold=Math.ceil(ap*1.14*10)/10;silver=Math.ceil(ap*1.43*10)/10};
   const lblB=()=>{$("rv-b").textContent=bestT?"καλύτερος "+fmt(bestT)+" · 🥇 ≤ "+fmt(gold):"στόχος χρυσό ≤ "+fmt(gold)};
   const loadBest=()=>{try{best=JSON.parse(localStorage.getItem(bkey())||"null")}catch(e){best=null}bestT=best&&best.t||0;lblB();drv.ghost=best&&best.rec&&best.rec.length?{x:best.rec[0][0],y:0,z:best.rec[0][1],h:best.rec[0][2]}:null};
-  const BRK=!!T.brake;if(BRK)root.classList.add("brk");
-  const wxOK=w=>BRK||XPv>=WXU[w]||opts.wxAll;
+  const STG=opts.stage||null,BRK=!!T.brake&&!STG;if(T.brake)root.classList.add("brk");if(STG)root.classList.add("stg");
+  const wxOK=w=>T.brake||XPv>=WXU[w]||opts.wxAll;
   const setWx=w=>{wx=w;s.wet=w==="r"?1:0;const e=$("rv-wx");e.className=w==="d"?"":w;$("rv-rn").className=w==="r"?"on":"";medals();loadBest();try{localStorage.setItem("pim_ride_wx",w)}catch(_){}};
   const cpNow=()=>carPerf(RK,wx==="r");
 
@@ -484,18 +537,58 @@ function start(opts){
     if(brk.ph==="drive"){if(gp&&inp.brake>.5&&s.vF>6){brk.ph="brake";brk.u0=s.vF;brk.d=0;brk.rel=0}else tutEl.textContent=gp?"🛑 Φρέναρε τώρα · u = "+fm1(Math.max(0,s.vF))+" m/s":"🛑 Γκάζι ≥ 80 km/h · "+Math.round(Math.max(0,s.vF)*3.6)+" km/h · μετά την κόκκινη γραμμή φρέναρε"}
     else if(brk.ph==="brake"){brk.d+=Math.max(0,s.vF)*dt;tutEl.textContent="🛑 s = "+fm1(brk.d)+" m · u = "+fm1(Math.max(0,s.vF))+" m/s";
       brk.rel=inp.brake<.2?brk.rel+dt:0;if(brk.rel>.5){brk.ph="drive";tutEl.textContent="⚠ Κράτα πατημένο το φρένο μέχρι να σταματήσεις"}
-      else if(s.vF<.3&&brk.d>1){brk.ph="done";const a=brk.u0*brk.u0/(2*brk.d),u80=80/3.6;brkRes[wx]={u0:brk.u0,s:brk.d,a,s80:u80*u80/(2*a)};running=false;inp.gas=0;inp.brake=0;setTimeout(()=>{if(!closed)brkShow()},500)}}};
+      else if(s.vF<.3&&brk.d>1){brk.ph="done";const a=brk.u0*brk.u0/(2*brk.d),u80=80/3.6;brkRes[wx]={u0:brk.u0,s:brk.d,a,s80:u80*u80/(2*a)};running=false;inp.gas=0;inp.brake=0;setTimeout(()=>{if(!closed)STG?stgDone():brkShow()},500)}}};
   $("rv-ba").onclick=startBrk;$("rv-bw").onclick=()=>{setWx(wx==="r"?"d":"r");startBrk()};$("rv-bx").onclick=()=>close();
   const startTut=()=>{Object.assign(s,newState(T,cpNow(),N-91));rec=[];drv.ghost=null;camP=null;tutT=0;inp.go=true;running=true;gstate="tut";tutEl.style.display="block";tutEl.textContent="🎮 Δοκιμή 5″ · γκάζι δεξιά · στρίψιμο: σύρε αριστερά"};
   const endTut=()=>{running=false;gstate="tutend";inp.gas=0;inp.brake=0;inp.steer=0;inp.nitro=0;tutNeed=false;try{localStorage.setItem("pim_ride_tut","1")}catch(_){}root.classList.remove("lab");tutEl.textContent="✅ Έτοιμος! Ξεκινάμε στα σοβαρά";setTimeout(()=>{if(closed)return;tutEl.style.display="none";softReset();countdown()},1300)};
+  /* ---- v198: στάδια οδήγησης ---- */
+  const SD=STG?STG_DEF[STG.k]:null,GN={ar:"Αριστοτέλης",gal:"Γαλιλαίος"};let stg={pred:null,ok:null,ph:"",hold:0,rel:0,ur:0,u4:0,x:0,tries:0,d:{},done:false};
+  const GF=id=>{try{return opts.face?opts.face(id)||"":""}catch(e){return""}};
+  const guideH=(id,txt)=>'<div class="gsp"><div class="gf">'+(GF(id)||"🧑‍🔬")+'</div><div><b>'+GN[id]+'</b><br>'+txt+'</div></div>';
+  const THUMB={line:"M6 34 L64 6",flat:"M6 22 L64 22",up:"M6 36 C28 34 46 26 64 4",flatten:"M6 36 C16 12 40 6 64 6"};
+  const thumb=k=>'<svg viewBox="0 0 70 40"><path d="M5 3V36H67" fill="none" stroke="currentColor" opacity=".5" stroke-width="1.5"/><path d="'+THUMB[k]+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+  const introStg=()=>{$("rv-it").textContent="Στάδιο "+(STG.k+1)+" · "+SD.n;$("rv-is").innerHTML=guideH(SD.guide,SD.say);$("rv-im2").textContent="🎯 "+SD.task;
+    const pq=$("rv-pq"),go=$("rv-go");pq.style.display="block";pq.innerHTML='<div class="pqq">🔮 Πρόβλεψη: '+SD.pq.q+'</div><div class="pqo"></div>';const row=pq.querySelector(".pqo");
+    stg.pred=null;go.disabled=true;go.style.opacity=.5;go.textContent="ΞΕΚΙΝΑ ▶";
+    SD.pq.o.slice().sort(()=>Math.random()-.5).forEach(([k,t,okf])=>{const b=document.createElement("button");b.className="pqb";b.innerHTML=(THUMB[k]?thumb(k):"")+"<span>"+t+"</span>";
+      b.onclick=()=>{[...row.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");stg.pred=t;stg.ok=!!okf;go.disabled=false;go.style.opacity=1};row.appendChild(b)});
+    $("rv-bk2").style.display="none";$("rv-nt2").style.display="none"};
+  const startStg=()=>{wx="d";$("rv-wx").className="";$("rv-rn").className="";softReset();stg.ph="go";stg.hold=0;stg.rel=0;stg.ur=0;stg.u4=0;stg.x=0;stg.d={};stg.done=false;stg.tries++;
+    if(STG.k<2)s.lab=STG.k+1;else brk={ph:"drive",u0:0,d:0,rel:0};
+    running=true;inp.go=true;gstate="run";tutEl.style.display="block";tutEl.textContent="🎯 "+SD.task};
+  const stgStep=dt=>{if(!STG||stg.done||stg.ph==="wait")return;const k=STG.k;if(k===2){brkStep(dt);return}
+    if(k===0){
+      if(stg.ph==="go"){if(inp.gas>0&&s.vF>=19.85)stg.hold+=dt;else if(inp.gas<=0)stg.hold=0;
+        tutEl.textContent="🎯 Κράτα 20 m/s · u = "+fm1(Math.max(0,s.vF))+" m/s · "+fm1(Math.min(6,stg.hold))+" / 6 s";
+        if(stg.hold>=6){stg.ph="coast";stg.ur=s.vF;stg.rel=0}}
+      else if(stg.ph==="coast"){if(inp.gas>0){tutEl.textContent="✋ Άφησε το γκάζι! Θα σταματήσει αμέσως;";stg.rel=0;return}
+        stg.rel+=dt;tutEl.textContent="👀 Παρατήρησε… u = "+fm1(Math.max(0,s.vF))+" m/s · "+fm1(Math.min(4,stg.rel))+" / 4 s";
+        if(stg.rel>=4){stg.u4=s.vF;stg.d={u:stg.ur,ur:stg.ur,u4:stg.u4};stgDone()}}}
+    else if(k===1){if(!s.started)return;
+      if(inp.gas<=0&&s.t<6){stg.ph="wait";tutEl.textContent="⚠ Κράτα το γκάζι πατημένο 6 s! Ξαναρχίζουμε…";running=false;setTimeout(()=>{if(!closed)startStg()},1300);return}
+      stg.x+=Math.max(0,s.vF)*dt;tutEl.textContent="🎯 Γκάζι πατημένο · u = "+fm1(Math.max(0,s.vF))+" m/s · "+fm1(Math.min(6,s.t))+" / 6 s";
+      if(s.t>=6){stg.d={u6:s.vF,x6:stg.x};stgDone()}}};
+  const stgDone=()=>{if(stg.done)return;if(STG.k===2&&brk.u0<22){stg.done=true;running=false;inp.gas=0;inp.brake=0;tutEl.textContent="⚠ Ξεκίνα το φρένο από τουλάχιστον 80 km/h. Ξαναρχίζουμε…";setTimeout(()=>{if(!closed)startStg()},1600);return}stg.done=true;if(STG.k===2)stg.d={u0:brk.u0,s:brk.d};running=false;inp.gas=0;inp.brake=0;tutEl.textContent="✅ Έτοιμο! Δες τα δεδομένα σου";setTimeout(()=>{if(!closed)stgShow()},900)};
+  const stgShow=()=>{tutEl.style.display="none";const d=stg.d,o=$("rv-sg"),R=$("rv-sgm"),Q=$("rv-sgq"),X=$("rv-sgx");$("rv-sgt").textContent="Στάδιο "+(STG.k+1)+" · "+SD.n;
+    o.classList.add("on");graphTo($("rv-sgg"),STG.k<2?"x":"u",ut,Math.max(.1,ut.length*.1),0,0,215);
+    R.innerHTML='<div>🔮 Πρόβλεψή σου: «'+stg.pred+'» '+(stg.ok?"✅":"❌")+'</div>'+guideH(SD.gres,SD.res);Q.innerHTML="";X.innerHTML='<button class="rvg" id="rv-sgn">3 ερωτήσεις στα δεδομένα σου ▶</button>';
+    const qs=stgQs(STG.k,d);let qi=0,good=0;
+    const ask=()=>{const q=qs[qi];R.style.display="none";Q.innerHTML='<div class="sgq"><b>'+(qi+1)+"/3 · "+q.q+'</b><div id="rv-sgo"></div><div id="rv-sgf" style="margin-top:6px"></div></div>';X.innerHTML="";
+      q.o.forEach(op=>{const b=document.createElement("button");b.className="rvw";b.textContent=op.t;b.onclick=()=>{[...$("rv-sgo").children].forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add("ok")});if(op.ok){good++;b.classList.add("ok")}else b.classList.add("no");
+        $("rv-sgf").innerHTML=(op.ok?"✅ ":"❌ ")+q.x;X.innerHTML='<button class="rvg" id="rv-sgn">'+(qi<2?"Επόμενη ▶":"Αποτέλεσμα ▶")+'</button>';$("rv-sgn").onclick=()=>{qi++;qi<3?ask():fin()}};if(op.ok)b.dataset.ok="1";$("rv-sgo").appendChild(b)})};
+    const fin=()=>{const pass=good>=2;let msg="";try{if(opts.onStage)msg=opts.onStage({k:STG.k,w:STG.w||"kin",pass,pred:stg.pred,predOK:!!stg.ok,qOK:good,qN:3,tries:stg.tries})||""}catch(e){}
+      R.style.display="";R.innerHTML='<div style="font-size:15px;margin:4px 0"><b>'+(pass?"🏁 Στάδιο ολοκληρώθηκε!":"Χρειάζονται 2 από 3 σωστές")+"</b> · "+good+"/3 σωστές</div>"+(msg?"<div style='margin:6px 0'>"+msg+"</div>":"")+(pass?"":"<div>Δοκίμασε ξανά: τα δεδομένα αλλάζουν κάθε φορά.</div>");Q.innerHTML="";
+      X.innerHTML='<button class="rvg" id="rv-sga">↻ Ξανά</button><button class="rvg s" id="rv-sge">Πίσω στην Αποστολή</button>';
+      $("rv-sga").onclick=()=>{o.classList.remove("on");stg.d={};intro()};$("rv-sge").onclick=()=>{close();try{opts.onExit&&opts.onExit()}catch(e){}}};
+    $("rv-sgn").onclick=ask};
   const intro=()=>{gstate="in";running=false;const e=$("rv-in"),c=$("rv-ic").getContext("2d");c.clearRect(0,0,660,660);c.drawImage(RT.cv,0,0);
     const a=RT.mp(T.pts[0][0],T.pts[0][1]);c.fillStyle="#fff";c.font="800 22px system-ui";c.textAlign="center";c.fillText("START",a[0],a[1]+40);
     $("rv-it").textContent=opts.trackName||"Πίστα";const info=()=>{const w=wx==="r"?"🌧️ βρεγμένο οδόστρωμα (λιγότερη πρόσφυση)":wx==="n"?"🌙 νύχτα":"☀️ ημέρα";$("rv-is").textContent=BRK?"Ευθεία 400 m με λευκή γραμμή και χάρακες ανά 10 m · "+w:Math.round(T.L)+" m · "+T.corners+" στροφές · τούνελ · "+w+(fuelTxt()?" · "+fuelTxt().split(" · ")[0]:"");
       $("rv-im2").textContent=BRK?"Φτάσε τουλάχιστον 80 km/h, πέρασε την κόκκινη γραμμή και φρέναρε μέχρι να σταματήσεις. Μετράμε την απόσταση φρεναρίσματος.":"🥇 ≤ "+fmt(gold)+"  ·  🥈 ≤ "+fmt(silver)+"  ·  όχημα έως "+Math.round(s.vm*3.6)+" km/h"+(bestT?"  ·  🏆 "+fmt(bestT):"")};
     const wb=$("rv-iw");wb.innerHTML="";[["d","☀️ Ημέρα"],["r","🌧️ Βροχή"],["n","🌙 Νύχτα"]].forEach(([k,l])=>{const b=document.createElement("button"),ok=wxOK(k);b.className="rvw"+(wx===k?" on":"")+(ok?"":" lk");b.textContent=ok?l:"🔒 "+l.slice(3)+" "+WXU[k]+" XP";
       b.onclick=()=>{if(!ok){$("rv-im2").textContent="Ξεκλειδώνει στα "+WXU[k]+" XP";return}setWx(k);wb.querySelectorAll(".rvw").forEach(x=>x.classList.remove("on"));b.classList.add("on");info()};wb.appendChild(b)});
-    info();e.classList.add("on");
-    $("rv-go").onclick=()=>{e.classList.remove("on");audio();if(ac&&ac.state==="suspended")ac.resume();BRK?startBrk():tutNeed?startTut():countdown()};$("rv-nt2").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}};$("rv-bk2").onclick=()=>{close();try{opts.onBrake&&opts.onBrake()}catch(_){}};if(BRK){$("rv-nt2").style.display="none";$("rv-bk2").style.display="none";$("rv-go").textContent="ΞΕΚΙΝΑ ▶"}};
+    info();if(STG)introStg();e.classList.add("on");
+    $("rv-go").onclick=()=>{e.classList.remove("on");audio();if(ac&&ac.state==="suspended")ac.resume();STG?startStg():BRK?startBrk():tutNeed?startTut():countdown()};$("rv-nt2").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}};$("rv-bk2").onclick=()=>{close();try{opts.onBrake&&opts.onBrake()}catch(_){}};if(BRK){$("rv-nt2").style.display="none";$("rv-bk2").style.display="none";$("rv-go").textContent="ΞΕΚΙΝΑ ▶"}};
 
   const finish=()=>{running=false;gstate="end";const t=s.t,med=t<=gold?"🥇":t<=silver?"🥈":"🥉";let info="Τελική ταχύτητα "+Math.round(s.top*3.6)+" km/h · Drift "+Math.round(s.driftD)+" m"+(s.driftD>=250?" 🌀":"")+" · 🥇 ≤ "+fmt(gold)+" · 🥈 ≤ "+fmt(silver);
     const nb=!best||t<best.t;if(nb){try{best={t,rec:rec.slice(),med};localStorage.setItem(bkey(),JSON.stringify(best))}catch(e){}bestT=t;lblB();info="🏆 Νέο ρεκόρ! "+info}
@@ -506,17 +599,16 @@ function start(opts){
     q.innerHTML='<div style="font-size:15px;line-height:1.4;margin:4px 0 8px">🧠 Έκανες απόσταση s = '+Lr+' m σε χρόνο t = '+fm(tr)+' s. Ποια είναι η μέση ταχύτητα u<sub>μ</sub>;</div><div id="rv-qo"></div><div id="rv-qf" style="margin-top:8px;font-size:14px"></div>';
     o.forEach(([v,ok])=>{const b=document.createElement("button");b.className="rvw";b.textContent=fm(v)+" m/s";b.onclick=()=>{[...$("rv-qo").children].forEach(x=>x.disabled=true);b.classList.add("on");b.style.background=ok?"#19e6c1":"#ff4d5e";$("rv-qf").innerHTML=(ok?"✅ Σωστά! ":"❌ Όχι. ")+"u<sub>μ</sub> = s / t = "+Lr+" / "+fm(tr)+" = <b>"+fm(u)+" m/s</b> (= "+fm(u*3.6)+" km/h)"};$("rv-qo").appendChild(b)})};
   $("rv-qb").onclick=quiz;
-  let gTab="u";
-  const graph=(tab)=>{if(typeof tab==="string")gTab=tab;const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-end").classList.add("gz");
-    const fm=x=>x.toFixed(1).replace(".",","),Lr=Math.round(T.L),tr=Math.round(lastT*10)/10,um=Lr/tr,n=ut.length,Tm=Math.max(.1,lastT),dts=Tm/Math.max(1,n);
-    const U=ut,X=[];{let c=0;for(let i=0;i<n;i++){c+=U[i]*dts;X.push(c)}}
+  const graphTo=(q,tab0,U,Tm0,um,Lr,cmpH)=>{let gTab=tab0||"u";const draw0=()=>{
+    const fm=x=>x.toFixed(1).replace(".",","),n=U.length,Tm=Math.max(.1,Tm0),dts=Tm/Math.max(1,n);
+    const X=[];{let c=0;for(let i=0;i<n;i++){c+=U[i]*dts;X.push(c)}}
     const A=U.map((_,i)=>{const a=Math.max(0,i-2),b=Math.min(n-1,i+2);return b>a?(U[b]-U[a])/((b-a)*dts):0});
     const D={u:{y:U,l:"u (m/s)",z:0},a:{y:A,l:"α (m/s²)"},x:{y:X,l:"x (m)",z:0}}[gTab],Y=D.y;
     const nice=r=>{const e=Math.pow(10,Math.floor(Math.log10(r))),f=r/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e};
     let lo=Math.min(0,...Y),hi=Math.max(...Y);if(gTab==="a"){lo=Math.min(lo,-1);hi=Math.max(hi,1)}const st=nice((hi-lo)/4||1);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi*1.04/st)*st;
     q.innerHTML='<div id="rv-gt"><button data-k="u">u–t</button><button data-k="a">α–t</button><button data-k="x">x–t</button></div><canvas id="rv-gc"></canvas><div id="rv-gi" style="margin-top:5px;font-size:13px;line-height:1.35"></div>';
-    [...q.querySelectorAll("#rv-gt button")].forEach(b=>{b.className=b.dataset.k===gTab?"on":"";b.onclick=()=>graph(b.dataset.k)});
-    const c=$("rv-gc"),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.min(480,q.clientWidth||480),H=clamp(innerHeight-170,90,140);c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);
+    [...q.querySelectorAll("#rv-gt button")].forEach(b=>{b.className=b.dataset.k===gTab?"on":"";b.onclick=()=>{gTab=b.dataset.k;draw0()}});
+    const c=q.querySelector("#rv-gc"),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.min(480,q.clientWidth||480),H=clamp(innerHeight-(cmpH||170),90,140);c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);
     const L0=40,R0=10,T0=16,B0=28,px=t=>L0+(W-L0-R0)*t/Tm,py=v=>H-B0-(H-B0-T0)*(v-lo)/(hi-lo),tA=i=>(i+1)*dts;
     const draw=ci=>{g.clearRect(0,0,W,H);g.font="11px system-ui";g.lineWidth=1;
       for(let v=lo;v<=hi+1e-9;v+=st){g.strokeStyle=Math.abs(v)<1e-9?"rgba(255,255,255,.45)":"rgba(255,255,255,.12)";g.beginPath();g.moveTo(L0,py(v));g.lineTo(W-R0,py(v));g.stroke();g.fillStyle="#9fb0d0";g.textAlign="right";g.fillText(+v.toFixed(2),L0-4,py(v)+4)}
@@ -525,17 +617,18 @@ function start(opts){
       if(gTab!=="x"){g.beginPath();g.moveTo(px(0),py(0));for(let i=0;i<n;i++)g.lineTo(px(tA(i)),py(Y[i]));g.lineTo(px(tA(n-1)),py(0));g.closePath();g.fillStyle="rgba(25,230,193,.22)";g.fill()}
       g.beginPath();if(gTab==="x")g.moveTo(px(0),py(0));for(let i=0;i<n;i++){const x=px(tA(i)),y=py(Y[i]);(i||gTab==="x")?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle="#19e6c1";g.lineWidth=2;g.stroke();
       g.setLineDash([6,4]);g.strokeStyle="#ffb020";g.fillStyle="#ffb020";g.lineWidth=1.5;g.textAlign="left";
-      if(gTab==="u"){g.beginPath();g.moveTo(L0,py(um));g.lineTo(W-R0,py(um));g.stroke();g.setLineDash([]);g.fillText("uμ = "+fm(um),L0+4,py(um)-4)}
+      if(!um){}else if(gTab==="u"){g.beginPath();g.moveTo(L0,py(um));g.lineTo(W-R0,py(um));g.stroke();g.setLineDash([]);g.fillText("uμ = "+fm(um),L0+4,py(um)-4)}
       else if(gTab==="x"){g.beginPath();g.moveTo(px(0),py(0));g.lineTo(px(Tm),py(X[n-1]));g.stroke();g.setLineDash([]);g.fillText("κλίση = uμ",L0+6,py(hi)+12)}
       g.setLineDash([]);
       if(ci!=null){const x=px(tA(ci));g.strokeStyle="#fff";g.lineWidth=1;g.beginPath();g.moveTo(x,T0);g.lineTo(x,H-B0);g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(x,py(Y[ci]),3.5,0,7);g.fill()}};
-    const info=ci=>{if(ci==null)return gTab==="u"?"Η <b>κλίση</b> είναι η επιτάχυνση <b>α</b>, το <b>εμβαδόν</b> είναι η απόσταση <b>s</b> ≈ "+Math.round(X[n-1])+" m (πίστα "+Lr+" m). Διακεκομμένη: u<sub>μ</sub> = s/t."
+    const info=ci=>{if(ci==null)return gTab==="u"?"Η <b>κλίση</b> είναι η επιτάχυνση <b>α</b>, το <b>εμβαδόν</b> είναι η απόσταση <b>s</b> ≈ "+Math.round(X[n-1])+" m"+(Lr?" (πίστα "+Lr+" m)":"")+(um?". Διακεκομμένη: u<sub>μ</sub> = s/t.":".")
         :gTab==="a"?"Η επιτάχυνση <b>α</b> = Δu/Δt είναι η κλίση του u–t. Θετική όταν πατάς γκάζι, αρνητική στο φρένο και στις στροφές. Το εμβαδόν κάτω από το α–t είναι η μεταβολή της ταχύτητας Δu."
-        :"Η θέση <b>x</b> (διανυθείσα απόσταση) μεγαλώνει συνεχώς· η <b>κλίση</b> της καμπύλης είναι η ταχύτητα u. Διακεκομμένη: σταθερή ταχύτητα u<sub>μ</sub> = "+fm(um)+" m/s που θα έδινε τον ίδιο χρόνο.";
+        :"Η θέση <b>x</b> (διανυθείσα απόσταση) μεγαλώνει συνεχώς· η <b>κλίση</b> της καμπύλης είναι η ταχύτητα u."+(um?" Διακεκομμένη: σταθερή ταχύτητα u<sub>μ</sub> = "+fm(um)+" m/s που θα έδινε τον ίδιο χρόνο.":" Ευθεία = σταθερή ταχύτητα, καμπύλη προς τα πάνω = αυξανόμενη ταχύτητα.");
       const t=fm(tA(ci))+" s";return gTab==="u"?"t = "+t+" · u = "+fm(U[ci])+" m/s ("+Math.round(U[ci]*3.6)+" km/h)":gTab==="a"?"t = "+t+" · α ≈ "+(A[ci]>=0?"+":"")+fm(A[ci])+" m/s² · u = "+fm(U[ci])+" m/s":"t = "+t+" · x ≈ "+Math.round(X[ci])+" m · u = "+fm(U[ci])+" m/s"};
-    const at=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,ci=clamp(Math.round((x-L0)/(W-L0-R0)*n)-1,0,n-1);draw(ci);$("rv-gi").innerHTML=info(ci)};
+    const at=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,ci=clamp(Math.round((x-L0)/(W-L0-R0)*n)-1,0,n-1);draw(ci);q.querySelector("#rv-gi").innerHTML=info(ci)};
     c.addEventListener("pointerdown",e=>{c.setPointerCapture(e.pointerId);at(e)});c.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="mouse")at(e)});
-    draw(null);$("rv-gi").innerHTML=info(null)};
+    draw(null);q.querySelector("#rv-gi").innerHTML=info(null)};draw0()};
+  const graph=tab=>{const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-end").classList.add("gz");const Lr=Math.round(T.L),tr=Math.round(lastT*10)/10;graphTo(q,typeof tab==="string"?tab:"u",ut,Math.max(.1,lastT),Lr/tr,Lr)};
   $("rv-gb").onclick=()=>graph();
 
   const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>";return}fu();softReset();$("rv-end").classList.remove("on");countdown()};
@@ -564,8 +657,8 @@ function start(opts){
         const i=auto?autoInput(s,T,.5):inp;if(auto)i.go=inp.go;
         const ev=running?step(s,i,1/60,T):step(s,{steer:0,gas:0,brake:0,go:false},1/60,T);
         if(ev==="wall"){shk=Math.max(shk,s.hit);thump();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}for(let k=0;k<3;k++)spawnPuff(s.x,s.z,[1,.8,.4],.6,.5)}
-        if(ev==="finish"&&gstate!=="tut"&&!BRK)finish();
-        if(BRK&&gstate==="run")brkStep(1/60);
+        if(ev==="finish"&&gstate!=="tut"&&!T.brake)finish();
+        if(BRK&&gstate==="run")brkStep(1/60);if(STG&&gstate==="run")stgStep(1/60);
         {const dh=wrapPi(s.h-hPrev);hPrev=s.h;wR+=(dh*60-wR)*.12}
         if(running&&s.started){utA+=1/60;if(utA>=.1){utA-=.1;ut.push(Math.hypot(s.vx,s.vz))}recT+=1/60;if(recT>=.05){recT-=.05;rec.push([+s.x.toFixed(2),+s.z.toFixed(2),+s.h.toFixed(3)])}}
       }

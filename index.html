@@ -549,6 +549,7 @@ div.hch{background:none}
 @keyframes spr{to{background-position:-44px 0}}
 @keyframes spc{0%{transform:translateX(-110px);opacity:1}100%{transform:translateX(calc(100vw + 40px));opacity:1}}
 @media(prefers-reduced-motion:reduce){#sp .spr,#sp .spc{display:none}#sp .spg{animation:spf .4s both}}
+.stb{margin-top:5px;border:1.5px solid var(--c,#19e6c1);background:transparent;color:inherit;border-radius:10px;padding:4px 10px;font:700 12px system-ui;cursor:pointer}.stb:active{filter:brightness(1.3)}
 </style></head><body><main id="app"></main>
 <div id="sp" aria-hidden="true"><img class="spg" src="icon-192.png" alt=""><div class="spt">Physics <i>in</i> Motion</div><div class="spr"></div>
 <svg class="spc" viewBox="0 0 84 30"><path d="M4 22c0-5 3-8 8-9l9-6c3-2 6-3 10-3h14c5 0 9 2 13 6l9 3c5 1 7 4 7 9z" fill="#ff4d5e"/><path d="M25 8h12v7H18zM41 8h10c3 1 6 4 8 7H41z" fill="#bfeaff"/><circle cx="21" cy="23" r="6" fill="#111"/><circle cx="21" cy="23" r="2.4" fill="#ccc"/><circle cx="64" cy="23" r="6" fill="#111"/><circle cx="64" cy="23" r="2.4" fill="#ccc"/></svg></div>
@@ -562,7 +563,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v197";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v198";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1019,7 +1020,8 @@ const WORLDS={
  dyn2:{n:"Λιμάνι Δυνάμεων",e:"🏗️",c:"#ff7a6b",g:"#0c3a66,#1e6f9f",story:"Στο λιμάνι κινούνται φορτία παντού και χρειάζονται σωστοί υπολογισμοί δυνάμεων, τριβής και δράσης–αντίδρασης. Πέρασε 3 σημεία ελέγχου και νίκησε τον αρχιμηχανικό.",boss:"Ο Αρχιμηχανικός",cards:[["⚓","Αρχιμήδης (περίπου 287–212 π.Χ.)","Διατύπωσε την αρχή της άνωσης και μελέτησε τους μοχλούς."],["📐","Σίμων Στέβιν (1548–1620)","Μελέτησε τη σύνθεση δυνάμεων και την ισορροπία σε κεκλιμένο επίπεδο."],["🌀","Ρόμπερτ Χουκ (1635–1703)","Βρήκε ότι η δύναμη ενός ελατηρίου είναι ανάλογη της παραμόρφωσής του (νόμος του Χουκ)."],["🏗️","Αρχιμηχανικός του Λιμανιού","Νίκησες τον αρχιμηχανικό! Δράση, αντίδραση και τριβή δεν σε δυσκολεύουν πια."]]},
  en:{n:"Εργοστάσιο Ενέργειας",e:"⚡",c:"#FFC857",g:"#33164d,#b8761b",story:"Το εργοστάσιο πρέπει να ξαναλειτουργήσει. Έργο, ενέργεια και ισχύς είναι τα κλειδιά. Πέρασε 3 σημεία ελέγχου και νίκησε τον διευθυντή.",boss:"Ο Διευθυντής",cards:[["⚙️","Τζέιμς Βατ (1736–1819)","Βελτίωσε την ατμομηχανή. Η μονάδα ισχύος 1 W πήρε το όνομά του."],["🔥","Τζέιμς Τζάουλ (1818–1889)","Μέτρησε πόση θερμότητα αντιστοιχεί σε μηχανικό έργο. Η μονάδα ενέργειας 1 J πήρε το όνομά του."],["✨","Έμι Νέτερ (1882–1935)","Απέδειξε ότι η διατήρηση της ενέργειας συνδέεται με τη συμμετρία του χρόνου."],["⚡","Διευθυντής του Εργοστασίου","Νίκησες τον διευθυντή! Το έργο και η ενέργεια λειτουργούν πια για σένα."]]}};
 const qget=()=>st.get("quest:"+P.code,{}),qset=o=>st.set("quest:"+P.code,o);
-const qc=w=>qget()[w]||{s:[0,0,0],b:0};
+const qraw=w=>qget()[w]||{s:[0,0,0],b:0},qeff=(c,i)=>Math.min(3,(c.s[i]||0)+(c.g&&c.g[i]?1:0));
+const qc=w=>{const c=qraw(w);return c.g?{...c,s:[0,1,2].map(i=>qeff(c,i))}:c};
 const cardsOn=w=>{if(TST())return[true,true,true,true];const c=qc(w);return[c.s[0]>=2,c.s[1]>=2,c.s[2]>=2,!!c.b]};
 const cardCount=()=>Object.keys(WORLDS).reduce((n,w)=>n+cardsOn(w).filter(Boolean).length,0);
 /* ---- Πορτρέτα φυσικών (flat SVG, παλέτα #0F1B2D / #FFC857) ---- */
@@ -1304,9 +1306,9 @@ function quest(){setBg("kin");$.innerHTML=`<i data-bar="qm" style="display:none"
  Object.keys(WORLDS).map((w,i)=>{const W=WORLDS[w],n=cardsOn(w).filter(Boolean).length,op=worldOpen(w),pv=i>0?WORLDS[WK()[i-1]]:null;return `<button class="wcard${op?"":" lk"}" data-w="${w}" ${op?"":"disabled"} style="background:linear-gradient(135deg,${W.g});animation:up .5s both;animation-delay:${i*80}ms"><span class="wb">${op?W.e:"🔒"}</span><span><b>${W.n}</b><br><small>${op?`${"★".repeat(n)}${"☆".repeat(4-n)} · ${n}/4 κάρτες${coFor(w)?` · 🧑‍🔬 ${COMP[coFor(w)].n} ${coGot(coFor(w))?"✓":"(συνοδηγός)"}`:""}`:(unitOpen(w)?"Νίκησε πρώτα: "+esc(pv.boss):"Σύντομα")}</small></span></button>`}).join("")+"";
  $.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>enter(b,UG(b.dataset.w),()=>world(b.dataset.w)));$$("bk").onclick=home;bindTgl()}
 function world(w){if(!worldOpen(w))return quest();setBg(w);const W=WORLDS[w],c=qc(w),op=[1,c.s[0]>=2,c.s[1]>=2,c.s[2]>=2];
- const nodes=[0,1,2,3].map(k=>{const lock=!op[k],done=k<3?c.s[k]>=2:!!c.b,ic=lock?"🔒":done?"✅":(k===3?"👹":"🚩");return `<div class="nd"><button class="nb" data-k="${k}" ${lock?"disabled":""} style="--c:${W.c}">${ic}</button><div class="nl"><b>${k<3?"Σημείο ελέγχου "+(k+1):W.boss}</b><small>${k<3?["Εκκίνηση · βασικές · "+ruleTxt(0),"Μεσαίο σκέλος · "+ruleTxt(1),"Τελική ευθεία · "+ruleTxt(2)][k]+(c.s[k]?" · "+"★".repeat(c.s[k]):""):ruleTxt(3)+" · λίγες ερωτήσεις και από τα λάθη σου"+(c.bf?" · +"+Math.min(c.bf,2)+" ❤️ από τις προσπάθειές σου":"")}</small></div></div>`}).join("");
+ const nodes=[0,1,2,3].map(k=>{const lock=!op[k],done=k<3?c.s[k]>=2:!!c.b,ic=lock?"🔒":done?"✅":(k===3?"👹":"🚩");return `<div class="nd"><button class="nb" data-k="${k}" ${lock?"disabled":""} style="--c:${W.c}">${ic}</button><div class="nl"><b>${k<3?"Σημείο ελέγχου "+(k+1):W.boss}</b><small>${k<3?["Εκκίνηση · βασικές · "+ruleTxt(0),"Μεσαίο σκέλος · "+ruleTxt(1),"Τελική ευθεία · "+ruleTxt(2)][k]+(c.s[k]?" · "+"★".repeat(c.s[k]):"")+(w==="kin"&&rideOK()&&!lock?`<br><button class="stb" data-st="${k}">🏎️ Στάδιο οδήγησης${c.g&&c.g[k]?" ✓":""}</button>`:""):ruleTxt(3)+" · λίγες ερωτήσεις και από τα λάθη σου"+(c.bf?" · +"+Math.min(c.bf,2)+" ❤️ από τις προσπάθειές σου":"")}</small></div></div>`}).join("");
  $.innerHTML=`<i data-bar="qm" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Χάρτης</button><span class="xp">${W.e}</span></div><div class="whero" style="background:linear-gradient(135deg,${W.g})"><span>${W.e}</span><h1>${W.n}</h1></div><p class="st">${W.story}</p><div class="path">${nodes}</div>`;
- $.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>enter(b,UG(w),()=>qstart(w,+b.dataset.k)));$$("bk").onclick=quest}
+ $.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>enter(b,UG(w),()=>qstart(w,+b.dataset.k)));$.querySelectorAll("[data-st]").forEach(b=>b.onclick=e=>{e.stopPropagation();stageGo(w,+b.dataset.st)});$$("bk").onclick=quest}
 const ruleTxt=k=>k===0?"χωρίς ζωές και χρόνο":RULES[k].h+" ❤️"+(pget().nt?"":" · "+RULES[k].t+"″ ανά ερώτηση");
 const RULES=[{h:null,t:0},{h:5,t:45},{h:4,t:35},{h:4,t:30}];
 function qpool(lv,k){const D=d=>shuffle(lv.qs.filter(q=>q.diff===d&&!q.num));let a;
@@ -1320,9 +1322,9 @@ function qpool(lv,k){const D=d=>shuffle(lv.qs.filter(q=>q.diff===d&&!q.num));let
 function qgo(w,k){const lv=LEVELS.find(l=>l.id===w),R=RULES[k];start(lv,qpool(lv,k));S.retry=k===3;S.quest={w,i:k,boss:k===3};const bx=k===3?Math.min(((qget()[w]||{}).bf)||0,2):0;S.hearts=R.h+bx;S.hmax=R.h+bx;S.tl=pget().nt?0:R.t;S.left=S.tl;S.tqi=-1;quiz()}
 function questReward(s){const{w,i,boss}=S.quest,W=WORLDS[w],qp=qget(),c=qp[w]||(qp[w]={s:[0,0,0],b:0});let h="";
  if(boss){if(!S.failed&&S.hearts>0){const f=!c.b;c.b=1;const cid=f?coFor(w):"";if(cid){const pp=pget();if(!pp.co){pp.co=cid;st.set("prof:"+P.code,pp)}}if(f)setTimeout(()=>cardReveal(w,3,cid?()=>compReveal(cid):null,true),900);h=f?"<p class=\"good\">Νίκησες τον αρχηγό!</p>"+cardHTML(W.cards[3],1,w,3)+(cid?`<div class="cbub ok newco">${coImg(cid)}<div><b>Νέος συνοδηγός: ${COMP[cid].n}!</b> Μπήκε στο όχημά σου και θα σε βοηθά όταν τον χρειαστείς. Τον βλέπεις στο Προφίλ → Το όχημά μου.</div></div>`:""):"<p class=\"good\">Νίκησες ξανά τον αρχηγό!</p>"}else h="<p class=\"bad\">Ο αρχηγός κέρδισε αυτή τη φορά. Δοκίμασε ξανά!</p>"}
- else if(s>=2&&!S.failed){const f=c.s[i]<2;c.s[i]=Math.max(c.s[i],s);if(f)setTimeout(()=>cardReveal(w,i,null,true),900);h=f?"<p class=\"good\">Σημείο ελέγχου περασμένο!</p>"+cardHTML(W.cards[i],1,w,i):"<p class=\"good\">Σημείο ελέγχου περασμένο.</p>"}
- else{if(boss)c.bf=(c.bf||0)+1;c.s[i]=Math.max(c.s[i],s);h=S.failed?"<p class=\"bad\">Οι ζωές σου τελείωσαν. Δοκίμασε ξανά!</p>":"<p class=\"bad\">Χρειάζεσαι τουλάχιστον 2 αστέρια για να περάσεις. Δοκίμασε ξανά!</p>"}
- qset(qp);const win=(boss&&!S.failed&&S.hearts>0)||(!boss&&s>=2&&!S.failed);return gd(w,win?STORY[w].o[i]:"Δεν πειράζει! Δες τα λάθη σου και ξαναδοκίμασε, θα τα καταφέρεις.")+h+'<button class="btn primary" id="bw">Πίσω στον κόσμο</button>'}
+ else if(qeff({s:[Math.max(c.s[i],s)],g:[c.g&&c.g[i]]},0)>=2&&!S.failed){const f=qeff(c,i)<2;c.s[i]=Math.max(c.s[i],s);if(f)setTimeout(()=>cardReveal(w,i,null,true),900);h=f?"<p class=\"good\">Σημείο ελέγχου περασμένο!</p>"+cardHTML(W.cards[i],1,w,i):"<p class=\"good\">Σημείο ελέγχου περασμένο.</p>"}
+ else{if(boss)c.bf=(c.bf||0)+1;c.s[i]=Math.max(c.s[i],s);h=S.failed?"<p class=\"bad\">Οι ζωές σου τελείωσαν. Δοκίμασε ξανά!</p>":"<p class=\"bad\">Χρειάζεσαι τουλάχιστον 2 αστέρια για να περάσεις"+(c.g&&c.g[i]?" (έχεις ήδη 1 ★ από την οδήγηση)":"")+". Δοκίμασε ξανά!</p>"}
+ qset(qp);const win=(boss&&!S.failed&&S.hearts>0)||(!boss&&qeff({s:[c.s[i]],g:[c.g&&c.g[i]]},0)>=2&&!S.failed);return gd(w,win?STORY[w].o[i]:"Δεν πειράζει! Δες τα λάθη σου και ξαναδοκίμασε, θα τα καταφέρεις.")+h+'<button class="btn primary" id="bw">Πίσω στον κόσμο</button>'}
 const CARDX={
  kin1:["Ιταλός φυσικός και αστρονόμος. Με πειράματα σε κεκλιμένα επίπεδα μελέτησε την επιταχυνόμενη κίνηση και έδειξε ότι το διάστημα ενός σώματος που ξεκινά από ηρεμία αυξάνεται με το τετράγωνο του χρόνου.","Με το τηλεσκόπιό του ανακάλυψε τους τέσσερις μεγαλύτερους δορυφόρους του Δία (1610).","x = ½·α·t²"],
  kin2:["Γερμανός αστρονόμος. Με βάση τις παρατηρήσεις του Τύχο Μπράχε βρήκε ότι οι πλανήτες κινούνται σε ελλείψεις με τον Ήλιο σε μία εστία και ότι σαρώνουν ίσα εμβαδά σε ίσους χρόνους.","Ένας πλανήτης κινείται ταχύτερα όταν είναι κοντά στον Ήλιο και πιο αργά όταν είναι μακριά.","Αλλάζει η ταχύτητα (μέτρο ή κατεύθυνση) ⇒ υπάρχει επιτάχυνση"],
@@ -1996,13 +1998,25 @@ const FUEL_MAX=10,FUEL_MS=30*60000;
 function fuelGet(){const k="fuel:"+P.code,f=st.get(k,null)||{n:FUEL_MAX,t:Date.now()};if(f.n>=FUEL_MAX){f.n=FUEL_MAX;f.t=Date.now()}else{const g=Math.floor((Date.now()-f.t)/FUEL_MS);if(g>0){f.n=Math.min(FUEL_MAX,f.n+g);f.t=f.n>=FUEL_MAX?Date.now():f.t+g*FUEL_MS}}return f}
 function fuelUse(){const f=fuelGet();if(f.n<1)return false;if(f.n>=FUEL_MAX)f.t=Date.now();f.n--;st.set("fuel:"+P.code,f);return true}
 function fuelTxt(){const f=fuelGet();if(f.n>=FUEL_MAX)return"⛽ "+f.n+"/"+FUEL_MAX;const m=Math.max(1,Math.ceil((FUEL_MS-(Date.now()-f.t))/60000));return"⛽ "+f.n+"/"+FUEL_MAX+" · +1 σε "+m+"′"}
+/* v198: στάδια οδήγησης στο Ράλι Κινηματικής (δοκιμαστικά: μόνο rideOK) */
+function stageLog(o){try{const k="stg:"+P.code,a=st.get(k,[]);a.push({...o,t:Date.now()});st.set(k,a.slice(-60))}catch(e){}}
+function stageGo(w,k){
+ if(w!=="kin"||!rideOK())return;
+ const rk=Math.max(0,CAR_TYPES.findIndex(t=>t[0]===carSel().t)),fc=id=>{try{return face(PORT[id==="ar"?"kin0":"kin1"])}catch(e){return""}};
+ const run=()=>{try{RIDE.start({profile:{code:P.code},seed:"brake",trackName:"Στάδιο οδήγησης",rank:rk,xp:totXP(),wxAll:false,stage:{k,w},face:fc,
+  eng:engProf(carSel().t),engL:()=>engLayFor(carSel().t),sndOn:sndOn(),nitro:false,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
+  onStage:r=>{const qp=qget(),c=qp[w]||(qp[w]={s:[0,0,0],b:0});stageLog({w,k:r.k,pass:r.pass,pred:r.pred,predOK:r.predOK,qOK:r.qOK,tries:r.tries});
+   if(!r.pass)return"";const first=!(c.g&&c.g[k]);if(!c.g)c.g=[0,0,0];c.g[k]=1;qset(qp);
+   return first?"🏎️ <b>★ από οδήγηση!</b> Στο σημείο ελέγχου "+(k+1)+" αρκεί πια 1 ★ από το κουίζ για να περάσεις.":"Το ★ από οδήγηση το έχεις ήδη."},
+  onExit:()=>{try{world(w)}catch(e){}}})}catch(e){alert("Το στάδιο δεν ξεκίνησε")}};
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=198";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε το στάδιο. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 function rideGo(seed){
  if(totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
  const BR=seed==="brake";if(!BR&&!fuelUse()){alert("⛽ Άδειο το ρεζερβουάρ! "+fuelTxt());return}
  const dS=Math.floor(Date.now()/864e5),sd=BR?"brake":(typeof seed==="number")?seed:dS,tn=BR?"🛑 Δοκιμή φρένου":sd===dS?"Πίστα της ημέρας":"🎲 Τυχαία πίστα #"+sd,rk=Math.max(0,CAR_TYPES.findIndex(t=>t[0]===carSel().t));
  const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,trackName:tn,rank:rk,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:engProf(carSel().t),engL:()=>engLayFor(carSel().t),sndOn:sndOn(),fuel:fuelTxt,tryFuel:fuelUse,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   onFinish:r=>{const k="rd:"+P.code+":"+new Date().toISOString().slice(0,10),g=r.med==="🥇"?30:r.med==="🥈"?20:10;if(st.get(k,0))return"Το μπόνους XP της ημέρας το πήρες ήδη";st.set(k,1);st.set("bonus:"+P.code,bonusXP()+g);try{sfx.streak()}catch(e){}return"+"+g+" XP (πρώτη βόλτα της ημέρας)"}})}catch(e){alert("Η βόλτα δεν ξεκίνησε")}};
- if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=197";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=198";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
