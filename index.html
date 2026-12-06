@@ -469,6 +469,9 @@ button.hch{background:linear-gradient(135deg,#7a3da8,#e0679a)}.hlb{background:li
 .mnew{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.mnew .mc{display:flex;flex-direction:column;align-items:center;gap:2px;width:132px;text-align:center}.mnew svg.big{width:128px;height:auto}.mnew small{color:var(--mute);font-size:12px}
 .mtier{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;color:#2a1a00}.mtier.t1{background:#e8a068}.mtier.t2{background:#dde6f3}.mtier.t3{background:#ffd54a}
 .mshine{animation:msh 3s ease-in-out infinite}@keyframes msh{0%,50%{transform:translateX(-50px) skewX(-20deg)}100%{transform:translateX(170px) skewX(-20deg)}}@media(prefers-reduced-motion:reduce){.mshine{animation:none;opacity:0}}
+.lgmr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:8px}.lqm{text-align:center;min-width:0}.lqm svg{width:100%;height:auto;display:block}.lqm small{display:block;font-size:9.5px;color:var(--mute);line-height:1.2;letter-spacing:-.2px}.lqm.cur{outline:2px solid #ffd86b;border-radius:12px;background:rgba(255,216,107,.08)}.lqm.fut svg{opacity:.55;filter:grayscale(.5)}
+.lgb{display:grid;gap:6px}.lgr{display:flex;justify-content:space-between;gap:8px;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 12px;font-size:14px}.lgr.me{outline:2px solid #ffd86b}.lgr span{font-variant-numeric:tabular-nums;color:var(--mute)}
+.mglow svg.big{width:150px;height:auto}
 .sgh{font:700 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:var(--glow,#9fe3ff);margin:16px 2px 6px}.sg{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:2px 12px 12px;margin:0 0 4px}.sg .ph:first-child{margin-top:10px}.sg .prow{background:rgba(255,255,255,.06)}.prow.dng{border-color:rgba(255,120,120,.45)}.prow.dng b{color:#ffb4b4}.rvp{display:flex!important;gap:8px;align-items:flex-start;text-align:left;font-size:13px;margin:8px 0 6px;color:#dfe6ff}.rvp input{width:auto;margin:2px 0 0;flex:none}.rvp span,.rvp b{display:inline!important}.chb b{display:block;font-size:17px}.chb small{opacity:.92;font-size:13px}
 .clr{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:2px;padding:16px 14px;margin:44px 0 6px;border:2px solid currentColor;border-radius:22px;position:relative;background:linear-gradient(#17223c,#101a30)}
 .clr.a{color:#ffc857;background:rgba(255,255,255,.04)}.clr.b{color:#22d3ee;background:linear-gradient(#0a2230,#0a1620)}.clr.g{color:#ffb84d;background:linear-gradient(#2a1a08,#17100a)}
@@ -536,7 +539,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v182a";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v182b";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -891,7 +894,7 @@ function heroInit(){const h=document.getElementById("hero");if(!h)return;cancelA
   HS.raf=requestAnimationFrame(tick)}
 function mascotReact(ok){try{if(document.querySelector(".hero")||typeof S!=="object"||!S||!S.qs)return;let e=document.getElementById("msc");if(e)e.remove();e=document.createElement("div");e.id="msc";e.className="msc "+(ok?"ok":"bad");e.innerHTML=drvFace(null,ok?"ok":"bad")+`<b>${ok?["✓","⚡","🔥","👏"][Math.floor(Math.random()*4)]:"💭"}</b>`;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}catch(x){}}
 const applyFs=()=>{try{document.body.classList.toggle("fbig",!!st.get("fsz",0))}catch(e){}};
-function home(){applyFs();try{unlSync()}catch(e){}clearS();clearTimer();U.q=0;rstop();setTimeout(rateAppMaybe,2500);medTouch();setTimeout(medCheck,1600);setTimeout(annShow,700);{const c=consGet();if(!c||(c.a&&c.v<CONS_V))return consentScreen()}setBg(pget().bg||"kin");document.body.classList.add("sg");
+function home(){applyFs();try{unlSync()}catch(e){}clearS();clearTimer();U.q=0;rstop();setTimeout(rateAppMaybe,2500);medTouch();lgTouch();setTimeout(medCheck,1600);setTimeout(lgCheck,2600);setTimeout(annShow,700);{const c=consGet();if(!c||(c.a&&c.v<CONS_V))return consentScreen()}setBg(pget().bg||"kin");document.body.classList.add("sg");
   const pr=prog(),mc=mlist().length,xp=Object.values(pr).reduce((s,l)=>s+(l.xp||0),0)+bonusXP(),tot=LEVELS.filter(l=>unitOpen(l.id)).length*3,got=LEVELS.filter(l=>unitOpen(l.id)).reduce((s,l)=>s+(pr[l.id]?pr[l.id].stars:0),0);
   const pp=pget(),newb=!got&&xp===0&&!dget().last,rk=RANKS.filter(r=>xp>=r[0]).pop()[1],nx=LEVELS.findIndex(l=>unitOpen(l.id)&&(!pr[l.id]||pr[l.id].stars<3));
   $.innerHTML=`<div class="livewrap"><div id="live" class="livebar" style="display:none"></div></div><div class="hero" id="hero"><div class="sun"></div><div class="rd" id="rd"></div>
@@ -1905,6 +1908,7 @@ function medDefs(){if(document.getElementById("mddefs"))return;let h='<defs>';
  +'<linearGradient id="md-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".7" stop-color="#fff" stop-opacity="0"/></linearGradient>'
  +'<linearGradient id="md-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
  +'<radialGradient id="md-rivet" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#b9c3d9"/><stop offset="1" stop-color="#4b5470"/></radialGradient>'
+ +'<clipPath id="md-hxc"><path d="M60 6 106 32v54L60 112 14 86V32z"/></clipPath>'
  +'<clipPath id="md-shc"><path d="M60 8 100 20v42c0 26-18 44-40 54C38 106 20 88 20 62V20z"/></clipPath>'
  +'<filter id="md-bevel" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="bl"/><feSpecularLighting in="bl" surfaceScale="4" specularConstant="1" specularExponent="22" lighting-color="#ffffff" result="sp"><fePointLight x="28" y="6" z="80"/></feSpecularLighting><feComposite in="sp" in2="SourceAlpha" operator="in" result="spc"/><feComposite in="SourceGraphic" in2="spc" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0"/></filter>'
  +'<filter id="md-emb" x="-25%" y="-25%" width="150%" height="150%"><feOffset in="SourceAlpha" dx="1.4" dy="2" result="o1"/><feGaussianBlur in="o1" stdDeviation="1.1" result="b1"/><feFlood flood-color="#000" flood-opacity=".6"/><feComposite in2="b1" operator="in" result="sh"/><feOffset in="SourceAlpha" dx="-1" dy="-1.2" result="o2"/><feGaussianBlur in="o2" stdDeviation=".5" result="b2"/><feFlood flood-color="#fff" flood-opacity=".75"/><feComposite in2="b2" operator="in" result="hi"/><feMerge><feMergeNode in="sh"/><feMergeNode in="hi"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
@@ -1960,18 +1964,78 @@ function medalsScreen(){setBg("kin");medDefs();const all=medAll(),tot=all.reduce
  $.innerHTML=`<i data-bar="pf" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Εγώ</button><span class="xp">🏅 ${tot}/24</span></div><h1>Τα μετάλλιά μου</h1><p>Τα κερδίζεις από όσα κάνεις στην εφαρμογή. Κάθε μετάλλιο έχει 3 βαθμίδες: χάλκινο, ασημένιο, χρυσό.</p><div class="mgrid">${all.map(card).join("")}</div>`;
  $$("bk").onclick=profile}
 
-function profile(){const p=pget();let mdt=0,mds="";try{mdt=medAll().reduce((a,x)=>a+x.l,0);mds=medShelf()}catch(e){}setBg(p.bg);const ik=instKind();
+/* ---- v182: εβδομαδιαίες λίγκες ---- */
+const LGT=[0,200,500,900,1400,2000];
+const LGN=[["Ηλεκτρόνιο","#1c58c8"],["Πρωτόνιο","#a8264c"],["Νετρόνιο","#566480"],["Φωτόνιο","#cf8206"],["Κουάρκ","#5a2fc4"],["Higgs","#067a58"]];
+const lgTier=x=>{let l=0;LGT.forEach((t,i)=>{if(x>=t)l=i});return l};
+let LGU=0;
+function lgSvg(i,o){o=o||{};const id="lq"+(LGU++);let defs="";
+ const g=(n,a,b)=>{defs+='<radialGradient id="'+id+n+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></radialGradient>'};
+ const sp=(cx,cy,r,n)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#'+id+n+')" stroke="rgba(0,0,0,.35)" stroke-width=".8"/><ellipse cx="'+(cx-r*.3).toFixed(1)+'" cy="'+(cy-r*.42).toFixed(1)+'" rx="'+(r*.46).toFixed(1)+'" ry="'+(r*.27).toFixed(1)+'" fill="#fff" opacity=".55"/>';
+ const coil=(x1,y1,x2,y2,amp,col)=>{const n=7,dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy),nx=-dy/len,ny=dx/len;let d="M"+x1+" "+y1;for(let k=1;k<n;k++){const t=k/n,s=(k%2?1:-1)*amp;d+=" L"+(x1+dx*t+nx*s).toFixed(1)+" "+(y1+dy*t+ny*s).toFixed(1)}d+=" L"+x2+" "+y2;return'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>'};
+ const tx=(x,y,s,fs,fill)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="'+fs+'" fill="'+(fill||"#fff")+'" stroke="rgba(0,0,0,.45)" stroke-width=".4">'+s+'</text>';
+ const Q=[["#ff9a9a","#b01212"],["#8dff9a","#0f8a2a"],["#9dbcff","#1237b8"]],QN=["r","gr","b"];Q.forEach((q,k)=>g(QN[k],q[0],q[1]));
+ const nuc=(a,b,L,badge)=>{g("a",a,b);const P=[[60,46],[46,70],[74,70]];let r='<circle cx="60" cy="59" r="29" fill="url(#'+id+'a)" opacity=".5" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>';r+=coil(60,46,46,70,2.4,"#fff")+coil(46,70,74,70,2.4,"#fff")+coil(74,70,60,46,2.4,"#fff");P.forEach((p,k)=>{r+=sp(p[0],p[1],8.5,QN[k])+tx(p[0],p[1]+3.2,L[k],9.5)});return r+'<circle cx="90" cy="31" r="8.5" fill="#fff" opacity=".92"/>'+tx(90,35,badge,12,"#222")};
+ let body="";
+ if(i===0){g("a","#9fe8ff","#0f55c8");for(let k=0;k<12;k++){const a=k*Math.PI/6,c=Math.cos(a),s=Math.sin(a);body+='<line x1="'+(60+c*34).toFixed(1)+'" y1="'+(59+s*34).toFixed(1)+'" x2="'+(60+c*19).toFixed(1)+'" y2="'+(59+s*19).toFixed(1)+'" stroke="#8fe9ff" stroke-width="1.6" stroke-dasharray="3 2.5" stroke-linecap="round" opacity=".6"/><polygon points="'+(60+c*20).toFixed(1)+','+(59+s*20).toFixed(1)+' '+(60+c*26-s*3).toFixed(1)+','+(59+s*26+c*3).toFixed(1)+' '+(60+c*26+s*3).toFixed(1)+','+(59+s*26-c*3).toFixed(1)+'" fill="#8fe9ff" opacity=".75"/>'}body+='<circle cx="60" cy="59" r="22" fill="#8fe9ff" opacity=".16"/>'+sp(60,59,15,"a")+'<rect x="51" y="56.5" width="18" height="5" rx="2.5" fill="#fff"/>'}
+ else if(i===1)body=nuc("#ff9fb4","#8e1230",["u","u","d"],"+");
+ else if(i===2)body=nuc("#e6edf9","#4a566e",["u","d","d"],"0");
+ else if(i===3){defs+='<linearGradient id="'+id+'w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb300"/><stop offset=".5" stop-color="#fff4a8"/><stop offset="1" stop-color="#ffd54a"/></linearGradient>';let wv="";for(let x=24;x<=84.01;x+=1.5)wv+=(x===24?"M":"L")+x.toFixed(1)+" "+(56-14*Math.cos(2*Math.PI*(x-24)/30)).toFixed(1)+" ";body+='<path d="'+wv+'" fill="none" stroke="#ffd54a" stroke-width="12" opacity=".22" stroke-linecap="round"/><path d="'+wv+'" fill="none" stroke="url(#'+id+'w)" stroke-width="4.5" stroke-linecap="round"/><polygon points="98,42 84,34.5 84,49.5" fill="#fff4a8"/>';g("a","#fffbd0","#ffb300");body+=sp(24,42,5.5,"a")+tx(60,92,"hν",13,"#ffe27a")}
+ else if(i===4){const pts=[[60,34,"r"],[36,77,"gr"],[84,77,"b"]];body+='<circle cx="60" cy="62" r="30" fill="#c7b4ff" opacity=".12"/>'+coil(60,34,36,77,3,"#ffe27a")+coil(36,77,84,77,3,"#ffe27a")+coil(84,77,60,34,3,"#ffe27a");pts.forEach(p=>{body+=sp(p[0],p[1],11,p[2])});body+='<path d="M60 55 63 62 60 69 57 62z" fill="#fff" opacity=".85"/><path d="M53 62 60 59 67 62 60 65z" fill="#fff" opacity=".65"/>'}
+ else{g("a","#c9ffe6","#0a9a68");defs+='<linearGradient id="'+id+'h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ff7cf"/><stop offset="1" stop-color="#067a58"/></linearGradient>';body+='<ellipse cx="60" cy="77" rx="38" ry="9.5" fill="none" stroke="#8ff7cf" stroke-width="1.4" stroke-dasharray="3 3" opacity=".6"/><path d="M22 72 C38 80 46 76 50 58 C53 46 67 46 70 58 C74 76 82 80 98 72 L98 90 L22 90z" fill="url(#'+id+'h)" opacity=".32"/><path d="M22 72 C38 80 46 76 50 58 C53 46 67 46 70 58 C74 76 82 80 98 72" fill="none" stroke="#8ff7cf" stroke-width="4.5" stroke-linecap="round"/>'+sp(79.5,74.5,6.5,"a")+tx(60,40,"H",15,"#c9ffe6")}
+ const P6=[[60,6],[106,32],[106,86],[60,112],[14,86],[14,32]];let f="";for(let j=0;j<6;j++){const a2=P6[j],b2=P6[(j+1)%6];f+='<path d="M60 59 '+a2[0]+' '+a2[1]+' '+b2[0]+' '+b2[1]+'z" fill="'+(j%2?"#000":"#fff")+'" opacity="'+(j%2?.1:.06)+'"/>'}
+ const lt=!!o.lite,F=n=>lt?"":' filter="url(#md-'+n+')"';
+ return'<svg class="m'+(o.cls?" "+o.cls:"")+'" viewBox="0 0 120 140" role="img" aria-hidden="true"><defs>'+defs+'<radialGradient id="'+id+'p" cx=".5" cy=".4" r=".8"><stop offset="0" stop-color="'+LGN[i][1]+'"/><stop offset="1" stop-color="#080c20"/></radialGradient></defs>'
+ +(lt?'':'<ellipse cx="60" cy="128" rx="36" ry="5" fill="#000" opacity=".5"'+F("drop")+'/>')
+ +'<g'+F("bevel")+'><path d="M60 3 110 31v58L60 117 10 89V31z" fill="url(#md-m-s)"/></g><path d="M60 6 106 32v54L60 112 14 86V32z" fill="url(#'+id+'p)"/>'
+ +'<g clip-path="url(#md-hxc)">'+f+'<g>'+body+'</g><path d="M14 32 60 6l46 26-46 26z" fill="#fff" opacity=".12"/></g>'
+ +'<path d="M60 6 106 32v54L60 112 14 86V32z" fill="none" stroke="url(#md-rec)" stroke-width="2.4"/><circle cx="60" cy="9" r="3" fill="url(#md-rivet)"/><circle cx="106" cy="32" r="2.6" fill="url(#md-rivet)"/><circle cx="14" cy="32" r="2.6" fill="url(#md-rivet)"/></svg>'}
+/* ---- XP εβδομάδας, επίπεδο, αποστολή στη βάση ---- */
+const LG={pt:0,px:-1};
+function lgState(){const w=wkey();let s=st.get("lg:"+P.code,null);if(!s||s.w!==w){s={w:w,base:totXP()};st.set("lg:"+P.code,s)}return s}
+const lgWeekXP=()=>{try{return Math.max(0,totXP()-lgState().base)}catch(e){return 0}};
+const lgLevel=()=>Math.max(medG().lgv||0,lgTier(lgWeekXP()));
+const lgDaysLeft=()=>7-((new Date().getDay()+6)%7);
+function lgPush(force){try{if(!P||(typeof TST==="function"&&TST()))return Promise.resolve(false);const c=consGet(),nick=(pget().nick||"").trim(),x=lgWeekXP();if(!c||!c.a||nick.length<2||x<=0)return Promise.resolve(false);
+ if(!force&&(x===LG.px||Date.now()-LG.pt<120000))return Promise.resolve(false);LG.pt=Date.now();LG.px=x;
+ return lrpc("league_save",{p_app:"a-lykeiou",p_code:P.code,p_name:P.name,p_week:wkey(),p_nick:nick,p_xp:x,p_lv:lgLevel()}).then(r=>!!(r&&r.ok)).catch(()=>false)}catch(e){return Promise.resolve(false)}}
+function lgTouch(){try{if(!P)return;const t=lgTier(lgWeekXP());if(t>(medG().lgv||0))medMax("lgv",t);lgPush(false)}catch(e){}}
+function lgCheck(){try{if(!P||document.querySelector(".wov,#tour,.crv,.cov")||!$.querySelector("[data-bar]"))return;const m=medG(),v=m.lgv||0,sh=m.lgs||0;if(v<=sh||v<1)return;m.lgs=v;st.set("med:"+P.code,m);
+ medDefs();try{sfx.done(3);confetti()}catch(e){}
+ sheet("💎 Νέα λίγκα!",()=>`<div style="text-align:center"><div class="mglow">${lgSvg(v,{cls:"big"})}</div><h3 style="margin:4px 0">Λίγκα ${esc(LGN[v][0])}</h3><p class="pnt" style="margin:6px 0">Έφτασες ${LGT[v]} XP μέσα σε μία εβδομάδα. Η λίγκα σου δεν πέφτει ποτέ.</p></div>`,()=>{},()=>{})}catch(e){}}
+async function leagueScreen(){setBg("kin");medDefs();lgTouch();
+ const x=lgWeekXP(),lv=lgLevel(),nx=lv<5?LGT[lv+1]:null,pg=nx?Math.min(100,Math.round(100*x/nx)):100,c=consGet(),nick=(pget().nick||"").trim(),d=lgDaysLeft();
+ const all=LGN.map((l,i)=>`<div class="lqm${i===lv?" cur":""}${i>lv?" fut":""}">${lgSvg(i,{lite:1})}<small>${esc(l[0])}</small></div>`).join("");
+ $.innerHTML=`<i data-bar="pf" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Εγώ</button><span class="xp">💎</span></div><h1>Η λίγκα μου</h1>
+  <div class="card" style="text-align:center"><div class="mglow">${lgSvg(lv,{cls:"big"})}</div><h3 style="margin:2px 0;font-size:20px;color:var(--text);text-transform:none;letter-spacing:0">Λίγκα ${esc(LGN[lv][0])}</h3>
+  <p style="margin:4px 0;color:var(--mute)">Αυτή την εβδομάδα: <b style="color:var(--text)">${x} XP</b> · ${d} ${d===1?"ημέρα":"ημέρες"} ακόμα</p>
+  ${nx?`<div class="mbar" role="progressbar" aria-valuenow="${x}" aria-valuemin="0" aria-valuemax="${nx}"><i style="width:${pg}%"></i></div><div class="mnx">${x} / ${nx} XP για τη λίγκα ${esc(LGN[lv+1][0])}</div>`:`<div class="mnx">Έφτασες στην ψηλότερη λίγκα! 🏆</div>`}</div>
+  <h3 class="ph">Κατάταξη εβδομάδας</h3><div id="lgb" class="card"><p class="pnt" style="margin:0">Φόρτωση…</p></div>
+  <h3 class="ph">Οι λίγκες</h3><div class="lgmr">${all}</div>
+  <p class="pnt">Ανεβαίνεις όταν μαζέψεις τα XP της επόμενης λίγκας μέσα σε μία εβδομάδα (από Δευτέρα). Δεν υπάρχει πτώση: η λίγκα σου μένει. Τα XP της εβδομάδας μετρούν από την πρώτη φορά που άνοιξες την εφαρμογή με αυτή την έκδοση.</p>`;
+ $$("bk").onclick=profile;
+ const box=$$("lgb"),say=h=>{const b=$$("lgb");if(b)b.innerHTML=h};
+ if(!c||!c.a){say(`<p class="pnt" style="margin:0 0 8px">Η κατάταξη φαίνεται μόνο σε όσους έχουν δεχτεί τα ανώνυμα δεδομένα για έρευνα. Μέχρι τότε βλέπεις μόνο τον στόχο σου.</p><button class="btn" id="lgs">⚙️ Άνοιγμα ρυθμίσεων</button>`);$$("lgs").onclick=settingsSheet;return}
+ if(nick.length<2){say(`<p class="pnt" style="margin:0 0 8px">Για να μπεις στην κατάταξη χρειάζεσαι ψευδώνυμο. Στην κατάταξη φαίνεται μόνο αυτό, ποτέ το όνομά σου.</p><button class="btn" id="lgn">Βάλε ψευδώνυμο</button>`);$$("lgn").onclick=chNick;return}
+ if(x<=0){say(`<p class="pnt" style="margin:0">Παίξε λίγο και θα εμφανιστείς στην κατάταξη της εβδομάδας.</p>`);return}
+ await lgPush(true);const r=await lrpc("league_get",{p_app:"a-lykeiou",p_code:P.code,p_name:P.name,p_week:wkey()});
+ if(!r||!r.ok){say(`<p class="pnt" style="margin:0">Δεν έγινε σύνδεση. Δοκίμασε ξανά με internet.</p>`);return}
+ if(!r.board||!r.board.length){say(`<p class="pnt" style="margin:0">Η κατάταξη εμφανίζεται όταν παίζουν την ίδια εβδομάδα τουλάχιστον 8 παιδιά. Τώρα παίζουν ${r.active||0}. Μέχρι τότε συνέχισε προς τον στόχο σου.</p>`);return}
+ say(`<div class="lgb">${r.board.map(e=>`<div class="lgr${e.me?" me":""}"><b>${e.rank}. ${e.me?"Εσύ":esc(e.nick)}</b><span>${e.xp} XP</span></div>`).join("")}</div><p class="pnt" style="margin:8px 0 0">Βλέπεις τους 3 πρώτους και όσους είναι δίπλα σου στη λίγκα ${esc(LGN[lv][0])}. Φαίνονται μόνο ψευδώνυμα.</p>`)}
+
+function profile(){const p=pget();let mdt=0,mds="",lgl=0,lgx=0;try{lgl=lgLevel();lgx=lgWeekXP()}catch(e){}try{mdt=medAll().reduce((a,x)=>a+x.l,0);mds=medShelf()}catch(e){}setBg(p.bg);const ik=instKind();
  $.innerHTML=`<i data-bar="pf" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🎨</span></div><h1>Το προφίλ μου</h1><div class="pv pv3" id="pv3">${CAR(carC(),1)}<small class="g3h">👆 Σύρε για να το γυρίσεις · πάτα για μαρσάρισμα</small></div><p style="text-align:center;margin:0 0 12px"><b>${esc(P.name)}</b> · ${totXP()} XP</p><div style="text-align:center">${chTitleHtml()}</div>
  <div class="pgh">Το παιχνίδι μου</div>
  <button class="chb" id="pgb" style="background:linear-gradient(135deg,#2f6fdc,#4cd9a0)"><span>📊</span><div><b>Η πρόοδός μου</b><small>Αστέρια, XP, αδύναμα σημεία</small></div></button>
  <button class="chb" id="pcl" style="background:linear-gradient(135deg,#7c3aed,#22d3ee)"><span>🏫</span><div><b>Οι τάξεις μου</b><small>Α΄, Β΄, Γ΄ Λυκείου με τον ίδιο κωδικό</small></div></button>
  <button class="chb" id="pa"><span>🚗</span><div><b>Το όχημά μου</b><small>Χρώμα, όχημα, αξεσουάρ, σκηνικό</small></div></button>
  <button class="chb" id="pmd" style="background:linear-gradient(135deg,#a8630a,#e0a030)"><span>🏅</span><div><b>Τα μετάλλιά μου</b><small>${mdt}/24 βαθμίδες</small></div></button><div class="mshelf" id="pmsh" aria-hidden="true">${mds}</div>
+ <button class="chb" id="plg" style="background:linear-gradient(135deg,#1c58c8,#7a6bff)"><span>💎</span><div><b>Η λίγκα μου</b><small>Λίγκα ${LGN[lgl][0]} · ${lgx} XP αυτή την εβδομάδα</small></div></button>
  <div class="pgh">Λογαριασμός</div>
  <button class="prow" id="ps"><span>⚙️</span><div><b>Ρυθμίσεις</b><small>Χρονόμετρο, ειδοποιήσεις, κωδικός, λογαριασμός</small></div></button>
  ${ik?`<button class="prow" id="pi"><span>📲</span><div><b>Εγκατάσταση εφαρμογής</b><small>Να ανοίγει σαν κανονική εφαρμογή</small></div></button>`:""}
  <button class="prow" id="pp"><span>📱</span><div><b>Η εφαρμογή</b><small>Οδηγίες, δημιουργός, επικοινωνία</small></div></button>`;
- $$("pgb").onclick=progressScreen;$$("pcl").onclick=classesSheet;$$("pa").onclick=avatarSheet;$$("pmd").onclick=medalsScreen;$$("pmsh").onclick=medalsScreen;$$("ps").onclick=settingsSheet;$$("pp").onclick=appSheet;if($$("pi"))$$("pi").onclick=instGo;$$("bk").onclick=home;g3Mount()}
+ $$("pgb").onclick=progressScreen;$$("pcl").onclick=classesSheet;$$("pa").onclick=avatarSheet;$$("pmd").onclick=medalsScreen;$$("pmsh").onclick=medalsScreen;$$("plg").onclick=leagueScreen;$$("ps").onclick=settingsSheet;$$("pp").onclick=appSheet;if($$("pi"))$$("pi").onclick=instGo;$$("bk").onclick=home;g3Mount()}
 /* ---- v180: ο κωδικός μου + διαγραφή λογαριασμού ---- */
 function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true).catch(()=>false)}catch(e){}return Promise.resolve(false)}
 function codeSheet(){let show=false,msg="";
