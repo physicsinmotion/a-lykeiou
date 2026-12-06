@@ -535,14 +535,34 @@ div.hch{background:none}
 .hch3{margin:18px 0 6px;font-size:17px}.hch3 .cnt{background:#ff6b81;color:#fff;border-radius:99px;padding:1px 9px;font-size:13px;margin-left:6px}.hch3 small{font-weight:400;font-size:12px;color:#aeb4e0}
 .hcn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;margin:6px 0}.hcn b{display:block!important;margin-bottom:4px}.hcr{display:inline-block!important;font-size:12.5px;padding:3px 9px;border-radius:99px;margin:2px 4px 2px 0;background:rgba(255,200,87,.18);color:#ffd86b}.hcr.s3{background:rgba(255,107,129,.22);color:#ff9bab}
 .hcx{display:grid;gap:8px}.annb{display:flex;gap:10px;align-items:flex-start;margin:10px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#ffd86b,#ff9a3d);color:#1a1400;font-weight:600;box-sizing:border-box}.annb span{font-size:20px;display:inline!important}.annb div{flex:1;display:block!important;text-align:left}.annb button{border:0;background:transparent;font-size:16px;cursor:pointer;color:inherit;width:auto;margin:0;padding:0 2px}
+
+#sp{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 80% at 50% 38%,#173055 0%,#0F1B2D 60%,#070d18 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .45s ease}
+#sp.out{opacity:0;pointer-events:none}
+#sp .spg{width:34vmin;height:34vmin;max-width:170px;max-height:170px;flex:none;object-fit:cover;border-radius:26%;box-shadow:0 0 0 0 rgba(25,230,193,.0),0 10px 40px rgba(0,0,0,.5);animation:spz 1.15s cubic-bezier(.2,.9,.25,1.15) both}
+#sp .spt{margin-top:18px;color:#fff;font:800 22px/1.1 system-ui,sans-serif;letter-spacing:.02em;opacity:0;animation:spf .6s .55s forwards}
+#sp .spt i{font-style:normal;color:#19e6c1}
+#sp .spr{position:absolute;left:0;right:0;bottom:11%;height:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 22px,transparent 22px 44px);opacity:0;animation:spf .4s .4s forwards,spr .5s linear infinite}
+#sp .spc{position:absolute;bottom:calc(11% + 6px);left:0;width:84px;opacity:0;animation:spc 1.5s .55s cubic-bezier(.35,.1,.6,1) forwards}
+#sp.short .spg{animation-duration:.5s}#sp.short .spt{animation-delay:.1s}#sp.short .spr,#sp.short .spc{display:none}
+@keyframes spz{0%{transform:scale(.45);opacity:0;filter:blur(8px)}60%{opacity:1;filter:none}100%{transform:scale(1);box-shadow:0 0 0 14px rgba(25,230,193,.08),0 10px 40px rgba(0,0,0,.5)}}
+@keyframes spf{to{opacity:1}}
+@keyframes spr{to{background-position:-44px 0}}
+@keyframes spc{0%{transform:translateX(-110px);opacity:1}100%{transform:translateX(calc(100vw + 40px));opacity:1}}
+@media(prefers-reduced-motion:reduce){#sp .spr,#sp .spc{display:none}#sp .spg{animation:spf .4s both}}
 </style></head><body><main id="app"></main>
+<div id="sp" aria-hidden="true"><img class="spg" src="icon-192.png" alt=""><div class="spt">Physics <i>in</i> Motion</div><div class="spr"></div>
+<svg class="spc" viewBox="0 0 84 30"><path d="M4 22c0-5 3-8 8-9l9-6c3-2 6-3 10-3h14c5 0 9 2 13 6l9 3c5 1 7 4 7 9z" fill="#ff4d5e"/><path d="M25 8h12v7H18zM41 8h10c3 1 6 4 8 7H41z" fill="#bfeaff"/><circle cx="21" cy="23" r="6" fill="#111"/><circle cx="21" cy="23" r="2.4" fill="#ccc"/><circle cx="64" cy="23" r="6" fill="#111"/><circle cx="64" cy="23" r="2.4" fill="#ccc"/></svg></div>
+<script>(function(){var e=document.getElementById("sp"),d=new Date().toISOString().slice(0,10),f=true;try{f=localStorage.getItem("pim_splash")!==d;localStorage.setItem("pim_splash",d)}catch(x){}
+var rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;if(!f||rm)e.classList.add("short");
+var done=false,go=function(){if(done)return;done=true;e.classList.add("out");setTimeout(function(){e.remove()},520)};
+e.addEventListener("pointerdown",go);setTimeout(go,(f&&!rm)?2300:900);})()</script>
 <script src="questions.js"></script>
 <script>
 const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v189";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v190";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1972,7 +1992,7 @@ function rideGo(){
  if(totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
  const run=()=>{try{RIDE.start({profile:{code:P.code},nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   onFinish:r=>{const k="rd:"+P.code+":"+new Date().toISOString().slice(0,10),g=r.med==="🥇"?30:r.med==="🥈"?20:10;if(st.get(k,0))return"Το μπόνους XP της ημέρας το πήρες ήδη";st.set(k,1);st.set("bonus:"+P.code,bonusXP()+g);try{sfx.streak()}catch(e){}return"+"+g+" XP (πρώτη βόλτα της ημέρας)"}})}catch(e){alert("Η βόλτα δεν ξεκίνησε")}};
- if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=187";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=190";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
