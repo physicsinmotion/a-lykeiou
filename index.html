@@ -22,8 +22,10 @@ h1{font-size:30px;margin:6px 0 4px}p{margin:0 0 14px;color:var(--mute)}
 .btn.ghost{background:transparent;text-align:center;color:var(--mute)}
 input{width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--text);font:inherit;margin:0 0 12px}
 .brand{font-family:"Avenir Next","Trebuchet MS","Segoe UI",system-ui,sans-serif;font-size:19px;font-weight:800;letter-spacing:.2px;margin:2px 0 4px;background:linear-gradient(90deg,#ffe29a,var(--glow) 55%,#ff9f5a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}.brand span{font-size:14px;font-weight:600;letter-spacing:0;-webkit-text-fill-color:var(--mute);color:var(--mute)}
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.xp{color:var(--glow);font-weight:800;font-variant-numeric:tabular-nums}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{min-width:0}
+.xp{color:var(--glow);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.xpg{flex:none}
 .lv small{display:block;color:var(--mute);font-size:14px}.lv b{display:flex;justify-content:space-between}
 .stars{color:var(--glow);letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
 .track{position:relative;height:34px;margin:10px 0 4px}
@@ -540,7 +542,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v188";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v189";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1968,7 +1970,7 @@ const coFor=w=>Object.keys(COMP).find(k=>COMP[k].card[0]===w)||"";
 const rideOK=()=>{try{return["test_user1","pv"].some(n=>String(P.code||"").toLowerCase()===n||String(P.name||"").toLowerCase()===n)}catch(e){return false}};
 function rideGo(){
  if(totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
- const run=()=>{try{RIDE.start({profile:{code:P.code},sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
+ const run=()=>{try{RIDE.start({profile:{code:P.code},nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   onFinish:r=>{const k="rd:"+P.code+":"+new Date().toISOString().slice(0,10),g=r.med==="🥇"?30:r.med==="🥈"?20:10;if(st.get(k,0))return"Το μπόνους XP της ημέρας το πήρες ήδη";st.set(k,1);st.set("bonus:"+P.code,bonusXP()+g);try{sfx.streak()}catch(e){}return"+"+g+" XP (πρώτη βόλτα της ημέρας)"}})}catch(e){alert("Η βόλτα δεν ξεκίνησε")}};
  if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=187";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
