@@ -188,6 +188,52 @@ function buildWorld(T,G){
   for(let k=0;k<2;k++){const a=R()*Math.PI*2,rr=(Math.max(bx1-bx0,bz1-bz0)/2)+110+R()*80,x=(bx0+bx1)/2+Math.cos(a)*rr,z=(bz0+bz1)/2+Math.sin(a)*rr;if(dTrack(x,z)[0]<70)continue;
     G.cyl(g,[x,0,z],[x,26,z],1.2,.6,[.95,.95,.95],20,8);G.sphere(g,x,26.5,z,1.1,1,1.4,[.9,.9,.92],20,6);for(let b=0;b<4;b++){const an=b*Math.PI/2+.3;G.cyl(g,[x,26.5,z+1.5],[x+Math.cos(an)*12,26.5+Math.sin(an)*12,z+1.5],.3,.12,[.96,.96,.96],20,4)}}
   push();
+  /* ---- v190b: ακόμη περισσότερη λεπτομέρεια ---- */
+  const obox=(P,Tn,Nn,l,w,y0,y1,col)=>{const c=(a,b,y)=>[P[0]+Tn[0]*a+Nn[0]*b,y,P[1]+Tn[1]*a+Nn[1]*b],hl=l/2,hw=w/2,
+      A=[c(-hl,-hw,y0),c(hl,-hw,y0),c(hl,hw,y0),c(-hl,hw,y0)],B=[c(-hl,-hw,y1),c(hl,-hw,y1),c(hl,hw,y1),c(-hl,hw,y1)];
+    G.quad(g,B[0],B[1],B[2],B[3],[0,1,0],col,20);G.quad(g,A[0],A[1],A[2],A[3],[0,-1,0],col.map(v=>v*.6),20);
+    for(let k=0;k<4;k++){const k2=(k+1)%4;G.quad(g,A[k],A[k2],B[k2],B[k],[Nn[0]*(k%2?1:0)+Tn[0]*(k%2?0:1),0,Nn[1]*(k%2?1:0)+Tn[1]*(k%2?0:1)],col.map(v=>v*.85),20)}};
+  /* πεζογέφυρα πάνω από το δρόμο */
+  {let bi=-1;for(let a=Math.floor(N*.55);a<N-40&&bi<0;a++){let ok=true;for(let d=-10;d<=10;d++){const j=a+d;if(Math.abs(T.curv[j])>.006||(j>=tun[0]-8&&j<=tun[1]+8)){ok=false;break}}if(ok)bi=a}
+    if(bi<0)for(let a=40;a<N-40&&bi<0;a++){let ok=true;for(let d=-10;d<=10;d++){const j=a+d;if(j<0||j>=N||Math.abs(T.curv[j])>.008||(j>=tun[0]-8&&j<=tun[1]+8)){ok=false;break}}if(ok)bi=a}
+    if(bi>=0){const P=pts[bi],Nr=nrm[bi],Tn=tan[bi],Wd=W+7;
+      obox(P,Tn,Nr,3.2,Wd*2,6.2,7.0,[.62,.64,.7]);obox(P,Tn,Nr,3.2,Wd*2+.2,7.0,8.0,[.78,.8,.85]);
+      [-1,1].forEach(sd=>{G.box(g,P[0]+Nr[0]*sd*(W+3.6),3.1,P[1]+Nr[1]*sd*(W+3.6),1.8,6.2,2.6,[.55,.56,.6],20)});
+      for(let k=0;k<7;k++){const o=(k-3)*(W*.9);G.cyl(g,[P[0]+Nr[0]*o,8,P[1]+Nr[1]*o],[P[0]+Nr[0]*o,9.3,P[1]+Nr[1]*o],.05,.05,[.8,.8,.85],20,4)}
+      obox([P[0]-Tn[0]*1.7,P[1]-Tn[1]*1.7],Tn,Nr,.12,Wd*1.7,5.2,6.2,[.15,.35,.7]);
+      G.box(g,P[0]-Tn[0]*1.8+Nr[0]*0,5.7,P[1]-Tn[1]*1.8,.1,.5,5,[1,1,1],4);T.bridge=bi}}
+  chk();
+  /* ελαστικά και μπάλες άχυρου στις εξωτερικές των στροφών, κώνοι */
+  for(let i=20;i<N-20;i+=1){if(Math.abs(T.curv[i])>.016&&Math.abs(T.curv[(i+N-5)%N])<=.016){const sd=T.curv[i]>0?-1:1,j=(i+14)%N;
+      for(let q=0;q<5;q++){const jj=(j+q*3)%N,P=pts[jj],Nr=nrm[jj],off=W+4.4,x=P[0]+Nr[0]*sd*off,z=P[1]+Nr[1]*sd*off;
+        for(let h=0;h<3;h++)G.cyl(g,[x,h*.42,z],[x,h*.42+.4,z],.42,.42,h%2?[.95,.95,.95]:[.12,.12,.14],20,9);G.cyl(g,[x,1.2,z],[x,1.26,z],.2,.2,[.1,.1,.1],20,6)}
+      i+=60}}
+  for(let k=0;k<9;k++){const q=rndNear(W+5,W+9);if(!q)continue;const[x,z]=q;G.cyl(g,[x-.6,.55,z],[x+.6,.55,z],.55,.55,[.88,.74,.3],20,10);if(R()<.5)G.cyl(g,[x-.4,1.45,z],[x+.5,1.45,z],.5,.5,[.9,.76,.32],20,10)}
+  {const sp=[[8,1],[10,-1],[12,1],[14,-1]];sp.forEach(([d,sd])=>{const j=(N+d*-3)%N,P=pts[j],Nr=nrm[j],x=P[0]+Nr[0]*sd*(W+1.7),z=P[1]+Nr[1]*sd*(W+1.7);G.cyl(g,[x,0,z],[x,.7,z],.28,.03,[1,.45,.1],20,6);G.cyl(g,[x,0,z],[x,.03,z],.4,.4,[.1,.1,.1],20,6)})}
+  push();
+  /* σημαίες/λάβαρα κατά μήκος της εκκίνησης */
+  for(let i=-24;i<=64;i+=6){const j=(i+N)%N,P=pts[j],Nr=nrm[j],Tn=tan[j];[-1,1].forEach(sd=>{const x=P[0]+Nr[0]*sd*(W+2.4),z=P[1]+Nr[1]*sd*(W+2.4),c=[[.9,.15,.2],[.1,.5,.9],[1,.85,.1]][((i+24)/6|0)%3];
+      G.cyl(g,[x,0,z],[x,5.2,z],.07,.07,[.85,.85,.9],20,5);obox([x-Nr[0]*sd*.55,z-Nr[1]*sd*.55],Tn,Nr,.04,1.1,3.0,5.0,c)})}
+  /* σκηνές και σταντ φαγητού πίσω από την εξέδρα */
+  {const P=pts[0],Nr=nrm[0],Tn=tan[0];for(let k=0;k<6;k++){const x=P[0]+Nr[0]*(W+27)+Tn[0]*(-20+k*8),z=P[1]+Nr[1]*(W+27)+Tn[1]*(-20+k*8),c=[[.95,.3,.25],[.2,.6,.95],[1,.8,.2],[.3,.8,.45]][k%4];
+      G.box(g,x,1.1,z,4.4,2.2,4.4,[.95,.95,.92],20);const o=g.p.length/3;[[x-2.5,2.2,z-2.5],[x+2.5,2.2,z-2.5],[x+2.5,2.2,z+2.5],[x-2.5,2.2,z+2.5]].forEach(q=>g.v(q,[0,1,0],c,20,[0,0]));g.v([x,3.7,z],[0,1,0],c,20,[0,0]);
+      g.i.push(o,o+1,o+4,o+1,o+2,o+4,o+2,o+3,o+4,o+3,o,o+4)}}
+  /* χωριό με καμπαναριό στο βάθος */
+  {const v0=rndNear(70,110);if(v0&&dTrack(v0[0],v0[1])[0]>60){const[x,z]=v0;G.box(g,x,5,z,7,10,7,[.88,.84,.76],20);gable(x,z,7,7,10,3,[.55,.25,.2]);G.box(g,x+7,8,z,3.4,16,3.4,[.9,.86,.78],20);
+      const o=g.p.length/3;[[x+5.3,16,z-1.7],[x+8.7,16,z-1.7],[x+8.7,16,z+1.7],[x+5.3,16,z+1.7]].forEach(q=>g.v(q,[0,1,0],[.5,.2,.18],20,[0,0]));g.v([x+7,21,z],[0,1,0],[.5,.2,.18],20,[0,0]);g.i.push(o,o+1,o+4,o+1,o+2,o+4,o+2,o+3,o+4,o+3,o,o+4);
+      for(let k=0;k<5;k++){const hx=x+(k-2)*13+R()*4,hz=z+16+R()*8,w=6+R()*3,d=6,h=3+R()*1.5;G.box(g,hx,h/2,hz,w,h,d,[[.93,.9,.82],[.95,.8,.55],[.8,.88,.95]][k%3],20);gable(hx,hz,w,d,h,2.2,[.7,.3,.22]);T.houses.push([hx,hz])}
+      T.houses.push([x,z]);chk()}}
+  /* μακρινή πόλη στον ορίζοντα */
+  for(let k=0;k<70;k++){const a=-.9+k/70*1.8+Math.PI*.15,rr=(Math.max(bx1-bx0,bz1-bz0)/2)+420+R()*40,x=(bx0+bx1)/2+Math.cos(a)*rr,z=(bz0+bz1)/2+Math.sin(a)*rr,w=10+R()*18,h=18+R()*70,gr=.45+R()*.2;
+    G.box(g,x,h/2,z,w,h,w,[gr,gr+.04,gr+.12],19.7);if(k%7==0)chk()}
+  push();
+  /* πυκνότερο δάσος δεύτερου πλάνου */
+  {let c2=0,tr=0;while(c2<340&&tr<9000){tr++;const x=bx0-160+R()*(bx1-bx0+320),z=bz0-160+R()*(bz1-bz0+320);if(nearTrack(x,z,W+24+R()*20)||Math.hypot(x-pts[0][0],z-pts[0][1])<70)continue;c2++;
+      const sc=1.1+R()*1.6,gc=[.08+R()*.07,.28+R()*.14,.1+R()*.05];G.cyl(g,[x,0,z],[x,2.2*sc,z],.28*sc,.34*sc,[.33,.22,.13],20,5);G.cyl(g,[x,1.5*sc,z],[x,6.6*sc,z],2.3*sc,.05,gc,20,6);G.cyl(g,[x,4*sc,z],[x,9.2*sc,z],1.6*sc,.05,gc.map(v=>v*1.1),20,6);if(c2%60==0)chk()}}
+  push();
+  /* πέτρινος τοίχος και μικρό ρυάκι-γεφυράκι κοντά στη λίμνη */
+  for(let k=0;k<3;k++){const q=rndNear(W+8,W+14);if(!q)continue;const j=q[2],Tn=tan[j],Nr=nrm[j];for(let m=0;m<7;m++){const o=(m-3)*2.6;G.box(g,q[0]+Tn[0]*o,.45,q[1]+Tn[1]*o,2.7,.9,.7,[.5+R()*.1,.5+R()*.08,.48],20)}}
+  push();
   /* βουνά και σύννεφα */
   const cx=(bx0+bx1)/2,cz=(bz0+bz1)/2;
   for(let i=0;i<16;i++){const a=i/16*Math.PI*2+R()*.2,r=640+R()*180,h=110+R()*170,col=[.36+R()*.12,.42+R()*.1,.5+R()*.1];
@@ -230,7 +276,7 @@ function start(opts){
 #rv-mm{right:max(16px,env(safe-area-inset-right,0px));top:58px;width:118px;height:118px;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.45);position:absolute;pointer-events:none}
 .rvb{position:absolute;top:10px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(10,16,32,.55);color:#fff;font:700 13px system-ui;padding:8px 12px}
 #rv-x{right:max(16px,env(safe-area-inset-right,0px))}
-#rv-sn{right:calc(max(16px,env(safe-area-inset-right,0px)) + 52px)}
+#rv-sn{right:calc(max(16px,env(safe-area-inset-right,0px)) + 52px)}#rv-ps{right:calc(max(16px,env(safe-area-inset-right,0px)) + 104px)}#rv-fu{right:calc(max(16px,env(safe-area-inset-right,0px)) + 152px);pointer-events:none;display:none}
 #rv-vg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%);opacity:0}
 #rv-lz{position:absolute;left:0;top:0;bottom:0;width:46%;touch-action:none}
 #rv-jb{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);display:none}
@@ -254,7 +300,7 @@ function start(opts){
 <div class="hd" id="rv-tm">ΧΡΟΝΟΣ<b id="rv-t">0:00.0</b><small id="rv-b"></small><div id="rv-pr"><i></i><b>🏁</b></div></div>
 <canvas class="hd" id="rv-dl" width="260" height="260"></canvas>
 <div class="hd" id="rv-warn">⚠ ΕΚΤΟΣ ΠΙΣΤΑΣ</div><canvas id="rv-mm" width="236" height="236"></canvas>
-<button class="rvb" id="rv-x" aria-label="Έξοδος">✕</button><button class="rvb" id="rv-sn" aria-label="Ήχος">🔊</button>
+<button class="rvb" id="rv-x" aria-label="Έξοδος">✕</button><button class="rvb" id="rv-sn" aria-label="Ήχος">🔊</button><button class="rvb" id="rv-ps" aria-label="Παύση">⏸</button><div class="rvb" id="rv-fu"></div>
 <div id="rv-cd"></div>
 <div id="rv-lz"><div id="rv-jb"><div id="rv-jk"></div></div></div><div id="rv-jh">◀ ▶</div>
 <div class="rvp" id="rv-hn"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 9v6h3l5 4V5L7 9H4z" fill="#fff"/><path d="M15 8.5a5 5 0 010 7M17.5 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
@@ -262,11 +308,12 @@ function start(opts){
 <div class="rvp" id="rv-pb"><div class="rib"></div><b>ΦΡΕΝΟ</b></div><div class="rvp" id="rv-pg"><div class="rib"></div><b>ΓΚΑΖΙ</b></div>
 <div class="rvo on" id="rv-ld"><h1>🏁 Go for a ride</h1><p id="rv-lt">Φορτώνω την πίστα…</p></div>
 <div class="rvo" id="rv-end"><div style="font-size:50px" id="rv-md">🥇</div><h1 id="rv-et">Τερμάτισες!</h1><div class="rvbig" id="rv-ti">0:00.0</div><p id="rv-ei"></p><div><button class="rvg" id="rv-ag">ΞΑΝΑ</button><button class="rvg s" id="rv-ex">Έξοδος</button></div></div>
+<div class="rvo" id="rv-pz"><div style="font-size:46px">⏸</div><h1>Παύση</h1><p id="rv-pf"></p><div><button class="rvg" id="rv-rs">ΣΥΝΕΧΕΙΑ</button><button class="rvg s" id="rv-rx">Έξοδος</button></div></div>
 <div class="rvo" id="rv-rot"><div style="font-size:60px">📱↻</div><h1>Γύρισε το κινητό οριζόντια</h1><p>Η βόλτα παίζεται σε landscape.</p></div>`;
   document.body.appendChild(root);
   const $=id=>root.querySelector("#"+id);
   const S0=newState(T),s=S0,inp={steer:0,gas:0,brake:0,go:false};
-  let auto=!!opts.auto,muted=false,camMode=0,raf=0,closed=false,mount=null,bb={x0:-2.1,x1:2.1,z1:.95};
+  let auto=!!opts.auto,muted=false,paused=false,camMode=0,raf=0,closed=false,mount=null,bb={x0:-2.1,x1:2.1,z1:.95};
   const cam={e:[0,3,-8],t:[0,1,0],fov:.84};
   const skid={g:new G3.Geo(),dirty:false};const skSeg=[];let lastW=null;
   const puffs=[],drv={parts:[],s,cam,skid,puffs,ghost:null,rs:Math.min(1,1.25/(window.devicePixelRatio||1)+.15),rsMax:1,tick:null};
@@ -288,7 +335,7 @@ function start(opts){
   const horn=()=>{audio();if(!ac||muted)return;try{[392,523].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(ac.destination);o.start();g.gain.setValueAtTime(.07,ac.currentTime+.3);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.42);o.stop(ac.currentTime+.45)});navigator.vibrate&&navigator.vibrate(30)}catch(e){}};
   const gearOf=v=>Math.min(5,Math.floor(v/8.5));
   const sound=()=>{if(!ac||!eo)return;const v=Math.max(0,s.vF),g=gearOf(v),lo=g*8.5,rpm=clamp(.18+(v-lo)/8.5*.78+(inp.gas>0?.06:0),.12,1);s.rpm=rpm;
-    const on=running&&!muted;eo.frequency.value=38+rpm*150+(s.boost?30:0);eo2.frequency.value=19+rpm*75;eg.gain.value=on?(.05+.05*(inp.gas>0?1:.4)):0;
+    const on=running&&!muted&&!paused;eo.frequency.value=38+rpm*150+(s.boost?30:0);eo2.frequency.value=19+rpm*75;eg.gain.value=on?(.05+.05*(inp.gas>0?1:.4)):0;
     tg.gain.value=on&&s.skid?clamp(s.slip/8,.1,.32)*.5:0;wg.gain.value=on?clamp(v/44,0,1)*.12+(s.off?.06:0):0};
 
   /* είσοδος */
@@ -302,7 +349,7 @@ function start(opts){
   const keys={},kb=()=>{const l=keys.ArrowLeft||keys.a||keys.A,r=keys.ArrowRight||keys.d||keys.D;if(l||r||keys._w)inp.steer=(r?1:0)-(l?1:0);keys._w=!!(l||r);
     if(keys.ArrowUp||keys.w||keys.W)inp.gas=1;else if(!$("rv-pg").classList.contains("on"))inp.gas=0;
     if(keys.ArrowDown||keys.s||keys.S||keys[" "])inp.brake=1;else if(!$("rv-pb").classList.contains("on"))inp.brake=0};
-  const kd=e=>{if(e.key==="p"||e.key==="P"){auto=!auto;return}if(e.key==="h"||e.key==="H"){horn();return}if(e.key==="n"||e.key==="N"){inp.nitro=1;return}keys[e.key]=true;kb();if(e.key===" "||e.key.startsWith("Arrow"))e.preventDefault()},ku=e=>{keys[e.key]=false;if(e.key==="n"||e.key==="N")inp.nitro=0;kb()};
+  const kd=e=>{if(e.key==="Escape"){setP(!paused);return}if(e.key==="p"||e.key==="P"){auto=!auto;return}if(e.key==="h"||e.key==="H"){horn();return}if(e.key==="n"||e.key==="N"){inp.nitro=1;return}keys[e.key]=true;kb();if(e.key===" "||e.key.startsWith("Arrow"))e.preventDefault()},ku=e=>{keys[e.key]=false;if(e.key==="n"||e.key==="N")inp.nitro=0;kb()};
   addEventListener("keydown",kd);addEventListener("keyup",ku);
   $("rv-sn").onclick=()=>{muted=!muted;$("rv-sn").textContent=muted?"🔇":"🔊"};
 
@@ -350,21 +397,27 @@ function start(opts){
   const finish=()=>{running=false;gstate="end";const t=s.t,med=t<=GOLD?"🥇":t<=SILVER?"🥈":"🥉";let info="Τελική ταχύτητα "+Math.round(s.top*3.6)+" km/h · Drift "+Math.round(s.driftD)+" m"+(s.driftD>=250?" 🌀":"")+" · 🥇 ≤ "+fmt(GOLD)+" · 🥈 ≤ "+fmt(SILVER);
     const nb=!best||t<best.t;if(nb){try{localStorage.setItem("pim_ride:"+(P.code||"x"),JSON.stringify({t,rec:rec.filter((_,i)=>i%1===0),med}))}catch(e){}bestT=t;info="🏆 Νέο ρεκόρ! "+info}
     let xpTxt="";try{if(opts.onFinish){const r=opts.onFinish({t,med,top:s.top,record:nb});if(r)xpTxt=r}}catch(e){}
-    $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt?"<br><b>"+xpTxt+"</b>":"");$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
-  const reset=()=>{Object.assign(s,newState(T));inp.go=false;rec=[];recT=0;ghostI=0;skSeg.length=0;skid.g=new G3.Geo();skid.dirty=true;lastW=null;puffs.length=0;camP=null;
+    $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt?"<br><b>"+xpTxt+"</b>":"")+(fuelTxt()?"<br>"+fuelTxt():"");fu();$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
+  const reset=()=>{if(opts.tryFuel&&!opts.tryFuel()){$("rv-ei").innerHTML="⛽ Άδειο το ρεζερβουάρ!<br><b>"+fuelTxt()+"</b>";return}fu();Object.assign(s,newState(T));inp.go=false;rec=[];recT=0;ghostI=0;skSeg.length=0;skid.g=new G3.Geo();skid.dirty=true;lastW=null;puffs.length=0;camP=null;
     const b=best&&best.rec&&best.rec.length?best:null;drv.ghost=b?{x:b.rec[0][0],y:0,z:b.rec[0][1],h:b.rec[0][2]}:null;
     $("rv-end").classList.remove("on");countdown()};
   const countdown=()=>{gstate="cd";running=false;const el=$("rv-cd");let n=3;el.style.opacity=1;audio();if(ac&&ac.state==="suspended")ac.resume();
     (function tick(){if(closed)return;if(n>0){el.textContent=n;beep(520,.2);n--;setTimeout(tick,700)}else{el.textContent="GO!";beep(880,.4);running=true;inp.go=true;gstate="run";setTimeout(()=>{el.style.opacity=0},600)}})()};
   $("rv-ag").onclick=reset;
-  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);removeEventListener("keyup",ku);removeEventListener("resize",resize);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}};
-  $("rv-x").onclick=close;$("rv-ex").onclick=close;
+  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);removeEventListener("keyup",ku);removeEventListener("resize",resize);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}};
+  $("rv-x").onclick=close;$("rv-ex").onclick=close;$("rv-rx").onclick=close;
+  const fuelTxt=()=>{try{return opts.fuel?opts.fuel():""}catch(e){return""}};
+  const setP=v=>{if(v&&gstate!=="run")return;paused=v;$("rv-pz").classList.toggle("on",v);$("rv-pf").textContent=fuelTxt();$("rv-ps").textContent=v?"▶":"⏸";try{if(ac)v?ac.suspend():(!muted&&ac.resume())}catch(e){}};
+  $("rv-ps").onclick=()=>setP(!paused);$("rv-rs").onclick=()=>setP(false);
+  const vis=()=>{if(document.hidden)setP(true)};document.addEventListener("visibilitychange",vis);
+  const fu=()=>{const t=fuelTxt(),e=$("rv-fu");e.style.display=t?"block":"none";e.textContent=t};fu();
   const resize=()=>{$("rv-rot").classList.toggle("on",innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();
   try{const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 
   /* βρόχος παιχνιδιού: σταθερό βήμα φυσικής 1/60 */
   let acc=0;
   drv.tick=dt=>{
+    if(paused)return;
     if(!$("rv-rot").classList.contains("on")){
       acc+=dt;let n=0;
       while(acc>=1/60&&n<4){acc-=1/60;n++;

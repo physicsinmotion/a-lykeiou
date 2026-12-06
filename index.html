@@ -562,7 +562,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v190";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v191";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -577,7 +577,7 @@ const SCHOOLS=[];/* προτάσεις που εμφανίζονται στο π
 const schClean=s=>String(s||"").replace(/\s+/g," ").trim().slice(0,30);
 const BADW=["μαλακ","πουτ","γαμ","σκατ","αρχιδ","πουστ","fuck","shit","bitch","nazi","ναζι"],badNick=s=>{const t=String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zα-ω0-9]/g,"");return BADW.some(w=>t.indexOf(w.normalize("NFD").replace(/[\u0300-\u036f]/g,""))>=0)};
 let P=st.get("profile",null),S=null;
-{const _s=st.set;st.set=(k,v)=>{_s(k,v);try{syncMark(k)}catch(e){}}}
+{const _s=st.set;st.set=(k,v)=>{if(typeof k==="string"&&k.indexOf("prof:")===0&&v&&typeof v==="object"&&!Array.isArray(v))v._ts=Date.now();_s(k,v);try{syncMark(k)}catch(e){}}}
 const prog=()=>st.get("prog:"+P.code,{});
 
 function login(){setBg("kin");document.body.classList.add("sg");
@@ -1409,7 +1409,7 @@ function avatarSheet(back){const xp=totXP();
  const pv=(AVT==="dr"||AVT==="co")?`<div class="pv pv3s" id="dpv"></div>`:`<div class="pv pv3s">${CAR(carC(),1)}</div>`;let h="";
  if(AVT==="dr"){const sw=(arr,key,cur)=>arr.map(c=>{const col=Array.isArray(c)?c[0]:c,need=Array.isArray(c)?c[1]:0;return`<button class="sw${cur===col?" on":""}" data-dr="${key}" data-v="${col}" style="--c:${col}" aria-label="${key}" ${xp<need?"disabled":""}>${xp<need?"🔒":""}</button>`}).join("");
   h=`<p class="pnt" style="margin-top:0">Φτιάξε τον οδηγό σου. Γυρίστε τον με το δάχτυλο! Θα κάθεται στο τιμόνι του οχήματός σου.</p><h3 class="ph">Μαλλιά</h3><div class="chips">${DRH.map(z=>`<button class="chip${d.h===z[0]?" on":""}" data-dr="h" data-v="${z[0]}">${z[1]}</button>`).join("")}</div><h3 class="ph">Χρώμα μαλλιών</h3><div class="csw">${sw(DRHC,"hc",d.hc)}</div><h3 class="ph">Τόνος δέρματος</h3><div class="csw">${sw(DRSK,"sk",d.sk)}</div><h3 class="ph">Μάτια</h3><div class="csw">${sw(DREY,"ey",d.ey)}</div><h3 class="ph">Στολή</h3><div class="csw">${sw(DRSU,"su",d.su)}</div><h3 class="ph">Κράνος</h3><div class="chips">${DRHE.map(z=>`<button class="chip${d.he===z[0]?" on":""}" data-dr="he" data-v="${z[0]}" ${xp<z[2]?"disabled":""}>${xp<z[2]?"🔒 ":""}${z[1]}${xp<z[2]?" · "+z[2]+" XP":""}</button>`).join("")}</div><h3 class="ph">Γυαλιά</h3><div class="chips">${DRGL.map(z=>`<button class="chip${d.gl===z[0]?" on":""}" data-dr="gl" data-v="${z[0]}" ${xp<z[2]?"disabled":""}>${xp<z[2]?"🔒 ":""}${z[1]}${xp<z[2]?" · "+z[2]+" XP":""}</button>`).join("")}</div>${p.dr?`<button class="btn ghost" id="drx" style="margin-top:12px">Αφαίρεση οδηγού από το όχημα</button>`:`<p class="frm" style="margin-top:12px">Πάτα οποιαδήποτε επιλογή και ο οδηγός σου μπαίνει στο όχημα.</p>`}`}
- else if(AVT==="car"){h=`${rideOK()?`<button class="ridebtn${xp<100?" lk":""}" id="ridego">${xp<100?"🔒 Go for a ride <small>100 XP</small>":"🏁 Go for a ride <small>οδήγησε το όχημά σου</small>"}</button>`:""}<h3 class="ph">Ο τυχερός μου αριθμός</h3><div class="chips"><input class="chn" id="pnum" inputmode="numeric" maxlength="2" style="width:90px;text-align:center;font-size:22px" value="${esc(carNum())}" aria-label="Τυχερός αριθμός 0 έως 99"><span style="color:var(--mute);font-size:13px">0–99, φαίνεται στο όχημά σου</span></div><h3 class="ph">Χρώμα οχήματος</h3><div class="csw">${COLS.map(c=>`<button class="sw${p.col===c[0]?" on":""}" data-col="${c[0]}" title="${c[3]}" aria-label="${c[3]}" style="--c:${c[1]}" ${xp<c[2]?"disabled":""}>${xp<c[2]?"🔒":""}</button>`).join("")}</div><h3 class="ph">Όχημα</h3><div class="vgrid">${CAR_TYPES.map(t=>`<button class="vcard${carSel().t===t[0]?" on":""}${xp<t[2]?" lk":""}" data-car="${t[0]}">${GLBA[t[0]]?`<img src="cars/thumb/${t[0]}-${GLBR.indexOf(t[0])<0?"x":(COLS.find(z=>z[1]===carC())||COLS[0])[0]}.webp" alt="" loading="lazy">`:CAR(carC(),false,{t:t[0],a:[]})}<b>${t[1]}</b><small>${xp<t[2]?"🔒 "+t[2]+" XP":t[2]?"✓ ξεκλείδωτο":"δωρεάν"}</small></button>`).join("")}</div>`}
+ else if(AVT==="car"){h=`${rideOK()?`<button class="ridebtn${xp<100?" lk":""}" id="ridego">${xp<100?"🔒 Go for a ride <small>100 XP</small>":"🏁 Go for a ride <small>"+fuelTxt()+"</small>"}</button>`:""}<h3 class="ph">Ο τυχερός μου αριθμός</h3><div class="chips"><input class="chn" id="pnum" inputmode="numeric" maxlength="2" style="width:90px;text-align:center;font-size:22px" value="${esc(carNum())}" aria-label="Τυχερός αριθμός 0 έως 99"><span style="color:var(--mute);font-size:13px">0–99, φαίνεται στο όχημά σου</span></div><h3 class="ph">Χρώμα οχήματος</h3><div class="csw">${COLS.map(c=>`<button class="sw${p.col===c[0]?" on":""}" data-col="${c[0]}" title="${c[3]}" aria-label="${c[3]}" style="--c:${c[1]}" ${xp<c[2]?"disabled":""}>${xp<c[2]?"🔒":""}</button>`).join("")}</div><h3 class="ph">Όχημα</h3><div class="vgrid">${CAR_TYPES.map(t=>`<button class="vcard${carSel().t===t[0]?" on":""}${xp<t[2]?" lk":""}" data-car="${t[0]}">${GLBA[t[0]]?`<img src="cars/thumb/${t[0]}-${GLBR.indexOf(t[0])<0?"x":(COLS.find(z=>z[1]===carC())||COLS[0])[0]}.webp" alt="" loading="lazy">`:CAR(carC(),false,{t:t[0],a:[]})}<b>${t[1]}</b><small>${xp<t[2]?"🔒 "+t[2]+" XP":t[2]?"✓ ξεκλείδωτο":"δωρεάν"}</small></button>`).join("")}</div>`}
  else if(AVT==="acc"){h=`<p class="pnt" style="margin-top:0">Κάθε αξεσουάρ που φοράς σου δίνει έξτρα XP σε κάθε παιχνίδι.</p><div class="acg">${CAR_ACC.map(a=>`<button class="ac${carSel().a.indexOf(a[0])>=0?" on":""}${xp<a[2]?" lk":""}" data-acc="${a[0]}"><span class="ai">${xp<a[2]?"🔒":a[3]}</span><b>${a[1]}</b><small>${xp<a[2]?a[2]+" XP":"+"+a[4]+"% XP"}</small></button>`).join("")}</div>`}
  else if(AVT==="co"){const ks=Object.keys(COMP);
   h=`<p class="pnt" style="margin-top:0">Ο συνοδηγός σου σχολιάζει τις απαντήσεις και κάθεται δίπλα στον οδηγό.${ks.some(PWR)?" <b>Φυσική Διαίσθηση:</b> 1 φορά σε κάθε τεστ αφαιρεί 2 λάθος επιλογές ή σου δίνει υπόδειξη. <b>Έμπνευση:</b> +10% XP.":""}</p><div class="vgrid">${[["","Κανένας"]].concat(ks.map(k=>[k,COMP[k].n])).map(([k,n])=>{const got=!k||coGot(k),on=(p.co||"")===k&&got;return`<button class="vcard${on?" on":""}" data-co="${k}" ${got?"":"disabled"}>${k?coImg(k,"vci"):'<span style="font-size:34px;line-height:50px">🚫</span>'}<b>${n}</b><small>${got?(k?"✓ διαθέσιμος":"μόνος στο τιμόνι"):COMP[k].gate?"🔒 "+COMP[k].lock():"🔒 νίκησε τον αρχηγό: "+esc(WORLDS[COMP[k].card[0]].n)}</small></button>`}).join("")}</div>`}
@@ -1423,7 +1423,7 @@ function avatarSheet(back){const xp=totXP();
   {const n=$$("pnum");if(n){n.oninput=()=>{const v=n.value.replace(/\D/g,"").slice(0,2);n.value=v;if(v!==""){const q=pget();q.num=v;st.set("prof:"+P.code,q);const pv=d.querySelector(".pv");pv.classList.remove("on");pv.innerHTML=CAR(carC(),1);g3Into(pv)}};n.onblur=()=>{if(n.value==="")n.value=carNum()}}}
   d.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>sv("col",b.dataset.col));AVRE=re;d.querySelectorAll("[data-car]").forEach(b=>b.onclick=()=>itemModal("car",b.dataset.car));d.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>itemModal("acc",b.dataset.acc));d.querySelectorAll("[data-bg]").forEach(b=>b.onclick=()=>sv("bg",b.dataset.bg));d.querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>sv("co",b.dataset.co));
   if(AVT==="dr")g3Drv($$("dpv"));else if(AVT==="co")g3CoView($$("dpv"));else g3Into(d.querySelector(".pv"))};
- sheet("🚗 Το όχημά μου",body,bind,typeof back==="function"?back:profile)}
+ sheet("🚗 Το γκαράζ μου",body,bind,typeof back==="function"?back:profile)}
 /* ---- Συγχρονισμός προόδου (νέα συσκευή) ---- */
 const SYNCK=["prog","quest","prof","bonus","stat","daily","seenq","mist","msr","chb","chal","cons","tour","wel","med"];
 const syncKey=k=>{if(!P)return null;const c=":"+P.code;for(const b of SYNCK){if(k===b+c||k.indexOf(b+c+":")===0)return b+k.slice(b.length+c.length)}return null};
@@ -1438,13 +1438,16 @@ function mrg(a,b){if(a===undefined||a===null)return b;if(b===undefined||b===null
   const seen=new Set(a.map(x=>JSON.stringify(x))),o=a.slice();b.forEach(x=>{const j=JSON.stringify(x);if(!seen.has(j)){seen.add(j);o.push(x)}});return o.slice(-600)}
  if(typeof a==="object"&&typeof b==="object"&&!Array.isArray(a)&&!Array.isArray(b)){const o={...b};for(const k in a)o[k]=mrg(a[k],b[k]);return o}
  return a}
+/* v190: το προφίλ (όχημα, χρώμα, αξεσουάρ, οδηγός…) δεν ενώνεται πια «μισό-μισό»: ό,τι άλλαξε τελευταίο (_ts) κερδίζει σε όλες τις συσκευές. */
+function mrgProf(a,b){if(!a||typeof a!=="object")return b;if(!b||typeof b!=="object")return a;const nw=(b._ts||0)>(a._ts||0)?b:a,od=nw===a?b:a,m=mrg(nw,od);
+ ["col","bg","ti","car","acc","dr","num","nt"].forEach(k=>{if(nw[k]===undefined)delete m[k];else m[k]=nw[k]});m._ts=Math.max(a._ts||0,b._ts||0);return m}
 function syncPack(){const d={},pre=Object.keys(localStorage);pre.forEach(k=>{const b=syncKey(k);if(b){try{d[b]=JSON.parse(localStorage.getItem(k))}catch(e){}}});return d}
 let SY={t:0,ts:0,busy:0,msg:""};
 async function syncPush(){if(!P||!navigator.onLine)return false;try{if(!SY.pulled){const q=await syncPull();if(!q.ok)return false}const r=await lrpc("progress_save",{p_app:"a-lykeiou",p_code:P.code,p_name:P.name,p_data:syncPack()});if(r&&r.ok){SY.ts=Date.now();st.set("syncts:"+P.code,SY.ts);return true}}catch(e){}return false}
 function syncMark(k){if(!syncKey(k))return;clearTimeout(SY.t);SY.t=setTimeout(syncPush,6000)}
 async function syncPull(){if(!P)return{ok:false,ch:false};let r=null;try{r=await Promise.race([lrpc("progress_load",{p_app:"a-lykeiou",p_code:P.code,p_name:P.name}),new Promise(x=>setTimeout(()=>x(null),4000))])}catch(e){}
  if(!r||!r.ok)return{ok:false,ch:false,err:r&&r.err};let ch=false;
- if(r.data){const loc=syncPack();for(const b in r.data){const m=b==="mist"?mrgSet(loc[b],r.data[b]):mrg(loc[b],r.data[b]);if(JSON.stringify(m)!==JSON.stringify(loc[b])){ch=true;try{const i=b.indexOf(":");const kk=i<0?b+":"+P.code:b.slice(0,i)+":"+P.code+b.slice(i);localStorage.setItem(kk,JSON.stringify(m))}catch(e){}}}}
+ if(r.data){const loc=syncPack();for(const b in r.data){const m=b==="mist"?mrgSet(loc[b],r.data[b]):b==="prof"?mrgProf(loc[b],r.data[b]):mrg(loc[b],r.data[b]);if(JSON.stringify(m)!==JSON.stringify(loc[b])){ch=true;try{const i=b.indexOf(":");const kk=i<0?b+":"+P.code:b.slice(0,i)+":"+P.code+b.slice(i);localStorage.setItem(kk,JSON.stringify(m))}catch(e){}}}}
  SY.pulled=1;return{ok:true,ch}}
 /* ---- Ειδοποιήσεις (Web Push) ---- */
 const VAPID="BB24QHfV2JHbvGcRb6ynbt8JrTC8cROmUwZOzoNcED-Jrfb6aX6SG4ssOX41mboz5wd0Drk2zQPBnMd3NwfPVbM",PUSH_FN="https://uyfyuxztspxazfmxkpkm.supabase.co/functions/v1/push";let PM="";
@@ -1988,11 +1991,17 @@ const COLEG={galileo:"kin",newton:"dyn1"};
 const coGot=id=>{const c=COMP[id];if(!c)return false;if(c.gate){try{return!!c.gate()}catch(e){return false}}try{const q=qget(),a=q[c.card[0]],l=COLEG[id]&&q[COLEG[id]];return!!(a&&a.b)||!!(l&&l.b)}catch(e){return false}};
 const coFor=w=>Object.keys(COMP).find(k=>COMP[k].card[0]===w)||"";
 const rideOK=()=>{try{return["test_user1","pv"].some(n=>String(P.code||"").toLowerCase()===n||String(P.name||"").toLowerCase()===n)}catch(e){return false}};
+/* v190: καύσιμο — 10 βόλτες ρεζερβουάρ, +1 κάθε 30′, κάθε βόλτα (και «Ξανά») κοστίζει 1 */
+const FUEL_MAX=10,FUEL_MS=30*60000;
+function fuelGet(){const k="fuel:"+P.code,f=st.get(k,null)||{n:FUEL_MAX,t:Date.now()};if(f.n>=FUEL_MAX){f.n=FUEL_MAX;f.t=Date.now()}else{const g=Math.floor((Date.now()-f.t)/FUEL_MS);if(g>0){f.n=Math.min(FUEL_MAX,f.n+g);f.t=f.n>=FUEL_MAX?Date.now():f.t+g*FUEL_MS}}return f}
+function fuelUse(){const f=fuelGet();if(f.n<1)return false;if(f.n>=FUEL_MAX)f.t=Date.now();f.n--;st.set("fuel:"+P.code,f);return true}
+function fuelTxt(){const f=fuelGet();if(f.n>=FUEL_MAX)return"⛽ "+f.n+"/"+FUEL_MAX;const m=Math.max(1,Math.ceil((FUEL_MS-(Date.now()-f.t))/60000));return"⛽ "+f.n+"/"+FUEL_MAX+" · +1 σε "+m+"′"}
 function rideGo(){
  if(totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
- const run=()=>{try{RIDE.start({profile:{code:P.code},nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
+ if(!fuelUse()){alert("⛽ Άδειο το ρεζερβουάρ! "+fuelTxt());return}
+ const run=()=>{try{RIDE.start({profile:{code:P.code},fuel:fuelTxt,tryFuel:fuelUse,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   onFinish:r=>{const k="rd:"+P.code+":"+new Date().toISOString().slice(0,10),g=r.med==="🥇"?30:r.med==="🥈"?20:10;if(st.get(k,0))return"Το μπόνους XP της ημέρας το πήρες ήδη";st.set(k,1);st.set("bonus:"+P.code,bonusXP()+g);try{sfx.streak()}catch(e){}return"+"+g+" XP (πρώτη βόλτα της ημέρας)"}})}catch(e){alert("Η βόλτα δεν ξεκίνησε")}};
- if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=190";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=191";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
@@ -2152,7 +2161,7 @@ function profile(){const p=pget();setBg(p.bg);const ik=instKind();
  <div class="pgh">Το παιχνίδι μου</div>
  <button class="chb" id="pgb" style="background:linear-gradient(135deg,#2f6fdc,#4cd9a0)"><span>📊</span><div><b>Η πρόοδός μου</b><small>Αστέρια, XP, αδύναμα σημεία</small></div></button>
  <button class="chb" id="pcl" style="background:linear-gradient(135deg,#7c3aed,#22d3ee)"><span>🏫</span><div><b>Οι τάξεις μου</b><small>Α΄, Β΄, Γ΄ Λυκείου με τον ίδιο κωδικό</small></div></button>
- <button class="chb" id="pa"><span>🚗</span><div><b>Το όχημά μου</b><small>Χρώμα, όχημα, αξεσουάρ, σκηνικό</small></div></button>
+ <button class="chb" id="pa"><span>🚗</span><div><b>Το γκαράζ μου</b><small>Όχημα, χρώμα, αξεσουάρ, οδηγός, συνοδηγός, σκηνικό</small></div></button>
  <div class="pgh">Λογαριασμός</div>
  <button class="prow" id="ps"><span>⚙️</span><div><b>Ρυθμίσεις</b><small>Χρονόμετρο, ειδοποιήσεις, κωδικός, λογαριασμός</small></div></button>
  ${ik?`<button class="prow" id="pi"><span>📲</span><div><b>Εγκατάσταση εφαρμογής</b><small>Να ανοίγει σαν κανονική εφαρμογή</small></div></button>`:""}
