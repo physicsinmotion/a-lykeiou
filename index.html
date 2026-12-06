@@ -310,6 +310,7 @@ body.hbig main{max-width:1180px}.rtmr~#rtr .r3.h{width:min(80vw,calc(36vh*2))}bo
 .xpg{display:flex;align-items:center;gap:8px}.gb{font:inherit;font-size:20px;line-height:1;color:var(--text);background:rgba(23,40,63,.78);border:1.5px solid var(--line);border-radius:12px;padding:3px 10px 7px;cursor:pointer;position:relative}.gb i{position:absolute;top:3px;right:5px;width:8px;height:8px;border-radius:50%;background:#e0475b}
 .mnl{display:grid;gap:6px}.mnl .btn{margin:0;text-align:left;padding:11px 14px;font-size:15px;border-radius:14px;min-height:0}#pov .wc h2{margin:0 0 10px;font-size:20px}#pvk{padding:11px 14px!important;font-size:15px!important}
 body.hb main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.ridebtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:14px;border:0;border-radius:16px;background:linear-gradient(120deg,#ff4d5e,#ff9d2e);color:#fff;font:800 17px system-ui;box-shadow:0 6px 18px rgba(255,90,60,.35)}.ridebtn small{font-weight:600;opacity:.9;font-size:12px}.ridebtn.lk{background:rgba(255,255,255,.12);box-shadow:none;color:var(--mute)}
 .fav{display:inline-block;width:54px;height:26px;flex:none;margin-right:8px;vertical-align:middle}.fav svg{width:100%;height:100%;display:block}.fri .fav{margin-right:10px}.tgl2{display:flex;gap:4px;padding:4px;margin:2px 0 10px;border-radius:16px;background:rgba(10,16,40,.45);border:1px solid rgba(255,255,255,.12)}.tgl2 button{flex:1;border:0;border-radius:12px;padding:10px 8px;font:700 14px system-ui;color:var(--mute);background:transparent;cursor:pointer;min-height:42px}.tgl2 button.on{color:#2a1700;background:linear-gradient(180deg,#ffd86b,#ff9a3d)}.tgl2 button:focus-visible{outline:2px solid #fff;outline-offset:2px}.gbar{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:40;display:flex;align-items:center;justify-content:space-between;gap:4px;width:min(calc(100% - 20px),440px);padding:7px 8px;border-radius:26px;background:linear-gradient(180deg,rgba(66,82,126,.94),rgba(18,26,50,.96));border:1px solid rgba(255,255,255,.2);box-shadow:0 14px 28px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .gbar .gb{position:relative;flex:1 1 0;min-width:34px;height:46px;display:flex;align-items:center;justify-content:center;gap:0;padding:0;border:0;border-radius:20px;background:transparent;color:#dfe6f7;font:700 13px system-ui,sans-serif;letter-spacing:.2px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:flex-grow .25s,background .2s,transform .12s}
 .gbar .gb .gi{display:block;width:28px;height:28px;flex:none;transition:transform .18s}
@@ -539,7 +540,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v186";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v188";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1386,7 +1387,7 @@ function avatarSheet(back){const xp=totXP();
  const pv=(AVT==="dr"||AVT==="co")?`<div class="pv pv3s" id="dpv"></div>`:`<div class="pv pv3s">${CAR(carC(),1)}</div>`;let h="";
  if(AVT==="dr"){const sw=(arr,key,cur)=>arr.map(c=>{const col=Array.isArray(c)?c[0]:c,need=Array.isArray(c)?c[1]:0;return`<button class="sw${cur===col?" on":""}" data-dr="${key}" data-v="${col}" style="--c:${col}" aria-label="${key}" ${xp<need?"disabled":""}>${xp<need?"🔒":""}</button>`}).join("");
   h=`<p class="pnt" style="margin-top:0">Φτιάξε τον οδηγό σου. Γυρίστε τον με το δάχτυλο! Θα κάθεται στο τιμόνι του οχήματός σου.</p><h3 class="ph">Μαλλιά</h3><div class="chips">${DRH.map(z=>`<button class="chip${d.h===z[0]?" on":""}" data-dr="h" data-v="${z[0]}">${z[1]}</button>`).join("")}</div><h3 class="ph">Χρώμα μαλλιών</h3><div class="csw">${sw(DRHC,"hc",d.hc)}</div><h3 class="ph">Τόνος δέρματος</h3><div class="csw">${sw(DRSK,"sk",d.sk)}</div><h3 class="ph">Μάτια</h3><div class="csw">${sw(DREY,"ey",d.ey)}</div><h3 class="ph">Στολή</h3><div class="csw">${sw(DRSU,"su",d.su)}</div><h3 class="ph">Κράνος</h3><div class="chips">${DRHE.map(z=>`<button class="chip${d.he===z[0]?" on":""}" data-dr="he" data-v="${z[0]}" ${xp<z[2]?"disabled":""}>${xp<z[2]?"🔒 ":""}${z[1]}${xp<z[2]?" · "+z[2]+" XP":""}</button>`).join("")}</div><h3 class="ph">Γυαλιά</h3><div class="chips">${DRGL.map(z=>`<button class="chip${d.gl===z[0]?" on":""}" data-dr="gl" data-v="${z[0]}" ${xp<z[2]?"disabled":""}>${xp<z[2]?"🔒 ":""}${z[1]}${xp<z[2]?" · "+z[2]+" XP":""}</button>`).join("")}</div>${p.dr?`<button class="btn ghost" id="drx" style="margin-top:12px">Αφαίρεση οδηγού από το όχημα</button>`:`<p class="frm" style="margin-top:12px">Πάτα οποιαδήποτε επιλογή και ο οδηγός σου μπαίνει στο όχημα.</p>`}`}
- else if(AVT==="car"){h=`<h3 class="ph">Ο τυχερός μου αριθμός</h3><div class="chips"><input class="chn" id="pnum" inputmode="numeric" maxlength="2" style="width:90px;text-align:center;font-size:22px" value="${esc(carNum())}" aria-label="Τυχερός αριθμός 0 έως 99"><span style="color:var(--mute);font-size:13px">0–99, φαίνεται στο όχημά σου</span></div><h3 class="ph">Χρώμα οχήματος</h3><div class="csw">${COLS.map(c=>`<button class="sw${p.col===c[0]?" on":""}" data-col="${c[0]}" title="${c[3]}" aria-label="${c[3]}" style="--c:${c[1]}" ${xp<c[2]?"disabled":""}>${xp<c[2]?"🔒":""}</button>`).join("")}</div><h3 class="ph">Όχημα</h3><div class="vgrid">${CAR_TYPES.map(t=>`<button class="vcard${carSel().t===t[0]?" on":""}${xp<t[2]?" lk":""}" data-car="${t[0]}">${GLBA[t[0]]?`<img src="cars/thumb/${t[0]}-${GLBR.indexOf(t[0])<0?"x":(COLS.find(z=>z[1]===carC())||COLS[0])[0]}.webp" alt="" loading="lazy">`:CAR(carC(),false,{t:t[0],a:[]})}<b>${t[1]}</b><small>${xp<t[2]?"🔒 "+t[2]+" XP":t[2]?"✓ ξεκλείδωτο":"δωρεάν"}</small></button>`).join("")}</div>`}
+ else if(AVT==="car"){h=`${rideOK()?`<button class="ridebtn${xp<100?" lk":""}" id="ridego">${xp<100?"🔒 Go for a ride <small>100 XP</small>":"🏁 Go for a ride <small>οδήγησε το όχημά σου</small>"}</button>`:""}<h3 class="ph">Ο τυχερός μου αριθμός</h3><div class="chips"><input class="chn" id="pnum" inputmode="numeric" maxlength="2" style="width:90px;text-align:center;font-size:22px" value="${esc(carNum())}" aria-label="Τυχερός αριθμός 0 έως 99"><span style="color:var(--mute);font-size:13px">0–99, φαίνεται στο όχημά σου</span></div><h3 class="ph">Χρώμα οχήματος</h3><div class="csw">${COLS.map(c=>`<button class="sw${p.col===c[0]?" on":""}" data-col="${c[0]}" title="${c[3]}" aria-label="${c[3]}" style="--c:${c[1]}" ${xp<c[2]?"disabled":""}>${xp<c[2]?"🔒":""}</button>`).join("")}</div><h3 class="ph">Όχημα</h3><div class="vgrid">${CAR_TYPES.map(t=>`<button class="vcard${carSel().t===t[0]?" on":""}${xp<t[2]?" lk":""}" data-car="${t[0]}">${GLBA[t[0]]?`<img src="cars/thumb/${t[0]}-${GLBR.indexOf(t[0])<0?"x":(COLS.find(z=>z[1]===carC())||COLS[0])[0]}.webp" alt="" loading="lazy">`:CAR(carC(),false,{t:t[0],a:[]})}<b>${t[1]}</b><small>${xp<t[2]?"🔒 "+t[2]+" XP":t[2]?"✓ ξεκλείδωτο":"δωρεάν"}</small></button>`).join("")}</div>`}
  else if(AVT==="acc"){h=`<p class="pnt" style="margin-top:0">Κάθε αξεσουάρ που φοράς σου δίνει έξτρα XP σε κάθε παιχνίδι.</p><div class="acg">${CAR_ACC.map(a=>`<button class="ac${carSel().a.indexOf(a[0])>=0?" on":""}${xp<a[2]?" lk":""}" data-acc="${a[0]}"><span class="ai">${xp<a[2]?"🔒":a[3]}</span><b>${a[1]}</b><small>${xp<a[2]?a[2]+" XP":"+"+a[4]+"% XP"}</small></button>`).join("")}</div>`}
  else if(AVT==="co"){const ks=Object.keys(COMP);
   h=`<p class="pnt" style="margin-top:0">Ο συνοδηγός σου σχολιάζει τις απαντήσεις και κάθεται δίπλα στον οδηγό.${ks.some(PWR)?" <b>Φυσική Διαίσθηση:</b> 1 φορά σε κάθε τεστ αφαιρεί 2 λάθος επιλογές ή σου δίνει υπόδειξη. <b>Έμπνευση:</b> +10% XP.":""}</p><div class="vgrid">${[["","Κανένας"]].concat(ks.map(k=>[k,COMP[k].n])).map(([k,n])=>{const got=!k||coGot(k),on=(p.co||"")===k&&got;return`<button class="vcard${on?" on":""}" data-co="${k}" ${got?"":"disabled"}>${k?coImg(k,"vci"):'<span style="font-size:34px;line-height:50px">🚫</span>'}<b>${n}</b><small>${got?(k?"✓ διαθέσιμος":"μόνος στο τιμόνι"):COMP[k].gate?"🔒 "+COMP[k].lock():"🔒 νίκησε τον αρχηγό: "+esc(WORLDS[COMP[k].card[0]].n)}</small></button>`}).join("")}</div>`}
@@ -1394,6 +1395,7 @@ function avatarSheet(back){const xp=totXP();
  return tabs+pv+h};
  const bind=(d,re)=>{const sv=(k,v)=>{const q=pget();q[k]=v;st.set("prof:"+P.code,q);re()};
   d.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{AVT=b.dataset.tab;re()});
+  if($$("ridego"))$$("ridego").onclick=()=>rideGo();
   d.querySelectorAll("[data-dr]").forEach(b=>b.onclick=()=>{const q=pget(),o={...DRD,...(q.dr||{})},k=b.dataset.dr;o[k]=(k==="he"||k==="gl")?+b.dataset.v:b.dataset.v;q.dr=o;st.set("prof:"+P.code,q);re()});
   if($$("drx"))$$("drx").onclick=()=>{const q=pget();delete q.dr;st.set("prof:"+P.code,q);re()};
   {const n=$$("pnum");if(n){n.oninput=()=>{const v=n.value.replace(/\D/g,"").slice(0,2);n.value=v;if(v!==""){const q=pget();q.num=v;st.set("prof:"+P.code,q);const pv=d.querySelector(".pv");pv.classList.remove("on");pv.innerHTML=CAR(carC(),1);g3Into(pv)}};n.onblur=()=>{if(n.value==="")n.value=carNum()}}}
@@ -1790,12 +1792,31 @@ let CMAP=null;const cmapImg=()=>CMAP||(CMAP=new Promise((ok,no)=>{const im=new I
 /* ---------- WebGL ---------- */
 const VS=`attribute vec3 aP,aN,aC;attribute float aK;attribute vec2 aT;uniform mat4 uM,uVP;varying vec3 vW,vN,vC;varying float vK;varying vec2 vT;
 void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;vK=aK;vT=aT;gl_Position=uVP*w;}`;
-const FS=`precision mediump float;varying vec3 vW,vN,vC;varying float vK;varying vec2 vT;uniform vec3 uPaint,uEye;uniform float uRefl,uTime,uGlow,uGl;uniform sampler2D uTex,uCm;uniform vec2 uKey;
+const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vW,vN,vC;varying float vK;varying vec2 vT;uniform vec3 uPaint,uEye;uniform float uRefl,uTime,uGlow,uGl,uSky;uniform sampler2D uTex,uCm;uniform vec2 uKey;
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
-vec3 env(vec3 r){float y=r.y;vec3 c=mix(vec3(.025,.022,.035),vec3(.06,.055,.09),smoothstep(-.2,.3,y));
+float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1.,0.)),f.x),mix(hs(i+vec2(0.,1.)),hs(i+vec2(1.,1.)),f.x),f.y);}
+vec3 env(vec3 r){float y=r.y;if(uSky>.5){vec3 c=mix(vec3(.62,.7,.78),vec3(.22,.45,.88),smoothstep(0.,.6,y));c=mix(vec3(.2,.24,.17),c,smoothstep(-.12,.04,y));c+=vec3(1.5,1.25,.9)*pow(max(dot(r,normalize(vec3(.45,.8,.4))),0.),48.);return c;}vec3 c=mix(vec3(.025,.022,.035),vec3(.06,.055,.09),smoothstep(-.2,.3,y));
  c+=vec3(1.6)*smoothstep(.82,.9,y);float a=atan(r.z,r.x);c+=vec3(.9,.85,1.)*smoothstep(.93,.99,abs(sin(a*2.+.4)))*smoothstep(.05,.45,y)*(1.-smoothstep(.75,.85,y));
  c+=vec3(.55,.3,.65)*exp(-abs(y)*9.)*.6;return c;}
 void main(){float k=vK;vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 V=normalize(uEye-vW);if(dot(N,V)<0.)N=-N;
+ if(k>19.5){vec3 N0=normalize(vN);vec3 Ls=normalize(vec3(.45,.8,.4));float dist=length(uEye-vW);vec3 fogc=vec3(.74,.86,.97);
+  if(k>22.5&&k<23.5){vec3 d=normalize(vW-uEye);float y=d.y;vec3 c=mix(fogc,vec3(.2,.43,.86),smoothstep(0.,.5,y));float s=max(dot(d,Ls),0.);c+=vec3(1.,.85,.55)*(pow(s,500.)*3.+pow(s,10.)*.22);gl_FragColor=vec4(c,1.);return;}
+  if(k>23.5&&k<24.5){gl_FragColor=vec4(.015,.015,.02,vT.x*.72);return;}
+  if(k>24.5){float d=length(vT*2.-1.);gl_FragColor=vec4(vC,(1.-smoothstep(.05,1.,d))*uGlow);return;}
+  vec3 c;
+  if(k<20.5){vec3 b=lin(vC);float dl=max(dot(N0,Ls),0.);c=b*(mix(vec3(.3,.32,.36),vec3(.62,.68,.76),N0.y*.5+.5)+dl*1.05);}
+  else if(k<21.5){float u=vT.x,v=vT.y;float n=vn(vW.xz*2.5)*.5+vn(vW.xz*9.)*.5;vec3 b=vec3(.17,.175,.19)+n*.05;
+   float tr=smoothstep(.12,.0,abs(u-.3))+smoothstep(.12,.0,abs(u-.7));b*=1.-tr*.18*vn(vec2(v*.15,u*4.));
+   float ed=step(u,.034)+step(.966,u);float ct=step(abs(u-.5),.008)*step(fract(v/9.),.55);b=mix(b,vec3(.88),clamp(ed,0.,1.)*.92);b=mix(b,vec3(.92,.76,.2),ct);
+   c=lin(b)*(.55+.55*max(N0.y,0.));}
+  else{float n=vn(vW.xz*.35)*.55+vn(vW.xz*1.9)*.3+vn(vW.xz*9.)*.15;vec3 b=mix(vec3(.1,.28,.07),vec3(.3,.5,.14),n);c=lin(b)*(.62+.45*Ls.y);}
+  c=c/(1.+c)*1.25;c=pow(c,vec3(1./2.2));c=mix(c,fogc,smoothstep(70.,380.,dist));gl_FragColor=vec4(c,1.);return;}
  if(k>9.5){vec3 t=texture2D(uCm,vT).rgb;float gl0=step(.85,min(t.b,t.g))*step(t.r,t.b);if(uKey.y>.5){float mx=max(t.r,max(t.g,t.b)),mn=min(t.r,min(t.g,t.b)),dl=mx-mn,s=mx>0.?dl/mx:0.,h=0.;
    if(dl>0.){if(mx==t.r)h=mod((t.g-t.b)/dl,6.);else if(mx==t.g)h=(t.b-t.r)/dl+2.;else h=(t.r-t.g)/dl+4.;h/=6.;}float hd=abs(h-uKey.x);hd=min(hd,1.-hd);
    if(s>.35&&mx>.3&&hd<.05)t=uPaint*clamp(mx/.9,.45,1.12);}
@@ -1837,7 +1858,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  gl.getExtension("OES_element_index_uint");
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
- const A={};["aP","aN","aC","aK","aT"].forEach(n=>A[n]=gl.getAttribLocation(pr,n));const U={};["uM","uVP","uPaint","uEye","uRefl","uTime","uTex","uGlow","uCm","uKey","uGl"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ const A={};["aP","aN","aC","aK","aT"].forEach(n=>A[n]=gl.getAttribLocation(pr,n));const U={};["uM","uVP","uPaint","uEye","uRefl","uTime","uTex","uGlow","uCm","uKey","uGl","uSky"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
  const up=g=>{const mk=(d,T)=>{const b=gl.createBuffer();gl.bindBuffer(T||gl.ARRAY_BUFFER,b);gl.bufferData(T||gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);return b};
   return{p:mk(new Float32Array(g.p)),n:mk(new Float32Array(g.n)),c:mk(new Float32Array(g.c.map(x=>x==null?0:x))),k:mk(new Float32Array(g.k)),t:mk(new Float32Array(g.t)),i:mk(new Uint16Array(g.i),gl.ELEMENT_ARRAY_BUFFER),n_:g.i.length}};
  const draw=(m,M)=>{gl.uniformMatrix4fv(U.uM,false,M);[["aP",m.p,3],["aN",m.n,3],["aC",m.c,3],["aK",m.k,1],["aT",m.t,2]].forEach(([a,b,s])=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(A[a]);gl.vertexAttribPointer(A[a],s,gl.FLOAT,false,0,0)});
@@ -1856,6 +1877,11 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  const S=3.6;quad(fl,[-S,0,-S],[S,0,-S],[S,0,S],[-S,0,S],[0,1,0],[0,0,0],8);const floor=up(fl);
  const bl=new Geo(),bw=2.6,bd=1.35;quad(bl,[-bw,.004,-bd],[bw,.004,-bd],[bw,.004,bd],[-bw,.004,bd],[0,1,0],[0,0,0],7,[[0,0],[1,0],[1,1],[0,1]]);const blob=up(bl);
  Object.keys(car.fx).forEach(k=>FX[k]=car.fx[k].map(o=>Object.assign({m:up(o.g)},o,o.glow?{mg:up(o.glow)}:{})));
+ const DV=opt.drive||null;let DVP=[],DVS=null,DVQ=null;const delBuf=m=>{[m.p,m.n,m.c,m.k,m.t,m.i].forEach(b=>gl.deleteBuffer(b))},IDM=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+ if(DV){DVP=DV.parts.map(p=>({m:up(p.g),sky:p.sky}));const qg=new Geo();quad(qg,[-.5,-.5,0],[.5,-.5,0],[.5,.5,0],[-.5,.5,0],[0,0,1],[.8,.8,.8],25,[[0,0],[1,0],[1,1],[0,1]]);DVQ=up(qg);DV.ft=16;DV.t0=0;DV.len=isG?0:(car.T.L||4.2)}
+ const drawWorld=()=>{const E=DV.cam.e;gl.depthMask(false);DVP.forEach(p=>{if(p.sky)draw(p.m,M4.tr(E[0],E[1],E[2]))});gl.depthMask(true);DVP.forEach(p=>{if(!p.sky)draw(p.m,IDM)});
+  if(DV.skid){if(DV.skid.dirty){DV.skid.dirty=false;if(DVS){delBuf(DVS);DVS=null}if(DV.skid.g.i.length)DVS=up(DV.skid.g)}if(DVS){gl.depthMask(false);draw(DVS,IDM);gl.depthMask(true)}}};
+ const drawPuffs=()=>{if(!DV.puffs||!DV.puffs.length)return;gl.depthMask(false);const E=DV.cam.e;DV.puffs.forEach(q=>{gl.uniform1f(U.uGlow,q.a);gl.uniform3fv(U.uPaint,q.c||[.8,.8,.8]);draw(DVQ,M4.mul(M4.tr(q.x,q.y,q.z),M4.mul(M4.ry(Math.atan2(E[0]-q.x,E[2]-q.z)),M4.sc(q.r,q.r,q.r))))});gl.uniform1f(U.uGlow,0);gl.depthMask(true)};
  gl.uniform3fv(U.uPaint,hex(color));gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
  Object.assign(st,{yaw:opt.yaw!=null?opt.yaw:-.65,pitch:.2,dist:opt.dist||(host.clientWidth/Math.max(host.clientHeight,1)<1.6?8.4:7.3),vy:0,idle:0,spin:0,glow:0,drag:null});
  const P=new Map();
@@ -1868,22 +1894,22 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  cv.addEventListener("wheel",e=>{e.preventDefault();st.dist=Math.max(opt.minD||5.2,Math.min(opt.maxD||12,st.dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
  let last=performance.now(),wa=0;const fs=()=>(opt.co||opt.dr)?(win&&!opt.portrait?Math.max(.55,Math.min(.85,(win.y1-win.y0)*(win.xc!==undefined&&!win.x0?1.9:1.2))):opt.fsc||(car.bb?Math.max(.9,Math.min(1.5,(car.bb.x1-car.bb.x0)/4.2)):Math.max(.9,Math.min(1.25,car.T.L/4.4)))):1;
  function frame(now){if(!st.live)return;if(!opt.sprite&&!document.body.contains(cv)){destroy();return}
-  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;if(CO){let tg=opt.sprite?(opt.hyS||.2):st.yaw-Math.PI/2;tg=Math.atan2(Math.sin(tg),Math.cos(tg));tg=Math.max(-1.25,Math.min(1.25,tg));hy+=(tg-hy)*Math.min(1,dt*6)}
-  const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const raw=now-last,dt=Math.min(.05,raw/1000);last=now;const t=now/1000;if(DV){DV.ft=DV.ft*.93+raw*.07;if(now-DV.t0>1200){DV.t0=now;if(DV.ft>23&&DV.rs>.5)DV.rs=Math.max(.5,DV.rs-.08);else if(DV.ft<14.5&&DV.rs<DV.rsMax)DV.rs=Math.min(DV.rsMax,DV.rs+.04)}DV.tick(dt)}if(CO){let tg=opt.sprite?(opt.hyS||.2):DV?-DV.s.steer*.7:st.yaw-Math.PI/2;tg=Math.atan2(Math.sin(tg),Math.cos(tg));tg=Math.max(-1.25,Math.min(1.25,tg));hy+=(tg-hy)*Math.min(1,dt*6)}
+  const dpr=Math.min(2,window.devicePixelRatio||1)*(DV?DV.rs:1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   if(!st.drag){st.idle+=dt;st.yaw+=st.vy;st.vy*=.92;if(st.idle>2.2&&!opt.still)st.yaw+=dt*.32*Math.min(1,(st.idle-2.2))}
-  st.glow=Math.max(0,st.glow-dt*.8);st.spin=Math.max(0,st.spin-dt*.45);wa+=dt*(.6+st.spin*14);
+  st.glow=Math.max(0,st.glow-dt*.8);st.spin=Math.max(0,st.spin-dt*.45);wa=DV?DV.s.spin:wa+dt*(.6+st.spin*14);
   gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   if(opt.sprite){st.yaw=opt.yawS||0;st.pitch=opt.pitchS||.04;st.dist=40}
   if(CO&&seat&&!st.fr&&ready){st.fr=1;if(!opt.portrait&&!opt.sprite&&!opt.dist)st.dist*=1.2}
   const tg=opt.portrait&&seat?[seat[0],seat[1]+.3+(opt.pty||.72),0]:[CO&&!opt.portrait&&!opt.sprite&&0,opt.sprite?(opt.ty||.9):(st.ty||.62),0],e=[tg[0]+st.dist*Math.cos(st.pitch)*Math.sin(st.yaw),tg[1]+st.dist*Math.sin(st.pitch)+.25,tg[2]+st.dist*Math.cos(st.pitch)*Math.cos(st.yaw)];
-  const VP=M4.mul(M4.per(opt.sprite?(opt.fov||.16):.62,W/Math.max(H,1),.1,60),M4.look(e,tg,[0,1,0]));gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,e);gl.uniform1f(U.uTime,t);gl.uniform1f(U.uGlow,st.glow);gl.uniform1f(U.uGl,0);
-  const mgl=(sel.a||[]).indexOf("maglev")>=0,lift=(car.hover?.32+Math.sin(t*2)*.07:0)+(mgl?.15+Math.sin(t*2.2)*.025:0),ROOT=M4.tr(0,lift,0);
-  const scene=(mir)=>{const B=mir?M4.mul(M4.sc(1,-1,1),ROOT):ROOT;
-   if(CO&&seat&&ready){const out=!opt.portrait,F=out?.9:fs(),jy=Math.sin(t*2.6)*.015+(st.glow>0?Math.sin((1-st.glow)*Math.PI*3)*.1*st.glow:0),fx0=car.bb?car.bb.x1:car.T.L/2,gy=car.bb?car.bb.y0:0,Bg=mir?M4.sc(1,-1,1):M4.tr(0,0,0),ox=out?(car.bb?(car.bb.x0+car.bb.x1)/2+(car.bb.x1-car.bb.x0)*.15:0):seat[0],zs=car.bb?car.bb.z1:(car.T.W||1.9)/2,oy=out?gy+jy:seat[1]+.3,zc=DR?.58:0,
+  const VP=M4.mul(M4.per(DV?DV.cam.fov:opt.sprite?(opt.fov||.16):.62,W/Math.max(H,1),.1,DV?700:60),M4.look(DV?DV.cam.e:e,DV?DV.cam.t:tg,[0,1,0]));gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uEye,DV?DV.cam.e:e);gl.uniform1f(U.uSky,DV?1:0);gl.uniform1f(U.uTime,t);gl.uniform1f(U.uGlow,st.glow);gl.uniform1f(U.uGl,0);
+  const mgl=(sel.a||[]).indexOf("maglev")>=0,lift=(car.hover?.32+Math.sin(t*2)*.07:0)+(mgl?.15+Math.sin(t*2.2)*.025:0),ROOT=DV?M4.mul(M4.tr(DV.s.x,DV.s.y+lift,DV.s.z),M4.mul(M4.ry(DV.s.h-Math.PI/2),M4.mul(M4.rz(DV.s.pitch),M4.rx(DV.s.roll)))):M4.tr(0,lift,0);
+  const scene=(mir,GB)=>{const B=GB||(mir?M4.mul(M4.sc(1,-1,1),ROOT):ROOT);
+   if(CO&&seat&&ready&&!GB){const out=!opt.portrait&&!DV,F=out?.9:fs(),jy=Math.sin(t*2.6)*.015+(st.glow>0?Math.sin((1-st.glow)*Math.PI*3)*.1*st.glow:0),fx0=car.bb?car.bb.x1:car.T.L/2,gy=car.bb?car.bb.y0:0,Bg=mir?M4.sc(1,-1,1):M4.tr(0,0,0),ox=out?(car.bb?(car.bb.x0+car.bb.x1)/2+(car.bb.x1-car.bb.x0)*.15:0):seat[0],zs=car.bb?car.bb.z1:(car.T.W||1.9)/2,oy=out?gy+jy:seat[1]+.3,zc=DR?.58:0,
     place=(z)=>M4.mul(out?Bg:B,M4.mul(M4.tr(ox+(out?z*.85:0),oy,out?zs+.62:0),M4.sc(F,F,F))),Mo=place(-zc),Mh=M4.mul(Mo,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(CO.b,Mo);draw(CO.h,Mh);draw(CO.pb,Mo);draw(CO.ph,Mh);if(DR){const Md=place(zc),Mdh=M4.mul(Md,M4.mul(M4.tr(0,.42,0),M4.mul(M4.ry(hy),M4.tr(0,-.42,0))));draw(DR.b,Md);draw(DR.h,Mdh);draw(DR.pb,Md);draw(DR.ph,Mdh)}}
    if(opt.portrait)return;
    GP.forEach(p=>{gl.uniform2f(U.uKey,GLBT[sel.t]>=0?GLBT[sel.t]:0,!p.wheel&&GLBT[sel.t]>=0?1:0);draw(p.m,M4.mul(B,p.wheel?M4.mul(p.M,M4.rx(wa)):p.M))});draw(body,B);
-   wh.forEach(({m,w})=>draw(m,M4.mul(B,M4.mul(M4.tr(w.x,w.y,w.z),M4.rz(-wa)))));
+   wh.forEach(({m,w})=>draw(m,M4.mul(B,M4.mul(M4.tr(w.x,w.y,w.z),M4.mul(DV&&w.x>0?M4.ry(-DV.s.steer*.5):IDM,M4.rz(-wa))))));
    if(FX.wings)FX.wings.forEach(o=>draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x,o.y,o.z),(o.s<0?M4.mul(M4.sc(1,1,-1),M4.rx(-(1.0+Math.sin(t*5)*.35))):M4.rx(-(1.0+Math.sin(t*5)*.35)))))));
    if(FX.flames)FX.flames.forEach((o,q)=>{const f=1+Math.sin(t*25+q*2)*.18+st.spin*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-(f-1)*.3,o.y,o.z),M4.sc(f,1,1))))});
    if(FX.trail)FX.trail.forEach(o=>{const u=(t*.9+o.ph)%1,k=1-u*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-u*2.8,o.y+Math.sin(t*5+o.ph*9)*.06,o.z+Math.sin(t*3+o.ph*7)*.1),M4.sc(k*1.8,k,k))))});
@@ -1894,14 +1920,14 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
   const Mrot=M4.ry(0),magD=mir=>{if(FX.mag)FX.mag.forEach(o=>{const M=M4.mul(mir?M4.sc(1,-1,1):M4.sc(1,1,1),M4.tr(o.x,.02,o.z));draw(o.m,M);if(o.mg){gl.depthMask(false);draw(o.mg,M4.mul(M,M4.sc(.9+.12*Math.sin(t*3),1,.9+.12*Math.sin(t*3))));gl.depthMask(true)}})};
 
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  if(!opt.sprite){gl.uniform1f(U.uRefl,1);scene(true);gl.uniform1f(U.uRefl,0);
+  if(DV){drawWorld();gl.depthMask(false);draw(blob,M4.mul(M4.tr(DV.s.x,DV.s.y+.045,DV.s.z),M4.mul(M4.ry(DV.s.h-Math.PI/2),M4.sc(Math.max(1,(car.bb?car.bb.x1-car.bb.x0:car.T.L)/4.4)*1.05,1,Math.max(1,(car.bb?car.bb.z1*2:car.T.W)/1.9)))));gl.depthMask(true)}else if(!opt.sprite){gl.uniform1f(U.uRefl,1);scene(true);gl.uniform1f(U.uRefl,0);
   draw(floor,Mrot);gl.depthMask(false);draw(blob,M4.mul(M4.tr(0,0,0),M4.sc(1+lift*.6,1,1+lift*.6)));gl.depthMask(true)}
-  scene(false);magD(false);
+  scene(false);magD(false);if(DV){if(DV.ghost){const g=DV.ghost;gl.uniform1f(U.uRefl,1);scene(false,M4.mul(M4.tr(g.x,g.y+lift,g.z),M4.ry(g.h-Math.PI/2)));gl.uniform1f(U.uRefl,0)}drawPuffs()}
   if(opt.sprite&&ready){if(!opt.ty&&car.bb){opt.ty=(car.bb.y0+car.bb.y1)/2;{const Lx=car.bb.x1-car.bb.x0,Wz=car.bb.z1*2,y=st.yaw,pp=st.pitch,ex=(Lx*Math.abs(Math.cos(y))+Wz*Math.abs(Math.sin(y)))/2,dz=(Lx*Math.abs(Math.sin(y))+Wz*Math.abs(Math.cos(y)))/2,ey=((car.bb.y1-car.bb.y0)*Math.cos(pp)+2*dz*Math.sin(pp))/2;opt.fov=2*Math.atan(Math.max(ex/(W/H),ey)*1.06/40)};requestAnimationFrame(frame);return}st.live=false;try{opt.onSprite&&opt.onSprite(cv)}catch(e){}return}
   requestAnimationFrame(frame)}
  function destroy(){st.live=false;try{gl.getExtension("WEBGL_lose_context")&&gl.getExtension("WEBGL_lose_context").loseContext()}catch(e){}}
  requestAnimationFrame(frame);return{destroy,st,cv}}
-return{mount,GLBT,reg(id,spec){FIG[id]=drvFig(spec)}}})();
+return{mount,GLBT,Geo,box,quad,cyl,sphere,hex,reg(id,spec){FIG[id]=drvFig(spec)}}})();
 
 
 /* ---- Μεγάλη εμφάνιση νέου συνοδηγού ---- */
@@ -1939,6 +1965,12 @@ const PWR=id=>id==="ai";
 const COLEG={galileo:"kin",newton:"dyn1"};
 const coGot=id=>{const c=COMP[id];if(!c)return false;if(c.gate){try{return!!c.gate()}catch(e){return false}}try{const q=qget(),a=q[c.card[0]],l=COLEG[id]&&q[COLEG[id]];return!!(a&&a.b)||!!(l&&l.b)}catch(e){return false}};
 const coFor=w=>Object.keys(COMP).find(k=>COMP[k].card[0]===w)||"";
+const rideOK=()=>{try{return["test_user1","pv"].some(n=>String(P.code||"").toLowerCase()===n||String(P.name||"").toLowerCase()===n)}catch(e){return false}};
+function rideGo(){
+ if(totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
+ const run=()=>{try{RIDE.start({profile:{code:P.code},sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
+  onFinish:r=>{const k="rd:"+P.code+":"+new Date().toISOString().slice(0,10),g=r.med==="🥇"?30:r.med==="🥈"?20:10;if(st.get(k,0))return"Το μπόνους XP της ημέρας το πήρες ήδη";st.set(k,1);st.set("bonus:"+P.code,bonusXP()+g);try{sfx.streak()}catch(e){}return"+"+g+" XP (πρώτη βόλτα της ημέρας)"}})}catch(e){alert("Η βόλτα δεν ξεκίνησε")}};
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=187";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};

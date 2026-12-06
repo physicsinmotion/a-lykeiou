@@ -1,5 +1,5 @@
-const CACHE = "pim-v186";
-const FILES = ["./", "index.html", "questions.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "img/kin.webp", "img/dyn1.webp"];
+const CACHE = "pim-v188";
+const FILES = ["./", "index.html", "questions.js", "ride.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "img/kin.webp", "img/dyn1.webp"];
 
 self.addEventListener("install", e => {
   // Κάθε αρχείο ξεχωριστά: αν λείπει ένα (404), η εγκατάσταση του service worker ΔΕΝ αποτυγχάνει (χρειάζεται για push και offline).
