@@ -539,7 +539,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v182c";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v183";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -953,8 +953,8 @@ const CARDEF={
  hover:g=>({b:`<ellipse cx="60" cy="47.5" rx="46" ry="2.4" fill="#000" opacity=".3"/><ellipse cx="60" cy="44.5" rx="46" ry="3.8" fill="#4cf0ff" opacity=".5"/><path d="M6 31L-3 19L19 27z" fill="url(#${g})"/><path d="M5 36C5 30 15 26 30 24C46 22 54 15 70 15C86 15 98 22 108 26C114 28 117 32 117 36C117 40 110 41 100 41H22C11 41 5 40 5 36z" fill="url(#${g})"/><path d="M30 25.5C46 23.5 54 16.8 70 16.8" stroke="#fff" stroke-opacity=".5" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M56 17.5C64 13 80 14.5 91 23.5H50C51 20.5 53 19 56 17.5z" fill="url(#${g}w)"/><path d="M14 34H104" stroke="#000" stroke-opacity=".28"/><path d="M60 24V36" stroke="#000" stroke-opacity=".22"/>`,
   w:`<circle cx="28" cy="41" r="2.4" fill="#aaf8ff"/><circle cx="92" cy="41" r="2.4" fill="#aaf8ff"/><path d="M110 30h7l1 3.4h-8z" fill="#fff3b0"/><rect x="6" y="31" width="4" height="3" rx="1" fill="#ff4a4a"/>`,rear:[10,28],roof:[68,15],side:35,nm:[58,30],exh:[4,36],dec:[70,35]})
 };
-const CWING=(x,y,an)=>{const f=(r,l)=>`<g transform="rotate(${r})"><path d="M0 0C${l*.2} -4.2 ${l*.7} -5.6 ${l} -1.2C${l*.7} 2.4 ${l*.25} 3.2 0 0z" fill="#f7fbff" stroke="#8fb0d8" stroke-width=".7"/></g>`;
- return `<g${an?` class="wgf"`:""} style="transform-box:view-box;transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y})">${f(214,26)}${f(200,33)}${f(187,36)}${f(174,32)}${f(162,24)}</g></g>`};
+const CWING=(x,y,an)=>{const f=(r,l,w,fill)=>`<g transform="rotate(${r})"><path d="M0 0C${l*.15} ${-w} ${l*.62} ${-w*1.12} ${l*.9} ${-w*.45}Q${l*1.02} ${-w*.1} ${l*.94} ${w*.22}C${l*.62} ${w*1.0} ${l*.2} ${w*.95} 0 0z" fill="${fill}" stroke="#9db6d6" stroke-width=".35"/><path d="M1 0.2L${l*.93} -.1" stroke="#aebfd8" stroke-width=".4" fill="none"/></g>`,P=[[218,24,3],[205,31,3.1],[192,35,3.2],[179,33,3.1],[166,27,3],[154,20,2.8]],Sx=[[212,17,2.6],[199,22,2.7],[186,25,2.8],[173,23,2.7],[161,18,2.5]],Cv=[[206,11,2.2],[192,14,2.3],[179,14,2.3],[166,11,2.1]];
+ return `<g${an?` class="wgf"`:""} style="transform-box:view-box;transform-origin:${x}px ${y}px"><defs><linearGradient id="fwg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfdcf0"/></linearGradient><linearGradient id="fwg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4edf9"/></linearGradient></defs><g transform="translate(${x} ${y})">${P.map(a=>f(a[0],a[1],a[2],"url(#fwg)")).join("")}${Sx.map(a=>f(a[0],a[1],a[2],"url(#fwg2)")).join("")}${Cv.map(a=>f(a[0],a[1],a[2],"#fff")).join("")}</g></g>`};
 const CFIRE=(x,y)=>{const f=(l,h,c,n)=>`<g class="fl ${n}"><path d="M${x} ${y}C${x-l*.2} ${y-h} ${x-l*.7} ${y-h*.7} ${x-l} ${y}C${x-l*.7} ${y+h*.7} ${x-l*.2} ${y+h} ${x} ${y}z" fill="${c}"/></g>`;
  return f(40,6,"#ff7a18","fl1")+f(26,4.4,"#ffc857","fl2")+f(13,2.8,"#fff3b0","fl3")+[0,.2,.4].map((d,i)=>`<circle class="em" cx="${x-14-i*7}" cy="${y-2+i*2}" r="1.1" fill="#ffb347" style="animation-delay:${d}s"/>`).join("")};
 const carNum=()=>{let n="7";try{const v=String(pget().num??"7");if(/^\d{1,2}$/.test(v))n=v}catch(e){}return n};
@@ -1605,14 +1605,35 @@ const TY={
 const BLK=[.03,.03,.035],DARK=[.08,.08,.09],CHR=[.8,.82,.86],WHT=[.95,.95,.95];
 
 /* ---------- νέα αξεσουάρ/εφέ (κοινά για GLB και procedural οχήματα) ---------- */
+/* ---- v183: ρεαλιστικά φτερά, αεροτομές, φλόγες ---- */
+const FLC=[[[1,.3,.05],[1,.55,.1],[.9,.15,.02]],[[1,.75,.2],[1,.85,.35],[1,.5,.1]],[[1,.97,.8],[1,.95,.6],[1,.8,.3]]],FLB=[[[.1,.35,1],[.2,.55,1],[.1,.2,.9]],[[.45,.8,1],[.6,.9,1],[.3,.6,1]],[[.95,1,1],[.9,1,1],[.7,.9,.1]]];
+function featherWing(){const g=new Geo(),S=1.2,rnd=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
+ const feather=(rx,ry,rz,an,l,wm,dy,col,bend)=>{const M=9,Cc=5,D=[-Math.cos(an),0,Math.sin(an)],P=[Math.sin(an),0,Math.cos(an)],R=[];
+  for(let i=0;i<=M;i++){const u=i/M,w=wm*(.42+.58*Math.min(1,u*4.5))*Math.sqrt(Math.max(0,1-Math.pow(u,2.8))),row=[];
+   const cx=rx+D[0]*l*u,cz=rz+D[2]*l*u,cy=ry+dy-bend*l*u*u;
+   for(let j=0;j<Cc;j++){const s=j/(Cc-1)*2-1,arch=.022*(1-s*s)*(1-.5*u),edge=-.012*s*s*u;row.push([cx+P[0]*w*s,cy+arch+edge,cz+P[2]*w*s])}R.push(row)}
+  grid(g,R,false,(i,j)=>{const u=i/M,c=Math.abs(j-2)===0,tint=1-.12*u,v=1-(c?.1:0);return[2,[Math.min(1,col[0]*tint*v*1.12),Math.min(1,col[1]*tint*v*1.12),Math.min(1,col[2]*(1-.06*u)*v*1.1+.02*u)]]})};
+ const N=9;
+ for(let i=0;i<N;i++){const t=i/(N-1),rz=S*(.14+.78*t),an=Math.PI*(.07+.40*t),l=.62+.46*Math.sin(Math.PI*(.06+.88*t)),j=.97-.03*rnd();feather(-.02,-.008,rz,an,l,.105,0,[.80*j,.83*j,.91*j],.16)}
+ for(let i=0;i<N;i++){const t=(i+.5)/N,rz=S*(.12+.80*t),an=Math.PI*(.06+.38*t),l=.46*(.7+.4*Math.sin(Math.PI*(.06+.88*t))),j=.97+.03*rnd();feather(-.015,.012,rz,an,l,.1,0,[.93*j,.95*j,.99*j],.12)}
+ for(let i=0;i<N;i++){const t=(i+.2)/N,rz=S*(.1+.8*t),an=Math.PI*(.05+.34*t),l=.26*(.7+.4*Math.sin(Math.PI*(.06+.88*t))),j=.98+.02*rnd();feather(-.01,.034,rz,an,l,.085,0,[.99*j,.99*j,1],.08)}
+ cyl(g,[0,.03,0],[-.02,.04,S*.98],.034,.014,[.9,.9,.95],2,8);
+ return g}
+function airfoil(g,x,y,z,ch,th,span,col,k,tilt){const N=26,rings=[],ca=Math.cos(tilt||0),sa=Math.sin(tilt||0),pr=[];
+ for(let j=0;j<N;j++){const a=2*Math.PI*j/N,px=ch*.5*Math.cos(a),py=th*.5*Math.sin(a)*(1-.38*Math.cos(a))+th*.35*(1-Math.pow(2*px/ch,2));pr.push([px*ca-py*sa,px*sa+py*ca])}
+ [-1,-.34,.34,1].forEach(f=>rings.push(pr.map(p=>[x+p[0],y+p[1],z+f*span/2])));
+ grid(g,rings,true,()=>[k,col])}
+function flameGeo(len,r,cols){const g=new Geo(),M=12,K=14,R=[];
+ for(let i=0;i<=M;i++){const u=i/M,rad=r*Math.pow(1-u,.75)*(.72+.28*Math.sin(Math.PI*Math.min(1,u*1.7))),ring=[];for(let j=0;j<K;j++){const a=2*Math.PI*j/K,wob=1+.08*Math.sin(a*3+u*9);ring.push([-len*u,rad*wob*Math.cos(a),rad*wob*Math.sin(a)])}R.push(ring)}
+ grid(g,R,true,(i)=>{const u=i/M,c=u<.5?cols[0]:cols[1],d=u<.5?cols[1]:cols[2],q=u<.5?u*2:(u-.5)*2;return[4,[c[0]+(d[0]-c[0])*q,c[1]+(d[1]-c[1])*q,c[2]+(d[2]-c[2])*q]]});return g}
 function accNew(has,B,g,fx){const{x0,x1,y0,y1,z1,top}=B,Hh=y1-y0,wh=B.wh||[];
  if(has("carbon")){const CF=[.04,.045,.05],x=x0+.24,y=top(x0+.3)+.4,Wd=z1*2;
-  box(g,x,y,0,.5,.045,Wd*.98,CF,5);box(g,x-.08,y+.07,0,.2,.03,Wd*.98,CF,5);
+  airfoil(g,x,y,0,.5,.07,Wd*.98,CF,5,.12);airfoil(g,x-.08,y+.09,0,.22,.04,Wd*.98,CF,5,.28);
   [1,-1].forEach(s=>{box(g,x-.01,y,s*Wd*.49,.58,.24,.035,CF,5);box(g,x+.02,y+.1,s*Wd*.49,.5,.025,.04,[.95,.15,.2],4);box(g,x+.03,y-.22,s*Wd*.3,.09,.4,.05,CF,5)});
   box(g,x1-.12,y0+.05,0,.55,.035,z1*1.75,CF,5);box(g,x1-.12,y0+.075,0,.5,.012,z1*1.6,[.95,.15,.2],4)}
  if(has("nitro")){const gy=y0+.2;fx.flames=fx.flames||[];
   [1,-1].forEach(s=>{cyl(g,[x0+.1,gy,s*z1*.3],[x0-.26,gy,s*z1*.3],.1,.13,CHR,3,10);cyl(g,[x0-.26,gy,s*z1*.3],[x0-.3,gy,s*z1*.3],.07,.07,[.1,.5,1],4,10);
-   [0,1,2].forEach(q=>{const f=new Geo();sphere(f,0,0,0,.62-q*.14,.11-q*.025,.11-q*.025,q===0?[.15,.45,1]:q===1?[.4,.8,1]:[.95,1,1],4,10);fx.flames.push({g:f,x:x0-.32+q*.07,y:gy,z:s*z1*.3})})})}
+   [0,1,2].forEach(q=>fx.flames.push({g:flameGeo(.95-q*.2,.1-q*.025,FLB[q]),x:x0-.3,y:gy,z:s*z1*.3}))})}
  if(has("plasma")){fx.trail=[];for(let k=0;k<26;k++){const q=new Geo(),r=.07+.05*Math.random();sphere(q,0,0,0,r,r*.7,r,k%2?[.1,.95,.85]:[.95,.2,.9],4,6);fx.trail.push({g:q,x:x0-.3,y:y0+.12+Math.random()*.3,z:(Math.random()-.5)*z1*1.2,ph:k/26})}}
  if(has("mach")){fx.mach=[0,1,2].map(i=>{const r=new Geo(),N=24;for(let k=0;k<N;k++){const a=k/N*6.283;sphere(r,0,Math.cos(a),Math.sin(a),.05,.05,.05,[.96,.98,1],4,5)}return{g:r,ph:i/3,x:x1+.05,y:(y0+y1)/2,ry:Hh*.62,rz:z1*1.2}})}
  if(has("maglev")){fx.mag=wh.map(w=>{const d=new Geo();sphere(d,0,0,0,.62,.012,.62,[.1,.9,.95],4,14);sphere(d,0,.01,0,.42,.012,.42,[.02,.12,.18],4,12);return{g:d,x:w[0],z:w[2]}})}
@@ -1674,13 +1695,12 @@ function build(sel){const T=TY[sel.t]||TY.rally,g=new Geo(),has=a=>(sel.a||[]).i
  /* αξεσουάρ */
  if(has("stripe")){[.16,-.16].forEach(z0=>{const P=[];for(let i=0;i<=60;i++){const x=hl-.05-(L-.1)*i/60;let y=top(x);if(x<cf&&x>cr){const r=rp(x);if(r>y)y=r}P.push([x,y+.012])}
   for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],za=z0-.06,zb=z0+.06,n=nrm(crs([b[0]-a[0],b[1]-a[1],0],[0,0,1]));const nn=n[1]<0?[-n[0],-n[1],0]:n;quad(g,[a[0],a[1],za],[b[0],b[1],za],[b[0],b[1],zb],[a[0],a[1],zb],nn,WHT,0.5)}})}
- if(has("spoiler")){const x=-hl+.25,y=Math.max(top(x),T.belt)+.32;box(g,x,y,0,.32,.05,T.W*.92,DARK,5);[1,-1].forEach(s=>box(g,x+.02,y-.16,s*T.W*.3,.08,.3,.05,DARK,5));[1,-1].forEach(s=>box(g,x,y+.06,s*T.W*.46,.36,.16,.02,null,0))}
+ if(has("spoiler")){const x=-hl+.25,y=Math.max(top(x),T.belt)+.32;airfoil(g,x,y,0,.34,.06,T.W*.92,DARK,5,.1);[1,-1].forEach(s=>box(g,x+.02,y-.16,s*T.W*.3,.08,.3,.05,DARK,5));[1,-1].forEach(s=>box(g,x,y+.06,s*T.W*.46,.36,.16,.02,null,0))}
  if(has("star")){[1,-1].forEach(s=>{const x=cr+.25+(sel.t==="pickup"?-.6:0),cy=(T.belt+T.yb)/2+.03,pts=[];for(let k=0;k<10;k++){const an=Math.PI/2+Math.PI*k/5,r=k%2?.07:.17;pts.push([x+r*Math.cos(an),cy+r*Math.sin(an)])}
   if(sel.t==="pickup")return;const z=s*(T.W/2*plan(x)+.007),o=g.p.length/3;g.v([x,cy,z],[0,0,s],[1,.8,.15],3);pts.forEach(p=>g.v([p[0],p[1],z],[0,0,s],[1,.8,.15],3));for(let k=0;k<10;k++)g.i.push(o,o+1+k,o+1+(k+1)%10)})}
  const fx={};
- if(has("wings")){fx.wings=[1,-1].map(s=>{const w=new Geo();for(let f=0;f<5;f++){const an=(.22+f*.08)*Math.PI,l=1.15-Math.abs(f-2)*.12,ca=Math.cos(an),sa=Math.sin(an);
-   const D=[-ca,0,sa],Q=[sa,0,ca],wd=.15,pt=(u,v,h)=>[D[0]*u+Q[0]*v,h,D[2]*u+Q[2]*v];quad(w,pt(0,0,0),pt(l*.45,wd,.03),pt(l,0,.05),pt(l*.45,-wd,.03),[0,1,0],[.82,.86,.95],4)}return{g:w,x:(cf+cr)/2+.25,y:T.belt+.08,z:s*(T.W/2*plan(0)*(1-T.tb)+.05),s}})}
- if(has("flames")){fx.flames=[0,1,2].map(q=>{const f=new Geo();sphere(f,0,0,0,.35-q*.09,.09-q*.02,.09-q*.02,q===0?[1,.45,.05]:q===1?[1,.75,.2]:[1,.95,.7],4,10);return{g:f,x:-hl-.25+q*.06,y:T.yb+.06,z:-T.W*.3}})}
+ if(has("wings")){fx.wings=[1,-1].map(s=>{const w=featherWing();return{g:w,x:(cf+cr)/2+.25,y:T.belt+.08,z:s*(T.W/2*plan(0)*(1-T.tb)+.05),s}})}
+ if(has("flames")){fx.flames=[0,1,2].map(q=>({g:flameGeo(.62-q*.13,.14-q*.035,FLC[q]),x:-hl+.04,y:T.yb+.06,z:-T.W*.3}))}
  if(has("spark")){fx.spark=[];for(let k=0;k<26;k++){const s=new Geo(),r=.035+Math.random()*.03;sphere(s,0,0,0,r,r,r,[1,.95,.6],4,4);fx.spark.push({g:s,a:Math.random()*6.28,r:2.2+Math.random()*.9,h:.3+Math.random()*1.8,sp:.2+Math.random()*.5,ph:Math.random()*6})}}
  accNew(has,{x0:-hl,x1:hl,y0:T.yb,y1:T.roof,z1:T.W/2,top,wh:wheels.map(w=>[w.x,w.y,w.z])},g,fx);return{g,wheels,fx,T,hover:sel.t==="hover"}}
 function merge(g,o,mp,mn){const b=g.p.length/3;for(let q=0;q<o.p.length/3;q++){const p=[o.p[3*q],o.p[3*q+1],o.p[3*q+2]],n=[o.n[3*q],o.n[3*q+1],o.n[3*q+2]];g.v(mp(p),mn(n),[o.c[3*q],o.c[3*q+1],o.c[3*q+2]],o.k[q],[o.t[2*q],o.t[2*q+1]])}o.i.forEach(i=>g.i.push(b+i))}
@@ -1711,12 +1731,12 @@ function glbAcc(parts,sel,SC,cm){const has=a=>(sel.a||[]).indexOf(a)>=0,V=[];par
  const g=new Geo(),fx={},ny=bb.y0+H*.42,nx=bb.x0+L*.47,nz=side(nx,ny,.18);
  if(!sel.nonum)[1,-1].forEach(s=>{const z=s*(nz+.012),r=Math.min(.24,H*.15);quad(g,[nx-r,ny-r,z],[nx+r,ny-r,z],[nx+r,ny+r,z],[nx-r,ny+r,z],[0,0,s],WHT,6,s>0?[[0,1],[.25,1],[.25,0],[0,0]]:[[.25,1],[0,1],[0,0],[.25,0]])});
  if(has("star")){const x=bb.x0+L*.25,cy=ny,zz=side(x,cy,.18);[1,-1].forEach(s=>{const z=s*(zz+.012),o=g.p.length/3;g.v([x,cy,z],[0,0,s],[1,.8,.15],3);for(let k=0;k<10;k++){const an=Math.PI/2+Math.PI*k/5,r=k%2?.07:.17;g.v([x+r*Math.cos(an),cy+r*Math.sin(an),z],[0,0,s],[1,.8,.15],3)}for(let k=0;k<10;k++)g.i.push(o,o+1+k,o+1+(k+1)%10)})}
- if(has("spoiler")){const x=bb.x0+.3,y=topAt(bb.x0+.3)+.3,Wd=bb.z1*2;box(g,x,y,0,.32,.05,Wd*.92,DARK,5);[1,-1].forEach(s=>box(g,x+.02,y-.16,s*Wd*.3,.08,.3,.05,DARK,5))}
+ if(has("spoiler")){const x=bb.x0+.3,y=topAt(bb.x0+.3)+.3,Wd=bb.z1*2;airfoil(g,x,y,0,.34,.06,Wd*.92,DARK,5,.1);[1,-1].forEach(s=>box(g,x+.02,y-.16,s*Wd*.3,.08,.3,.05,DARK,5))}
  if(has("stripe")){const N=34,P=[];for(let i=0;i<=N;i++){const x=bb.x1-.08-(L-.16)*i/N;let y=-1e9;V.forEach(v=>{if(Math.abs(v[0]-x)<.2&&Math.abs(v[2])<.45)y=Math.max(y,v[1])});P.push([x,y])}
   [.16,-.16].forEach(z0=>{for(let i=0;i<N;i++){const A=P[i],B=P[i+1];if(A[1]<-1e8||B[1]<-1e8)continue;quad(g,[A[0],A[1]+.02,z0-.06],[B[0],B[1]+.02,z0-.06],[B[0],B[1]+.02,z0+.06],[A[0],A[1]+.02,z0+.06],[0,1,0],WHT,.5)}})}
- if(has("wings"))fx.wings=[1,-1].map(s=>{const w=new Geo();for(let f=0;f<5;f++){const an=(.22+f*.08)*Math.PI,l=1.15-Math.abs(f-2)*.12,ca=Math.cos(an),sa=Math.sin(an),D=[-ca,0,sa],Q=[sa,0,ca],wd=.15,pt=(u,v,h)=>[D[0]*u+Q[0]*v,h,D[2]*u+Q[2]*v];quad(w,pt(0,0,0),pt(l*.45,wd,.03),pt(l,0,.05),pt(l*.45,-wd,.03),[0,1,0],[.82,.86,.95],4)}
+ if(has("wings"))fx.wings=[1,-1].map(s=>{const w=featherWing();
   const y=bb.y0+H*.6;return{g:w,x:bb.x0+L*.5,y,z:s*(side(bb.x0+L*.5,y,.2)+.03),s}});
- if(has("flames"))fx.flames=[0,1,2].map(q=>{const f=new Geo();sphere(f,0,0,0,.35-q*.09,.09-q*.02,.09-q*.02,q===0?[1,.45,.05]:q===1?[1,.75,.2]:[1,.95,.7],4,10);return{g:f,x:bb.x0-.25+q*.06,y:bb.y0+.2,z:-bb.z1*.5}});
+ if(has("flames"))fx.flames=[0,1,2].map(q=>({g:flameGeo(.62-q*.13,.14-q*.035,FLC[q]),x:bb.x0+.04,y:bb.y0+.2,z:-bb.z1*.5}));
  if(has("spark")){fx.spark=[];for(let k=0;k<26;k++){const s=new Geo(),r=.035+Math.random()*.03;sphere(s,0,0,0,r,r,r,[1,.95,.6],4,4);fx.spark.push({g:s,a:Math.random()*6.28,r:2.2+Math.random()*.9,h:.3+Math.random()*1.8,sp:.2+Math.random()*.5,ph:Math.random()*6})}}
  accNew(has,{x0:bb.x0,x1:bb.x1,y0:bb.y0,y1:bb.y1,z1:bb.z1,top:topAt,wh:parts.filter(p=>p.wheel).map(p=>{const q=tp(p.M,[0,0,0]);return[q[0]*SC,q[1]*SC,q[2]*SC]})},g,fx);
  const OPEN=/^(kart|race)/.test(sel.t||"");let sx=bb.x0+L*(/^kart/.test(sel.t)?.12:.22),sy=topAt(sx);if(!OPEN){let by=-1e9;for(let k=2;k<=18;k++){const x=bb.x0+L*k/20,y=topAt(x);if(y>by+.04){by=y;sx=x}}sy=by}
@@ -1819,7 +1839,7 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
    if(opt.portrait)return;
    GP.forEach(p=>{gl.uniform2f(U.uKey,GLBT[sel.t]>=0?GLBT[sel.t]:0,!p.wheel&&GLBT[sel.t]>=0?1:0);draw(p.m,M4.mul(B,p.wheel?M4.mul(p.M,M4.rx(wa)):p.M))});draw(body,B);
    wh.forEach(({m,w})=>draw(m,M4.mul(B,M4.mul(M4.tr(w.x,w.y,w.z),M4.rz(-wa)))));
-   if(FX.wings)FX.wings.forEach(o=>draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x,o.y,o.z),M4.mul(M4.rx(-(1.0+Math.sin(t*5)*.35)),o.s<0?M4.sc(1,1,-1):M4.sc(1,1,1))))));
+   if(FX.wings)FX.wings.forEach(o=>draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x,o.y,o.z),(o.s<0?M4.mul(M4.sc(1,1,-1),M4.rx(-(1.0+Math.sin(t*5)*.35))):M4.rx(-(1.0+Math.sin(t*5)*.35)))))));
    if(FX.flames)FX.flames.forEach((o,q)=>{const f=1+Math.sin(t*25+q*2)*.18+st.spin*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-(f-1)*.3,o.y,o.z),M4.sc(f,1,1))))});
    if(FX.trail)FX.trail.forEach(o=>{const u=(t*.9+o.ph)%1,k=1-u*.8;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x-u*2.8,o.y+Math.sin(t*5+o.ph*9)*.06,o.z+Math.sin(t*3+o.ph*7)*.1),M4.sc(k*1.8,k,k))))});
    if(FX.mach)FX.mach.forEach(o=>{const u=(t*.7+o.ph)%1,k=.45+u*.9;draw(o.m,M4.mul(B,M4.mul(M4.tr(o.x+u*1.5,o.y,0),M4.sc(1,o.ry*k,o.rz*k))))});
@@ -2027,19 +2047,17 @@ async function leagueScreen(){setBg("kin");medDefs();lgTouch();
  if(!r.board||!r.board.length){say(`<p class="pnt" style="margin:0">Η κατάταξη εμφανίζεται όταν παίζουν την ίδια εβδομάδα τουλάχιστον 8 παιδιά. Τώρα παίζουν ${r.active||0}. Μέχρι τότε συνέχισε προς τον στόχο σου.</p>`);return}
  say(`<div class="lgb">${r.board.map(e=>`<div class="lgr${e.me?" me":""}"><b>${e.rank}. ${e.me?"Εσύ":esc(e.nick)}</b><span>${e.xp} XP</span></div>`).join("")}</div><p class="pnt" style="margin:8px 0 0">Βλέπεις τους 3 πρώτους και όσους είναι δίπλα σου στη λίγκα ${esc(LGN[lv][0])}. Φαίνονται μόνο ψευδώνυμα.</p>`)}
 
-function profile(){const p=pget();let mdt=0,mds="",lgl=0,lgx=0;try{lgl=lgLevel();lgx=lgWeekXP()}catch(e){}try{mdt=medAll().reduce((a,x)=>a+x.l,0);mds=medShelf()}catch(e){}setBg(p.bg);const ik=instKind();
- $.innerHTML=`<i data-bar="pf" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">🎨</span></div><h1>Το προφίλ μου</h1><div class="pv pv3" id="pv3">${CAR(carC(),1)}<small class="g3h">👆 Σύρε για να το γυρίσεις · πάτα για μαρσάρισμα</small></div><p style="text-align:center;margin:0 0 12px"><b>${esc(P.name)}</b> · ${totXP()} XP</p><div style="text-align:center">${chTitleHtml()}</div>
+function profile(){const p=pget();setBg(p.bg);const ik=instKind();
+ $.innerHTML=`<i data-bar="pf" style="display:none"></i><div class="top"><button class="ex" id="bk">‹ Αρχική</button></div><h1>Το προφίλ μου</h1><div class="pv pv3" id="pv3">${CAR(carC(),1)}<small class="g3h">👆 Σύρε για να το γυρίσεις · πάτα για μαρσάρισμα</small></div><p style="text-align:center;margin:0 0 12px"><b>${esc(P.name)}</b> · ${totXP()} XP</p><div style="text-align:center">${chTitleHtml()}</div>
  <div class="pgh">Το παιχνίδι μου</div>
  <button class="chb" id="pgb" style="background:linear-gradient(135deg,#2f6fdc,#4cd9a0)"><span>📊</span><div><b>Η πρόοδός μου</b><small>Αστέρια, XP, αδύναμα σημεία</small></div></button>
  <button class="chb" id="pcl" style="background:linear-gradient(135deg,#7c3aed,#22d3ee)"><span>🏫</span><div><b>Οι τάξεις μου</b><small>Α΄, Β΄, Γ΄ Λυκείου με τον ίδιο κωδικό</small></div></button>
  <button class="chb" id="pa"><span>🚗</span><div><b>Το όχημά μου</b><small>Χρώμα, όχημα, αξεσουάρ, σκηνικό</small></div></button>
- <button class="chb" id="pmd" style="background:linear-gradient(135deg,#a8630a,#e0a030)"><span>🏅</span><div><b>Τα μετάλλιά μου</b><small>${mdt}/24 βαθμίδες</small></div></button><div class="mshelf" id="pmsh" aria-hidden="true">${mds}</div>
- <button class="chb" id="plg" style="background:linear-gradient(135deg,#1c58c8,#7a6bff)"><span>💎</span><div><b>Η λίγκα μου</b><small>Λίγκα ${LGN[lgl][0]} · ${lgx} XP αυτή την εβδομάδα</small></div></button>
  <div class="pgh">Λογαριασμός</div>
  <button class="prow" id="ps"><span>⚙️</span><div><b>Ρυθμίσεις</b><small>Χρονόμετρο, ειδοποιήσεις, κωδικός, λογαριασμός</small></div></button>
  ${ik?`<button class="prow" id="pi"><span>📲</span><div><b>Εγκατάσταση εφαρμογής</b><small>Να ανοίγει σαν κανονική εφαρμογή</small></div></button>`:""}
  <button class="prow" id="pp"><span>📱</span><div><b>Η εφαρμογή</b><small>Οδηγίες, δημιουργός, επικοινωνία</small></div></button>`;
- $$("pgb").onclick=progressScreen;$$("pcl").onclick=classesSheet;$$("pa").onclick=avatarSheet;$$("pmd").onclick=medalsScreen;$$("pmsh").onclick=medalsScreen;$$("plg").onclick=leagueScreen;$$("ps").onclick=settingsSheet;$$("pp").onclick=appSheet;if($$("pi"))$$("pi").onclick=instGo;$$("bk").onclick=home;g3Mount()}
+ $$("pgb").onclick=progressScreen;$$("pcl").onclick=classesSheet;$$("pa").onclick=avatarSheet;$$("ps").onclick=settingsSheet;$$("pp").onclick=appSheet;if($$("pi"))$$("pi").onclick=instGo;$$("bk").onclick=home;g3Mount()}
 /* ---- v180: ο κωδικός μου + διαγραφή λογαριασμού ---- */
 function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true).catch(()=>false)}catch(e){}return Promise.resolve(false)}
 function codeSheet(){let show=false,msg="";
