@@ -290,7 +290,7 @@ function start(opts){
 #rv-nbw{height:9px;border-radius:5px;background:rgba(0,0,20,.55);border:1.5px solid rgba(125,227,255,.9);margin-bottom:5px;overflow:hidden;opacity:0;transition:opacity .15s}#rv-nbw.on{opacity:1}#rv-nbw i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#3b82ff,#7de3ff);box-shadow:0 0 10px #7de3ff}
 #rv-tm{left:50%;top:8px;transform:translateX(-50%);text-align:center;font-size:11px;letter-spacing:.12em}
 #rv-tm b{display:block;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
-#rv-tm small{display:none}#rideov.brk #rv-tm,#rideov.brk #rv-nt{display:none}#rv-tt{left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;display:none;white-space:nowrap}
+#rv-tm small{display:none}#rideov.brk #rv-tm,#rideov.brk #rv-nt{display:none}#rv-tt{left:50%;top:70px;transform:translateX(-50%);background:rgba(0,0,0,.5);padding:7px 16px;border-radius:999px;font-size:14px;font-weight:700;display:none;white-space:normal;text-align:center;max-width:min(86vw,560px);line-height:1.25}
 #rv-warn{left:50%;top:82px;transform:translateX(-50%);color:#ff6272;font-size:15px;letter-spacing:.12em;opacity:0;transition:opacity .15s}
 #rv-warn.on{opacity:1}
 #rv-mm{right:max(16px,env(safe-area-inset-right,0px));top:58px;width:104px;height:104px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.45);position:absolute;pointer-events:none}
@@ -304,7 +304,12 @@ function start(opts){
 #rv-ib{display:flex;gap:22px;align-items:center;justify-content:center;max-width:100%}#rv-ic{height:min(80vh,330px);width:min(80vh,330px);flex:none;border-radius:16px}
 #rv-ii{text-align:left;max-width:300px}#rv-it{font-size:22px;font-weight:800}#rv-is,#rv-im2{font-size:13px;opacity:.9;margin:3px 0}
 .rvw{border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:7px 10px;font:700 13px system-ui;margin:6px 6px 0 0}.rvw.on{background:#19e6c1;color:#04251f;border-color:#19e6c1}.rvw.lk{opacity:.55}
-@media(max-height:380px){#rv-ii{max-width:250px}#rv-it{font-size:18px}.rvg{padding:10px 20px;font-size:16px;margin-top:8px}}
+@media(max-height:430px){.rvo{padding:6px max(14px,env(safe-area-inset-right,0px)) 6px max(14px,env(safe-area-inset-left,0px));justify-content:safe center;overflow-y:auto}
+#rv-ib{gap:14px}#rv-ic{height:min(84vh,300px);width:min(84vh,300px)}#rv-ii{max-width:360px}#rv-it{font-size:17px}#rv-is,#rv-im2{font-size:12px;margin:2px 0}
+.rvw{padding:5px 9px;font-size:12px;margin:4px 4px 0 0}.rvg{padding:8px 14px;font-size:15px;margin-top:6px}#rv-ii .rvg,.rvo .rvg.s{margin-left:0;margin-right:6px}#rv-pz .rvg.s,#rv-end .rvg.s{margin-left:0}
+.rvo h1{font-size:22px;margin:0 0 2px}.rvo p{margin:2px 0;font-size:13px}.rvbig{font-size:38px;margin:0}#rv-md{font-size:34px!important}}
+@media(max-height:430px){#rv-end .rvg{padding:7px 11px;font-size:13px;margin:5px 3px 0}#rv-end>div:last-child{display:flex;flex-wrap:wrap;justify-content:center}}
+@media(max-height:340px){#rv-et{display:none}#rv-end .rvbig{font-size:26px}#rv-ei{font-size:12px;line-height:1.3}.rvbig{font-size:30px}#rv-md{font-size:26px!important}.rvo p{font-size:12px}#rv-ic{height:min(88vh,260px);width:min(88vh,260px)}}
 .rvb{position:absolute;top:10px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(10,16,32,.55);color:#fff;font:700 13px system-ui;padding:8px 12px}
 #rv-x{right:max(16px,env(safe-area-inset-right,0px))}
 #rv-sn{right:calc(max(16px,env(safe-area-inset-right,0px)) + 52px)}#rv-ps{right:calc(max(16px,env(safe-area-inset-right,0px)) + 104px)}#rv-fu{pointer-events:none;display:none}
@@ -511,7 +516,7 @@ function start(opts){
     let lo=Math.min(0,...Y),hi=Math.max(...Y);if(gTab==="a"){lo=Math.min(lo,-1);hi=Math.max(hi,1)}const st=nice((hi-lo)/4||1);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi*1.04/st)*st;
     q.innerHTML='<div id="rv-gt"><button data-k="u">u–t</button><button data-k="a">α–t</button><button data-k="x">x–t</button></div><canvas id="rv-gc"></canvas><div id="rv-gi" style="margin-top:5px;font-size:13px;line-height:1.35"></div>';
     [...q.querySelectorAll("#rv-gt button")].forEach(b=>{b.className=b.dataset.k===gTab?"on":"";b.onclick=()=>graph(b.dataset.k)});
-    const c=$("rv-gc"),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.min(480,q.clientWidth||480),H=140;c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);
+    const c=$("rv-gc"),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.min(480,q.clientWidth||480),H=clamp(innerHeight-170,90,140);c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);
     const L0=40,R0=10,T0=16,B0=28,px=t=>L0+(W-L0-R0)*t/Tm,py=v=>H-B0-(H-B0-T0)*(v-lo)/(hi-lo),tA=i=>(i+1)*dts;
     const draw=ci=>{g.clearRect(0,0,W,H);g.font="11px system-ui";g.lineWidth=1;
       for(let v=lo;v<=hi+1e-9;v+=st){g.strokeStyle=Math.abs(v)<1e-9?"rgba(255,255,255,.45)":"rgba(255,255,255,.12)";g.beginPath();g.moveTo(L0,py(v));g.lineTo(W-R0,py(v));g.stroke();g.fillStyle="#9fb0d0";g.textAlign="right";g.fillText(+v.toFixed(2),L0-4,py(v)+4)}
