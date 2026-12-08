@@ -4,9 +4,9 @@ const SCN={"CommonTree_3": [{"c": "62433e", "p": "4f/IAFUA3v8pAFwALAAoAF4A4f/IAF
 const u16=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Int16Array(a.buffer)};
 const M={};Object.keys(SCN).forEach(k=>{M[k]=SCN[k].map(p=>({c:[0,2,4].map(i=>parseInt(p.c.substr(i,2),16)/255),p:u16(p.p)}))});
 /* g: G3.Geo, κόσμος k=20. tint: πολλαπλασιαστής χρώματος */
-function place(g,name,x,y,z,s,ry,tint){const m=M[name];if(!m)return 0;const c=Math.cos(ry),sn=Math.sin(ry),t=tint||1;let n=0;
- m.forEach(gr=>{const P=gr.p,col=[Math.min(1,gr.c[0]*t),Math.min(1,gr.c[1]*t),Math.min(1,gr.c[2]*t)];
+function place(g,name,x,y,z,s,ry,tint,ov){const m=M[name];if(!m)return 0;const c=Math.cos(ry),sn=Math.sin(ry),t=tint||1,cm=ov&&ov.cm||[1,1,1];let n=0;
+ m.forEach(gr=>{const P=gr.p,col=[Math.min(1,gr.c[0]*t*cm[0]),Math.min(1,gr.c[1]*t*cm[1]),Math.min(1,gr.c[2]*t*cm[2])];
   for(let i=0;i<P.length;i+=9){const V=[];for(let j=0;j<3;j++){const a=P[i+j*3]/1000,b=P[i+j*3+1]/1000,d=P[i+j*3+2]/1000;V.push([x+(a*c+d*sn)*s,y+b*s,z+(-a*sn+d*c)*s])}
    const ux=V[1][0]-V[0][0],uy=V[1][1]-V[0][1],uz=V[1][2]-V[0][2],vx=V[2][0]-V[0][0],vy=V[2][1]-V[0][1],vz=V[2][2]-V[0][2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
-   const o=g.p.length/3;for(let j=0;j<3;j++)g.v(V[j],[nx,ny,nz],col,20,[0,0]);g.i.push(o,o+1,o+2);n++}});return n}
+   let cc=col;if(ov&&ov.snow){const q=Math.max(0,Math.min(.93,(ny-.28)/.4));cc=[col[0]+(.96-col[0])*q,col[1]+(.98-col[1])*q,col[2]+(1-col[2])*q]}const o=g.p.length/3;for(let j=0;j<3;j++)g.v(V[j],[nx,ny,nz],cc,20,[0,0]);g.i.push(o,o+1,o+2);n++}});return n}
 return{place,names:Object.keys(M)}})();
