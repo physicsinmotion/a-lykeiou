@@ -458,7 +458,7 @@ function start(opts){
 <div class="rvo" id="rv-in"><div id="rv-ib"><canvas id="rv-ic" width="660" height="660"></canvas><div id="rv-ii"><div id="rv-it"></div><div id="rv-is"></div><div id="rv-iw"></div><div id="rv-im2"></div><div id="rv-pq" style="display:none"></div><div><button class="rvg" id="rv-go">ΕΚΚΙΝΗΣΗ ▶</button><button class="rvg s" id="rv-nt2">🎲 Νέα πίστα</button><button class="rvg s" id="rv-bk2">🛑 Δοκιμή φρένου</button></div></div></div></div>
 <div class="rvo" id="rv-sg"><h1 id="rv-sgt"></h1><div id="rv-sgb"><div id="rv-sgl"><div id="rv-sgg"></div></div><div id="rv-sgr"><div id="rv-sgm"></div><div id="rv-sgq"></div></div></div><div id="rv-sgx"></div></div>
 <div class="rvo" id="rv-bkp"><div style="font-size:40px">🛑</div><h1>Φρενάρισμα</h1><div id="rv-bkr" style="font-size:15px;line-height:1.55;max-width:460px"></div><div><button class="rvg" id="rv-ba">ΞΑΝΑ</button><button class="rvg s" id="rv-bw">🌧️</button><button class="rvg s" id="rv-bx">Έξοδος</button></div></div>
-<div class="rvo" id="rv-pz"><div style="font-size:46px">⏸</div><h1>Παύση</h1><p id="rv-pf"></p><div id="rv-pa"><button class="rvg s" id="rv-pm">🔊</button><input type="range" id="rv-pv" min="0" max="100" aria-label="Ένταση"><button class="rvg s" id="rv-pe">Ήχος κινητήρα: νέος</button></div><div><button class="rvg" id="rv-rs">ΣΥΝΕΧΕΙΑ</button><button class="rvg s" id="rv-rx">Έξοδος</button></div></div>
+<div class="rvo" id="rv-pz"><div style="font-size:46px">⏸</div><h1>Παύση</h1><p id="rv-pf"></p><div id="rv-pa"><button class="rvg s" id="rv-rp">⚠️ Αναφορά προβλήματος</button><button class="rvg s" id="rv-pm">🔊</button><input type="range" id="rv-pv" min="0" max="100" aria-label="Ένταση"><button class="rvg s" id="rv-pe">Ήχος κινητήρα: νέος</button></div><div><button class="rvg" id="rv-rs">ΣΥΝΕΧΕΙΑ</button><button class="rvg s" id="rv-rx">Έξοδος</button></div></div>
 <div class="rvo" id="rv-rot"><div style="font-size:60px">📱↻</div><h1>Γύρισε το κινητό οριζόντια</h1><p>Η βόλτα παίζεται σε landscape.</p></div>`;
   document.body.appendChild(root);
   const $=id=>root.querySelector("#"+id);
@@ -721,20 +721,22 @@ function start(opts){
   const countdown=()=>{gstate="cd";running=false;const el=$("rv-cd");let n=3;el.style.opacity=1;audio();if(ac&&ac.state==="suspended")ac.resume();
     (function tick(){if(closed)return;if(n>0){el.textContent=n;beep(520,.2);n--;setTimeout(tick,700)}else{el.textContent="GO!";beep(880,.4);running=true;inp.go=true;gstate="run";setTimeout(()=>{el.style.opacity=0},600)}})()};
   $("rv-ag").onclick=reset;$("rv-nt3").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}};
-  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);removeEventListener("keyup",ku);removeEventListener("resize",resize);clearInterval(rzi);removeEventListener("resize",sizeFv);removeEventListener("resize",sizeRn);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}try{const fix=()=>{const m=document.querySelector("meta[name=viewport]");if(m){const c=m.content;m.content=c+",maximum-scale=1";setTimeout(()=>{m.content=c},60)}scrollTo(0,0);dispatchEvent(new Event("resize"))};setTimeout(fix,150);setTimeout(fix,700)}catch(e){}};
-  $("rv-x").onclick=close;$("rv-ex").onclick=close;$("rv-rx").onclick=close;
+  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);removeEventListener("keyup",ku);removeEventListener("resize",resize);clearInterval(rzi);clearInterval(lmi);try{opts.onTime&&opts.onTime((Date.now()-tOpen)/1000)}catch(e){}removeEventListener("resize",sizeFv);removeEventListener("resize",sizeRn);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}try{const fix=()=>{const m=document.querySelector("meta[name=viewport]");if(m){const c=m.content;m.content=c+",maximum-scale=1";setTimeout(()=>{m.content=c},60)}scrollTo(0,0);dispatchEvent(new Event("resize"))};setTimeout(fix,150);setTimeout(fix,700)}catch(e){}};
+  $("rv-x").onclick=close;$("rv-ex").onclick=close;$("rv-rx").onclick=close;$("rv-rp").onclick=()=>{try{opts.report&&opts.report({fps:Math.round(fpsAvg*10)/10})}catch(e){}};
   const fuelTxt=()=>{try{return opts.fuel?opts.fuel():""}catch(e){return""}};
   const setP=v=>{if(v&&gstate!=="run")return;paused=v;$("rv-pz").classList.toggle("on",v);$("rv-pf").textContent=fuelTxt()+" · όχημα έως "+Math.round(s.vm*3.6)+" km/h";$("rv-ps").textContent=v?"▶":"⏸";try{if(ac)v?ac.suspend():(!muted&&ac.resume())}catch(e){}};
   $("rv-ps").onclick=()=>setP(!paused);$("rv-rs").onclick=()=>setP(false);
   const vis=()=>{if(document.hidden)setP(true)};document.addEventListener("visibilitychange",vis);
   const fu=()=>{$("rv-fu").textContent=fuelTxt()};fu();
-  const resize=()=>{const ov=!!STG&&["rv-in","rv-sg"].some(i=>{const e=$(i);return e&&e.classList.contains("on")});$("rv-rot").classList.toggle("on",!ov&&innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();const rzi=setInterval(resize,300);
+  const resize=()=>{const ov=!!STG&&["rv-in","rv-sg"].some(i=>{const e=$(i);return e&&e.classList.contains("on")});$("rv-rot").classList.toggle("on",!ov&&innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();const rzi=setInterval(resize,300);const lmi=setInterval(()=>{try{if(STG||!opts.left)return;const l=opts.left((Date.now()-tOpen)/1000);if(l<=0&&!lmShown){lmShown=true;const d=document.createElement("div");d.className="rvo on";d.style.zIndex=99;d.innerHTML='<div style="font-size:46px">⏱️</div><h1>Τέλος χρόνου για σήμερα</h1><p>Η βόλτα ξεκουράζεται. Συνέχισε με κουίζ και έλα ξανά αύριο!</p><button class="rvg" id="rv-lx">Έξοδος</button>';root.appendChild(d);d.querySelector("#rv-lx").onclick=close}}catch(e){}},1000);
   try{const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 
   /* βρόχος παιχνιδιού: σταθερό βήμα φυσικής 1/60 */
   let acc=0;
+  let fpsN=0,fpsT=0,fpsAvg=0,fpsW=0,slowSent=false,lmShown=false;const tOpen=Date.now();
   drv.tick=dt=>{
-    if(paused)return;
+     if(paused)return;
+     if(!document.hidden&&dt<1){fpsT+=dt;fpsN++;if(fpsT>=6){fpsAvg=fpsN/fpsT;fpsW++;if(fpsW>=2&&fpsAvg<16&&!slowSent){slowSent=true;try{opts.onSlow&&opts.onSlow(fpsAvg)}catch(e){}}fpsN=0;fpsT=0}}
     if(!$("rv-rot").classList.contains("on")){
       acc+=dt;let n=0;
       while(acc>=1/60&&n<4){acc-=1/60;n++;
