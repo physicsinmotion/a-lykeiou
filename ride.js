@@ -399,6 +399,16 @@ function start(opts){
 .sgq b{display:block;margin-bottom:5px}.sgq .rvw{display:block;width:100%;text-align:left;margin:4px 0 0}.sgq .rvw.ok{background:#19e6c1;color:#04251f;border-color:#19e6c1}.sgq .rvw.no{background:#ff4d5e;border-color:#ff4d5e}
 @media(max-height:340px){.stg #rv-it{font-size:14px;margin:0 0 2px}.stg #rv-pq .pqq{font-size:12px;margin:2px 0}#rv-pq .pqo{flex-wrap:nowrap;gap:6px}.pqb{width:auto;flex:1 1 0;min-width:0;max-width:none;flex-direction:row;padding:4px 6px;gap:5px;font-size:11px;text-align:left;line-height:1.15}.pqb span{min-width:0;overflow-wrap:anywhere}.pqb svg{width:36px;height:22px;flex:none}.stg #rv-go{padding:8px 22px;font-size:15px;margin-top:2px}#rv-sgt{display:none}.gsp{padding:5px 8px;font-size:12px;margin:3px 0}.gsp .gf{width:34px;height:34px}.pqb{width:96px}.pqb svg{height:30px}}
 .pips{display:none}
+@media(orientation:landscape){
+.stg #rv-in{text-align:left;background:linear-gradient(180deg,#0e1730,#1f2a55 60%,#3a2f5a);-webkit-backdrop-filter:none;backdrop-filter:none}
+.stg #rv-ii{max-width:760px;width:100%;margin:0 auto;text-align:left}
+.stg #rv-it{text-align:left;font-size:20px;margin:0 0 4px}
+.stg .pips{display:flex;gap:6px;margin:0 0 6px}.stg .pips i{flex:1;height:5px;border-radius:3px;background:#2a3a70}.stg .pips i.d{background:#19e6c1}.stg .pips i.on{background:#ffb84d}
+.stg .gsp{background:rgba(255,255,255,.08);margin:0 0 6px}
+.stg #rv-im2{background:#ffb84d;color:#3a2300;font-weight:700;border-radius:12px;padding:8px 12px;margin:0 0 6px;opacity:1}
+.stg #rv-go{height:46px;padding:0 28px;border-radius:12px}
+.stg #rv-ii .rvg.s{background:transparent;color:#9db0dc;font-weight:600}
+}
 @media(orientation:portrait){
 .stg #rv-in,.stg #rv-sg{justify-content:flex-start;align-items:stretch;text-align:left;padding:max(18px,env(safe-area-inset-top,0px)) 18px max(20px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#0e1730,#1f2a55 60%,#3a2f5a);-webkit-backdrop-filter:none;backdrop-filter:none;overflow-y:auto}
 .stg #rv-ib{width:100%;display:flex;flex:1}
@@ -701,7 +711,7 @@ function start(opts){
   const countdown=()=>{gstate="cd";running=false;const el=$("rv-cd");let n=3;el.style.opacity=1;audio();if(ac&&ac.state==="suspended")ac.resume();
     (function tick(){if(closed)return;if(n>0){el.textContent=n;beep(520,.2);n--;setTimeout(tick,700)}else{el.textContent="GO!";beep(880,.4);running=true;inp.go=true;gstate="run";setTimeout(()=>{el.style.opacity=0},600)}})()};
   $("rv-ag").onclick=reset;$("rv-nt3").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}};
-  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);removeEventListener("keyup",ku);removeEventListener("resize",resize);removeEventListener("resize",sizeFv);removeEventListener("resize",sizeRn);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}};
+  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);removeEventListener("keyup",ku);removeEventListener("resize",resize);removeEventListener("resize",sizeFv);removeEventListener("resize",sizeRn);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}try{const fix=()=>{const m=document.querySelector("meta[name=viewport]");if(m){const c=m.content;m.content=c+",maximum-scale=1";setTimeout(()=>{m.content=c},60)}scrollTo(0,0);dispatchEvent(new Event("resize"))};setTimeout(fix,150);setTimeout(fix,700)}catch(e){}};
   $("rv-x").onclick=close;$("rv-ex").onclick=close;$("rv-rx").onclick=close;
   const fuelTxt=()=>{try{return opts.fuel?opts.fuel():""}catch(e){return""}};
   const setP=v=>{if(v&&gstate!=="run")return;paused=v;$("rv-pz").classList.toggle("on",v);$("rv-pf").textContent=fuelTxt()+" · όχημα έως "+Math.round(s.vm*3.6)+" km/h";$("rv-ps").textContent=v?"▶":"⏸";try{if(ac)v?ac.suspend():(!muted&&ac.resume())}catch(e){}};
