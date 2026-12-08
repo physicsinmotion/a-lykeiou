@@ -49,13 +49,16 @@ function step(s,inp,dt,T){
   const sn=Math.sin(s.h),cs=Math.cos(s.h);
   let vF=s.vx*sn+s.vz*cs,vL=s.vx*cs-s.vz*sn;
   if(inp.go){
-    if(inp.gas>0){if(s.lab){vF+=inp.gas*3*dt;if(s.lab===1&&vF>20)vF=20}else vF+=inp.gas*s.ac*(s.wet?.82:1)*(1-Math.max(0,vF)/vmax)*dt}
-    if(inp.brake>0){if(vF>.8)vF-=inp.brake*(s.real?(s.wet?4.2:7):(s.wet?30:40))*dt;else vF-=inp.brake*7*dt}
+    if(inp.gas>0){if(s.lab===4){}else if(s.lab){vF+=inp.gas*3*dt;if(s.lab===1&&vF>20)vF=20}else vF+=inp.gas*s.ac*(s.wet?.82:1)*(1-Math.max(0,vF)/vmax)*dt}
+    if(inp.brake>0){if(vF>.8)vF-=inp.brake*(s.brA||(s.real?(s.wet?4.2:7):(s.wet?30:40)))*dt;else vF-=inp.brake*(s.brA||7)*dt}
+    if(s.lab===4){const m=s.m||1000,G=m*10*Math.sin(s.slope||0),Fn=inp.gas>0?(s.Fe||0):0,Tf=s.Tf||0;let net=Fn-G;if(vF<=.02){if(net>0)net=Math.max(0,net-Tf);else net=0}else net-=Tf;if(vF<=.02&&net===0&&!inp.brake)vF=Math.max(0,vF);else vF+=net/m*dt;if(vF<0&&!(net<0&&G>0))vF=0}
   }
   if(boost){vF+=18*(1-Math.max(0,vF)/vmax)*dt;s.nitro=Math.max(0,s.nitro-dt*.34)}
-  if(s.lab){if(!(inp.gas>0&&inp.go)&&Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),.4*dt)}
+  if(s.lab===4){}
+  else if(s.lab){if(!(inp.gas>0&&inp.go)&&Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),.4*dt)}
+  else if(s.brA&&inp.brake>0&&inp.go){}
   else{vF-=vF*(road?.035:.9)*dt;if(Math.abs(vF)>.01)vF-=sgn(vF)*Math.min(Math.abs(vF),1.1*dt)}
-  vF-=Math.abs(s.steer)*vF*Math.abs(vF)*.0022*dt;
+  if(s.lab!==4)vF-=Math.abs(s.steer)*vF*Math.abs(vF)*.0022*dt;
   vF=clamp(vF,-8,vmax+8);
   const hard=inp.brake>.5&&vF>16,grip=road?(hard?3.4:6.8)*(s.wet?.66:1):2.1;
   vL*=Math.exp(-grip*dt);
@@ -117,7 +120,10 @@ const STG_DEF=[
   res:"Ο Αρχιμήδης κινείται με σταθερή ταχύτητα: στο x–t είναι ευθεία, x = x₀ + u·t. Εσύ επιταχύνεις: στο x–t είναι καμπύλη (παραβολή), x = ½·α·t². Τον έφτασες εκεί που τέμνονται οι δύο γραμμές: ίδια θέση την ίδια χρονική στιγμή. Μετά τον προσπερνάς, γιατί η ταχύτητά σου συνεχίζει να αυξάνεται."}
 ];
 /* ερωτήσεις από τα ΔΙΚΑ σου δεδομένα. d: {u,ur,u4,a,u6,x6,u0,s}. Επιστρέφει [{q,o:[{t,ok}],x}] */
-function stgQs(k,d,rnd){
+function stgQs(k,d,rnd,w){
+  if(w==="dyn2")return stgQs2(k,d,rnd);
+  if(w==="dyn1")return stgQs1(k,d,rnd);
+  if(w==="en")return stgQsE(k,d,rnd);
   rnd=rnd||Math.random;
   const mk=(q,ok,bad,x,fmt)=>{const f=fmt||(v=>gr(v)+" m/s");const seen=new Set([f(ok)]),o=[{t:f(ok),ok:1}];
     let g=0;bad.forEach(v=>{let t=f(v);while(seen.has(t)&&g++<20){v=v*1.37+.3;t=f(v)}if(!seen.has(t)){seen.add(t);o.push({t})}});
@@ -141,7 +147,143 @@ function stgQs(k,d,rnd){
     mk("Πόση απόσταση διάνυσες από την αρχή του φρεναρίσματος μέχρι να σταματήσεις;",sa,[d.u0*d.t,d.u0/d.t,d.u0+d.t],"Εμβαδόν τριγώνου στο u–t: s = ½·u₀·t = ½ · "+gr(d.u0)+" · "+gr(d.t)+" = "+gr(sa)+" m",v=>gr(v)+" m"),
     x4("Αν φρέναρες από διπλάσια ταχύτητα με την ίδια |α|, η απόσταση σταματήματος θα ήταν…","Ο χρόνος διπλασιάζεται (t = u₀/|α|) και η ταχύτητα διπλασιάζεται: το τρίγωνο έχει διπλάσια βάση και διπλάσιο ύψος, άρα τετραπλάσιο εμβαδόν.")]
 }
-const Core={makeTrack,newState,step,autoInput,carPerf,apLap,N,W,STG_DEF,stgQs};
+
+/* ============ ΕΡΓΟΣΤΑΣΙΟ ΕΝΕΡΓΕΙΑΣ (en): κινητική ενέργεια, διατήρηση, ισχύς ============ */
+const STG_DEFE=[
+ {n:"Διπλή ταχύτητα, τετραπλή ενέργεια",guide:"jou",gres:"jou",
+  say:"«Η κινητική ενέργεια ενός σώματος είναι K = ½·m·u². Εξαρτάται από το τετράγωνο της ταχύτητας.»",
+  task:"Οδήγησε το ηλεκτρικό καρότσι (100 kg) πρώτα στα 10 m/s και μετά στα 20 m/s. Κράτα το γκάζι πατημένο μέχρι να φτάσεις κάθε στόχο.",
+  pq:{q:"όταν διπλασιάζεις την ταχύτητα, πόσο γίνεται η κινητική ενέργεια;",o:[["k2","Διπλάσια"],["k4","Τετραπλάσια",1],["k8","Οκταπλάσια"]]},
+  res:"Η καμπύλη είναι παραβολή: K = ½·m·u². Διπλή ταχύτητα σημαίνει τετραπλή ενέργεια. Καρότσι 100 kg: στα 10 m/s έχει 5 kJ, στα 20 m/s έχει 20 kJ."},
+ {n:"Ράμπα ενέργειας",guide:"hle",gres:"hle",
+  say:"«Χωρίς τριβές η μηχανική ενέργεια διατηρείται: K + U = σταθερό. Ό,τι χάνει η μία, το κερδίζει η άλλη.»",
+  task:"Άφησε το βαγονέτο (100 kg) να κατέβει από ύψος 5 m σε ράμπα χωρίς τριβές και δες την ταχύτητά του κάτω.",
+  pq:{q:"καθώς κατεβαίνει, τι κάνουν η δυναμική U και η κινητική K;",o:[["u1","U μειώνεται, K αυξάνεται",1],["u2","Και οι δύο μειώνονται"],["u3","U ίδια, K αυξάνεται"]]},
+  res:"Το άθροισμα K + U μένει σταθερό (5 kJ). Κάτω όλη η ενέργεια έγινε κινητική: u = √(2·g·h) = √(2·10·5) = 10 m/s."},
+ {n:"Ισχύς γερανού",guide:"wat",gres:"wat",
+  say:"«Ισχύς είναι ο ρυθμός παραγωγής έργου: P = W / t. Ίδιο έργο σε λιγότερο χρόνο σημαίνει μεγαλύτερη ισχύ.»",
+  task:"Σήκωσε το ίδιο κιβώτιο (100 kg) κατά 10 m με το βαρούλκο: μία φορά αργά (10 s) και μία γρήγορα (5 s). Κράτα το γκάζι πατημένο.",
+  pq:{q:"στα 5 s, ο γερανός παράγει ίδιο έργο. Η ισχύς του είναι:",o:[["w1","Ίδια"],["w2","Διπλάσια",1],["w3","Μισή"]]},
+  res:"Και στις δύο δοκιμές το έργο είναι W = m·g·h = 100·10·10 = 10 000 J. Η ισχύς P = W / t διπλασιάζεται όταν ο χρόνος υποδιπλασιάζεται."},
+ {n:"Ο Διευθυντής",boss:1,guide:"dir",gres:"dir",
+  say:"«Το έργο που παράγει μια μηχανή είναι ίσο με την ισχύ της επί τον χρόνο: W = P·t.»",
+  task:"",pq:null,
+  res:"Από τον ορισμό της ισχύος P = W / t προκύπτει W = P·t. Στο γράφημα P–t το έργο είναι το εμβαδόν του ορθογωνίου κάτω από τη γραμμή της ισχύος."}
+];
+function stgQsE(k,d,rnd){
+  rnd=rnd||Math.random;const tr=v=>String(Math.round(v*10)/10).replace(".",",");
+  const mk=(q,ok,bad,x,fmt)=>{const f=fmt||(v=>tr(v));const seen=new Set([f(ok)]),o=[{t:f(ok),ok:1}];let g=0;bad.forEach(v=>{let t=f(v);while(seen.has(t)&&g++<20){v=v*1.37+.3;t=f(v)}if(!seen.has(t)){seen.add(t);o.push({t})}});o.sort(()=>rnd()-.5);return{q,o,x}};
+  const tx=(q,okT,bad,x)=>{const o=[{t:okT,ok:1}].concat(bad.map(t=>({t})));o.sort(()=>rnd()-.5);return{q,o,x}};
+  const J=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" J",W=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" W";
+  if(k===0){
+    return[mk("Το καρότσι των 100 kg τρέχει με 20 m/s. Πόση είναι η κινητική του ενέργεια;",20000,[40000,2000,4000],"K = ½·m·u² = ½ · 100 · 20² = 20 000 J.",J),
+      mk("Το ίδιο καρότσι τρέχει με 10 m/s. Πόση είναι η κινητική του ενέργεια;",5000,[1000,10000,500],"K = ½ · 100 · 10² = 5000 J.",J),
+      tx("Όταν η ταχύτητα διπλασιάζεται (10 → 20 m/s), η κινητική ενέργεια γίνεται…","Τετραπλάσια",["Διπλάσια","Οκταπλάσια","Ίδια"],"K = ½·m·u²: το u υψώνεται στο τετράγωνο, άρα διπλή ταχύτητα δίνει τετραπλή ενέργεια (5000 → 20 000 J).")]}
+  if(k===1){
+    return[mk("Στα μισά της καθόδου (h = 2,5 m) το βαγονέτο έχει U = 2500 J. Πόση είναι η K του εκεί;",2500,[5000,0,7500],"K + U = 5000 J σταθερό, άρα K = 5000 − 2500 = 2500 J.",J),
+      mk("Στο κάτω σημείο (h = 0) η δυναμική ενέργεια U είναι 0. Πόση είναι η κινητική ενέργεια του βαγονέτου;",5000,[0,2500,10000],"Όλη η ενέργεια έγινε κινητική: K = 5000 J, δηλαδή ½·100·u² = 5000, άρα u = 10 m/s.",J),
+      mk("Στην κορυφή το βαγονέτο ξεκινά από ηρεμία από ύψος 5 m (g = 10 m/s²). Με πόση ταχύτητα φτάνει κάτω;",10,[5,25,50],"u = √(2·g·h) = √(2·10·5) = 10 m/s. Στο πείραμά σου: "+tr(d.ub)+" m/s.",v=>tr(v)+" m/s")]}
+  if(k===2){
+    const P1=d.r[0].P/1000,P2=d.r[1].P/1000;
+    return[mk("Ο γερανός σηκώνει κιβώτιο 100 kg κατά 10 m σε 5 s (g = 10 m/s²). Πόση είναι η ισχύς του;",2000,[1000,500,10000],"W = m·g·h = 100·10·10 = 10 000 J και P = W / t = 10 000 / 5 = 2000 W. Στο πείραμά σου: "+tr(P2)+" kW.",W),
+      mk("Το ίδιο κιβώτιο ανεβαίνει σε 10 s. Πόση είναι τώρα η ισχύς;",1000,[2000,500,100000],"P = W / t = 10 000 / 10 = 1000 W. Στο πείραμά σου: "+tr(P1)+" kW.",W),
+      tx("Ίδιο έργο σε λιγότερο χρόνο σημαίνει…","Μεγαλύτερη ισχύ",["Μικρότερη ισχύ","Ίδια ισχύ","Μεγαλύτερο έργο"],"P = W / t: με ίδιο W, όσο μικραίνει το t τόσο μεγαλώνει η ισχύς. Το έργο (10 000 J) έμεινε το ίδιο.")]}
+  const Wk=d.P*d.T;
+  return[mk("Η μηχανή έχει ισχύ "+d.P+" W και δουλεύει "+d.T+" s. Πόσο έργο παράγει;",Wk,[d.P/d.T,d.P+d.T,Wk*2],"W = P·t = "+d.P+" · "+d.T+" = "+J(Wk)+".",J),
+    mk("Αν η μηχανή δούλευε τον μισό χρόνο ("+tr(d.T/2)+" s) με την ίδια ισχύ, πόσο έργο θα παρήγαγε;",Wk/2,[Wk,Wk*2,Wk/4],"W = P·t = "+d.P+" · "+tr(d.T/2)+" = "+J(Wk/2)+". Μισός χρόνος, μισό έργο.",J),
+    mk("Ποια ισχύς θα παρήγαγε το ίδιο έργο ("+J(Wk)+") σε μισό χρόνο ("+tr(d.T/2)+" s);",d.P*2,[d.P,d.P/2,d.P*4],"P = W / t = "+J(Wk)+" / "+tr(d.T/2)+" s = "+W(d.P*2)+". Μισός χρόνος, διπλάσια ισχύς.",W)]
+}
+
+/* ============ ΔΙΑΣΤΗΜΙΚΟΣ ΣΤΑΘΜΟΣ (dyn1): 2ος νόμος Νεύτωνα, βαρύτητα, ισορροπία δυνάμεων ============ */
+const STG_DEF1=[
+ {n:"Ίδια ώθηση, διπλό φορτίο",guide:"nwt",gres:"nwt",
+  say:"«Η επιτάχυνση είναι ανάλογη της συνισταμένης δύναμης και αντιστρόφως ανάλογη της μάζας: α = ΣF / m.»",
+  task:"Οδήγησε το όχημα του σταθμού 5 s με πλήρες γκάζι, άδειο. Μετά φόρτωσέ το με το διπλάσιο φορτίο και ξαναδοκίμασε.",
+  pq:{q:"με την ίδια ώθηση και διπλάσια μάζα, πώς αλλάζει η επιτάχυνση (κλίση του u–t);",o:[["p2","Διπλάσια"],["p1","Ίδια"],["p05","Μισή",1]]},
+  res:"Η κλίση είναι η επιτάχυνση α = ΣF / m. Με την ίδια ώθηση (2000 N), διπλάσια μάζα δίνει μισή επιτάχυνση: 2 → 1 m/s²."},
+ {n:"Πτώση στη Σελήνη",guide:"apo",gres:"apo",
+  say:"«Στη Σελήνη η επιτάχυνση βαρύτητας είναι περίπου 1,6 m/s², δηλαδή το 1/6 της γήινης (9,8 m/s²).»",
+  task:"Άφησε το όχημα να κατέβει την ίδια ράμπα πτώσης δύο φορές: πρώτα με βαρύτητα Γης, μετά με βαρύτητα Σελήνης. Κράτα το γκάζι πατημένο 5 s σε καθεμία.",
+  pq:{q:"στη Σελήνη, πώς θα φαίνεται το u–t της πτώσης σε σχέση με τη Γη;",o:[["g1","Ίδιο με τη Γη"],["g05","Πιο ήπιο",1],["g2","Πιο απότομο"]]},
+  res:"Η κλίση της πτώσης είναι το g. Στη Σελήνη είναι 1,6 m/s², περίπου το 1/6 της Γης, άρα η ταχύτητα αυξάνεται πολύ πιο αργά: στα 5 s 49 m/s στη Γη και μόλις 8 m/s στη Σελήνη."},
+ {n:"Σταθερή ταχύτητα με αντίσταση",guide:"nwt",gres:"nwt",
+  say:"«Όταν οι δυνάμεις ισορροπούν (ΣF = 0), η ταχύτητα δεν αλλάζει: το σώμα μένει ακίνητο ή κινείται ευθύγραμμα και ομαλά.»",
+  task:"Μπαίνεις σε περιοχή με αστρική σκόνη (αντίσταση 2 kN) με 15 m/s. Ρύθμισε την ώθηση του κινητήρα (− και +) ώστε η ταχύτητα να μένει σταθερή για 4 s.",
+  pq:{q:"για να μένει σταθερή η ταχύτητα, πώς είναι η δύναμη του κινητήρα σε σχέση με την αντίσταση;",o:[["e1","Μεγαλύτερη από την αντίσταση"],["e2","Ίση με την αντίσταση",1],["e3","Μηδέν"]]},
+  res:"Σταθερή ταχύτητα δεν σημαίνει «καμία δύναμη». Σημαίνει συνισταμένη μηδέν: ο κινητήρας εξισώνεται με την αντίσταση, ΣF = 0."},
+ {n:"Ο Κυβερνήτης",boss:1,guide:"kyb",gres:"kyb",
+  say:"«Η μάζα και η συνισταμένη δύναμη καθορίζουν πόσο γρήγορα αλλάζει η ταχύτητα: α = ΣF / m.»",
+  task:"",pq:null,
+  res:"Από τον 2ο νόμο του Νεύτωνα α = ΣF / m. Για να αλλάξει η ταχύτητα κατά Δu χρειάζεται χρόνος t = Δu / α, και στο u–t η κλίση της ευθείας είναι ακριβώς η επιτάχυνση."}
+];
+function stgQs1(k,d,rnd){
+  rnd=rnd||Math.random;const tr=v=>String(Math.round(v*10)/10).replace(".",",");
+  const mk=(q,ok,bad,x,fmt)=>{const f=fmt||(v=>tr(v)+" m/s");const seen=new Set([f(ok)]),o=[{t:f(ok),ok:1}];let g=0;bad.forEach(v=>{let t=f(v);while(seen.has(t)&&g++<20){v=v*1.37+.3;t=f(v)}if(!seen.has(t)){seen.add(t);o.push({t})}});o.sort(()=>rnd()-.5);return{q,o,x}};
+  const tx=(q,okT,bad,x)=>{const o=[{t:okT,ok:1}].concat(bad.map(t=>({t})));o.sort(()=>rnd()-.5);return{q,o,x}};
+  const a2=v=>tr(v)+" m/s²",kN=v=>tr(v)+" kN",sec=v=>tr(v)+" s";
+  if(k===0){
+    return[mk("Το άδειο όχημα (m = 1000 kg) δέχεται συνισταμένη 2000 N. Πόση είναι η επιτάχυνσή του;",2,[.5,20,2000],"α = ΣF / m = 2000 / 1000 = 2 m/s². Στο πείραμά σου: "+tr(d.r[0].u5)+" m/s σε 5 s, δηλαδή α ≈ "+tr(d.r[0].u5/5)+" m/s².",a2),
+      mk("Φόρτωσες το όχημα (m = 2000 kg) και η ώθηση έμεινε 2000 N. Πόση έγινε η επιτάχυνση;",1,[2,4,.5],"α = ΣF / m = 2000 / 2000 = 1 m/s². Στο πείραμά σου το φορτωμένο έφτασε "+tr(d.r[1].u5)+" m/s στα 5 s.",a2),
+      tx("Με την ίδια ώθηση και διπλάσια μάζα, η επιτάχυνση γίνεται…","Μισή",["Διπλάσια","Ίδια","Τετραπλάσια"],"α = ΣF / m: διπλασιάζεται ο παρονομαστής, άρα η α υποδιπλασιάζεται (2 → 1 m/s²).")]}
+  if(k===1){
+    return[mk("Αφήνεις ένα σώμα να πέσει στη Σελήνη (g = 1,6 m/s²). Πόση ταχύτητα έχει μετά από 5 s;",8,[49,3.2,.3],"u = g·t = 1,6 · 5 = 8 m/s. Στο πείραμά σου: "+tr(d.r[1].u5)+" m/s.",v=>tr(v)+" m/s"),
+      mk("Στη Γη (g = 9,8 m/s²) το σώμα πέφτει 3 s. Πόση ταχύτητα αποκτά;",29.4,[4.8,9.8,49],"u = g·t = 9,8 · 3 = 29,4 m/s.",v=>tr(v)+" m/s"),
+      tx("Τι δείχνει η κλίση του u–t στην ελεύθερη πτώση;","Την επιτάχυνση της βαρύτητας g",["Τη μάζα του σώματος","Την απόσταση που έπεσε","Το βάρος του σώματος"],"Η κλίση είναι Δu/Δt, δηλαδή η επιτάχυνση. Στην ελεύθερη πτώση αυτή είναι το g του πλανήτη: "+tr(d.r[0].u5/5)+" m/s² στη Γη και "+tr(d.r[1].u5/5)+" m/s² στη Σελήνη.")]}
+  if(k===2){
+    return[mk("Κρατάς σταθερά τα 15 m/s και η αντίσταση της σκόνης είναι 2 kN. Πόση δύναμη δίνει ο κινητήρας;",2,[0,1,4],"Σταθερή ταχύτητα ⇒ ΣF = 0 ⇒ κινητήρας = αντίσταση = 2 kN.",kN),
+      mk("Αν η αντίσταση ήταν 3 kN, ποια ώθηση κινητήρα θα κρατούσε σταθερή ταχύτητα;",3,[0,1.5,6],"Πάλι ΣF = 0: ο κινητήρας πρέπει να ισούται με την αντίσταση, 3 kN.",kN),
+      tx("Το όχημα κινείται με σταθερή ταχύτητα. Η συνισταμένη δύναμη είναι…","Μηδέν",["Ίση με τη δύναμη του κινητήρα","Μεγαλύτερη από την αντίσταση","Αρνητική"],"Σταθερή ταχύτητα σημαίνει α = 0, άρα ΣF = m·α = 0. Οι δυνάμεις ισορροπούν.")]}
+  const a=d.F/d.m,t=d.du/a;
+  return[mk("Ο σταθμός έχει μάζα "+d.m+" kg και η συνισταμένη των κινητήρων είναι "+d.F+" N. Πόση είναι η επιτάχυνσή του;",a,[d.F*d.m,d.m/d.F,a*2],"α = ΣF / m = "+d.F+" / "+d.m+" = "+tr(a)+" m/s².",v=>String(Math.round(v*100)/100).replace(".",",")+" m/s²"),
+    mk("Με α = "+String(Math.round(a*100)/100).replace(".",",")+" m/s², σε πόσο χρόνο ανεβαίνει η ταχύτητα κατά "+d.du+" m/s;",t,[t/2,t*2,d.du*a],"t = Δu / α = "+d.du+" / "+String(Math.round(a*100)/100).replace(".",",")+" = "+tr(t)+" s. Στο πείραμά σου: "+tr(d.t)+" s.",sec),
+    mk("Αν η συνισταμένη δύναμη διπλασιαζόταν ("+(2*d.F)+" N), σε πόσο χρόνο θα έφτανες την ίδια ταχύτητα;",t/2,[t,t*2,t/4],"Διπλάσια ΣF ⇒ διπλάσια α ⇒ μισός χρόνος: "+tr(t)+" / 2 = "+tr(t/2)+" s.",sec)]
+}
+
+/* ============ ΛΙΜΑΝΙ ΔΥΝΑΜΕΩΝ (dyn2): τριβή, σύνθεση δυνάμεων, κεκλιμένο, 2ος νόμος ============ */
+const STG_DEF2=[
+ {n:"Φρένο στη βροχή",guide:"mar",gres:"mar",
+  say:"«Η τριβή ολίσθησης είναι T = μ·N. Στο βρεγμένο και στο λάδι ο συντελεστής μ είναι πολύ μικρότερος απ' ό,τι στη στεγνή άσφαλτο.»",
+  task:"Φρέναρε πλήρως από τουλάχιστον 20 m/s (72 km/h) τρεις φορές: σε στεγνή άσφαλτο, σε βρεγμένη και σε λάδι.",
+  pq:{q:"σε ποια επιφάνεια θα φαίνεται η πιο απότομη πτώση της ταχύτητας (u–t);",o:[["dn","Στεγνή άσφαλτος",1],["mid","Βρεγμένη"],["slow","Λάδι"]]},
+  res:"Η κλίση κάθε γραμμής στο u–t είναι η επιβράδυνση α = μ·g. Στη στεγνή άσφαλτο α ≈ 6 m/s², στη βρεγμένη ≈ 3 m/s² και στο λάδι ≈ 1 m/s². Όσο μικρότερο το μ, τόσο πιο ήπια η κλίση και τόσο μεγαλύτερη η απόσταση σταματήματος."},
+ {n:"Δύο ρυμουλκά",guide:"syn",gres:"syn",
+  say:"«Δύο δυνάμεις στο ίδιο σώμα αντικαθίστανται από τη συνισταμένη τους. Αν είναι κάθετες: F = √(F₁² + F₂²).»",
+  task:"Το ρυμουλκό 1 τραβά το πλοίο ανατολικά με 3 kN. Στρέψε το ρυμουλκό 2 (4 kN) στις γωνίες 0°, 90° και 180° και πάτα «Τράβα» σε καθεμία.",
+  pq:{q:"όταν το ρυμουλκό 2 τραβά κάθετα (βόρεια), πόση θα είναι η συνολική δύναμη στο πλοίο;",o:[["t7","7 kN"],["t5","5 kN",1],["t1","1 kN"]]},
+  res:"Η συνισταμένη είναι η διαγώνιος του παραλληλογράμμου των δύο δυνάμεων. Προς την ίδια κατεύθυνση προστίθενται (7 kN), προς αντίθετες αφαιρούνται (1 kN), και όταν είναι κάθετες F = √(3² + 4²) = 5 kN."},
+ {n:"Ράμπα φόρτωσης",guide:"ste",gres:"ste",
+  say:"«Σε κεκλιμένο επίπεδο μόνο η συνιστώσα του βάρους κατά μήκος της ράμπας, w·ημφ, τραβά το σώμα προς τα κάτω.»",
+  task:"Ανέβα με σταθερή ταχύτητα 10 m/s πρώτα σε ράμπα 10° και μετά σε 20°. Ρύθμισε την ώθηση του κινητήρα (− και +) ώστε η ταχύτητα να μένει σταθερή για 4 s.",
+  pq:{q:"στην πιο απότομη ράμπα, πόση ώθηση κινητήρα χρειάζεσαι για την ίδια ταχύτητα;",o:[["r1","Λιγότερη"],["r2","Ίδια"],["r3","Περισσότερη",1]]},
+  res:"Για σταθερή ταχύτητα (ΣF = 0, χωρίς τριβή) η ώθηση ισούται με τη συνιστώσα του βάρους: F = w·ημφ = m·g·ημφ. Με m = 1000 kg και g = 10 m/s²: στις 10° περίπου 1,7 kN, στις 20° περίπου 3,4 kN. Όσο πιο απότομη η ράμπα, τόσο μεγαλύτερη η ώθηση."},
+ {n:"Ο Αρχιμηχανικός",boss:1,guide:"apx",gres:"apx",
+  say:"«Η συνισταμένη δύναμη είναι αυτή που αλλάζει την κίνηση: ΣF = m·α.»",
+  task:"",pq:null,
+  res:"Η συνισταμένη στο κιβώτιο είναι ΣF = F − T (η τριβή αντιτίθεται στην κίνηση). Από τον 2ο νόμο του Νεύτωνα α = ΣF / m, και στο u–t η κλίση της ευθείας είναι ακριβώς αυτή η επιτάχυνση."}
+];
+function stgQs2(k,d,rnd){
+  rnd=rnd||Math.random;const tr=v=>String(Math.round(v*10)/10).replace(".",",");
+  const mk=(q,ok,bad,x,fmt)=>{const f=fmt||(v=>tr(v)+" m/s");const seen=new Set([f(ok)]),o=[{t:f(ok),ok:1}];let g=0;bad.forEach(v=>{let t=f(v);while(seen.has(t)&&g++<20){v=v*1.37+.3;t=f(v)}if(!seen.has(t)){seen.add(t);o.push({t})}});o.sort(()=>rnd()-.5);return{q,o,x}};
+  const tx=(q,okT,bad,x)=>{const o=[{t:okT,ok:1}].concat(bad.map(t=>({t})));o.sort(()=>rnd()-.5);return{q,o,x}};
+  const a2=v=>tr(v)+" m/s²",kN=v=>tr(v)+" kN",N=v=>Math.round(v)+" N";
+  if(k===0){const r=d.r,a1=r[0].u0/r[0].t,u3=r[2].u0,t3=r[2].t,s3=.5*u3*t3,R=Math.max(2,Math.round((r[0].u0/r[0].t)/(r[2].u0/r[2].t)));
+    return[mk("Στη στεγνή άσφαλτο έπεσες από "+tr(r[0].u0)+" m/s στο 0 σε "+tr(r[0].t)+" s. Πόση ήταν η επιβράδυνση |α|;",a1,[r[0].u0*r[0].t,r[0].t/r[0].u0,a1*2],"|α| = Δu/Δt = "+tr(r[0].u0)+" / "+tr(r[0].t)+" = "+tr(a1)+" m/s²",a2),
+      mk("Στο λάδι ξεκίνησες το φρενάρισμα από "+tr(u3)+" m/s και σταμάτησες σε "+tr(t3)+" s. Πόση απόσταση χρειάστηκες;",s3,[u3*t3,s3/2,u3/t3],"Εμβαδόν τριγώνου στο u–t: s = ½·u₀·t = ½ · "+tr(u3)+" · "+tr(t3)+" = "+tr(s3)+" m",v=>tr(v)+" m"),
+      mk("Πόσες φορές μεγαλύτερη ήταν η επιβράδυνση στη στεγνή άσφαλτο από ό,τι στο λάδι;",R,[R*2,Math.max(1,R-3),R+4],"Η α = μ·g είναι ανάλογη του μ. Στη στεγνή η κλίση ήταν περίπου "+R+" φορές πιο απότομη.",v=>Math.round(v)+" φορές")]}
+  if(k===1){
+    return[mk("Τα δύο ρυμουλκά τραβούν προς την ίδια κατεύθυνση με 3 kN και 4 kN. Πόση είναι η συνολική δύναμη;",7,[5,1,12],"Ίδια κατεύθυνση: F = F₁ + F₂ = 3 + 4 = 7 kN.",kN),
+      mk("Τα ρυμουλκά τραβούν κάθετα, με 3 kN και 4 kN. Πόση είναι η συνισταμένη;",5,[7,1,3.5],"F = √(F₁² + F₂²) = √(3² + 4²) = √25 = 5 kN.",kN),
+      mk("Το πλοίο έχει μάζα 5000 kg και η συνισταμένη των κάθετων δυνάμεων είναι 5 kN. Πόση είναι η επιτάχυνσή του;",1,[5,.5,25],"α = ΣF / m = 5000 / 5000 = 1 m/s².",a2)]}
+  if(k===2){
+    return[mk("Αυτοκίνητο 1000 kg ανεβαίνει ράμπα 30° (ημ30° = 0,5) με σταθερή ταχύτητα, χωρίς τριβή. Πόση ώθηση χρειάζεται; (g = 10 m/s²)",5000,[10000,500,8660],"F = m·g·ημφ = 1000 · 10 · 0,5 = 5000 N.",N),
+      mk("Ράμπα 10° (ημ10° ≈ 0,17), αυτοκίνητο 1000 kg, g = 10 m/s². Πόση ώθηση χρειάζεται για σταθερή ταχύτητα;",1.7,[17,.17,8.5],"F = m·g·ημφ = 1000 · 10 · 0,17 ≈ 1700 N = 1,7 kN. Το ίδιο βρήκες και στο πείραμά σου (≈ "+tr(d.f[0])+" kN).",kN),
+      tx("Αν η ράμπα γίνει πιο απότομη, η συνιστώσα w·ημφ του βάρους κατά μήκος της…","Μεγαλώνει, άρα χρειάζεται μεγαλύτερη ώθηση",["Μικραίνει, άρα χρειάζεται μικρότερη ώθηση","Μένει ίδια","Μηδενίζεται"],"Το ημφ αυξάνεται με τη γωνία: στις 20° χρειάστηκες περίπου "+tr(d.f[1])+" kN, περισσότερο από τις 10°.")]}
+  const sF=d.F-d.T,a=sF/d.m,a2T=(d.F-2*d.T)/d.m;
+  return[mk("Το κιβώτιο τραβιέται με F = "+d.F+" N και η τριβή είναι T = "+d.T+" N. Πόση είναι η συνισταμένη δύναμη;",sF,[d.F+d.T,d.F,d.T],"ΣF = F − T = "+d.F+" − "+d.T+" = "+sF+" N.",N),
+    mk("Η μάζα του κιβωτίου είναι "+d.m+" kg. Πόση είναι η επιτάχυνσή του;",a,[d.F/d.m,sF*d.m/1000,a*2],"α = ΣF / m = "+sF+" / "+d.m+" = "+tr(a)+" m/s². Τόση ήταν και η κλίση του u–t.",a2),
+    mk("Αν η τριβή διπλασιαζόταν (T = "+(2*d.T)+" N), πόση θα ήταν η επιτάχυνση;",a2T,[a,a2T*2,(d.F+2*d.T)/d.m],"ΣF = "+d.F+" − "+(2*d.T)+" = "+(d.F-2*d.T)+" N, άρα α = "+(d.F-2*d.T)+" / "+d.m+" = "+tr(a2T)+" m/s².",a2)]
+}
+const Core={makeTrack,newState,step,autoInput,carPerf,apLap,N,W,STG_DEF,STG_DEF2,STG_DEF1,STG_DEFE,stgQs,stgQs2,stgQs1,stgQsE};
 if(typeof module!=="undefined")module.exports=Core;
 if(typeof window==="undefined"||typeof document==="undefined")return;
 window.RIDE_CORE=Core;
@@ -441,6 +583,8 @@ function start(opts){
 .stg .sgq b{font-size:18px;line-height:1.35;margin-bottom:10px}.stg #rv-sgo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stg .sgq .rvw{min-height:54px;font-size:16px;margin:0;border-radius:14px}
 .stg #rv-sg.qs #rv-sgl{height:92px;overflow:hidden;position:relative;cursor:pointer}.stg #rv-sg.qs #rv-gt,.stg #rv-sg.qs #rv-gi{display:none}.stg #rv-sg.qs #rv-gc{transform:scale(.5);transform-origin:0 0;width:200%}.stg #rv-sg.qs.big #rv-sgl{height:auto}.stg #rv-sg.qs.big #rv-gc{transform:none}.stg #rv-sg.qs.big #rv-gt,.stg #rv-sg.qs.big #rv-gi{display:flex}
 }
+#rv-tgw{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;max-width:780px}#rv-tgc{width:min(340px,92vw);height:auto;aspect-ratio:340/220;border-radius:14px;border:1px solid #26356b}#rv-tgp{display:flex;flex-direction:column;gap:8px;align-items:center;min-width:220px}#rv-tgh{font:800 18px system-ui}#rv-tgk{display:flex;gap:6px}#rv-tga{width:200px}#rv-tgl{font:600 13px system-ui;color:#c4d0e8}#rv-tgp .rvg{margin-top:4px}
+#rv-fs{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(5,10,28,.78);border:1.5px solid #3a5a9a;border-radius:16px;padding:7px 12px;color:#fff;font:700 13px system-ui;z-index:5}#rv-fs button{min-width:46px;height:42px;border-radius:12px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;font:800 15px system-ui}#rv-fs b{min-width:66px;text-align:center;font-size:18px;color:#19e6c1}
 </style>
 <div id="rv-h" style="position:absolute;inset:0"></div><div id="rv-vg"></div>
 <div id="rv-wx"></div><canvas id="rv-rn"></canvas><div id="rv-mb"></div><div id="rv-sl"></div><canvas id="rv-fv"></canvas>
@@ -458,6 +602,8 @@ function start(opts){
 <div class="rvo" id="rv-in"><div id="rv-ib"><canvas id="rv-ic" width="660" height="660"></canvas><div id="rv-ii"><div id="rv-it"></div><div id="rv-is"></div><div id="rv-iw"></div><div id="rv-im2"></div><div id="rv-pq" style="display:none"></div><div><button class="rvg" id="rv-go">ΕΚΚΙΝΗΣΗ ▶</button><button class="rvg s" id="rv-nt2">🎲 Νέα πίστα</button><button class="rvg s" id="rv-bk2">🛑 Δοκιμή φρένου</button></div></div></div></div>
 <div class="rvo" id="rv-sg"><h1 id="rv-sgt"></h1><div id="rv-sgb"><div id="rv-sgl"><div id="rv-sgg"></div></div><div id="rv-sgr"><div id="rv-sgm"></div><div id="rv-sgq"></div></div></div><div id="rv-sgx"></div></div>
 <div class="rvo" id="rv-bkp"><div style="font-size:40px">🛑</div><h1>Φρενάρισμα</h1><div id="rv-bkr" style="font-size:15px;line-height:1.55;max-width:460px"></div><div><button class="rvg" id="rv-ba">ΞΑΝΑ</button><button class="rvg s" id="rv-bw">🌧️</button><button class="rvg s" id="rv-bx">Έξοδος</button></div></div>
+<div class="rvo" id="rv-tg"><div id="rv-tgw"><canvas id="rv-tgc" width="340" height="220"></canvas><div id="rv-tgp"><div id="rv-tgh">⚓ Δύο ρυμουλκά</div><div id="rv-tgk"></div><input type="range" id="rv-tga" min="0" max="180" step="15" value="90" aria-label="Γωνία ρυμουλκού 2"><div id="rv-tgl"></div><div><button class="rvg" id="rv-tgb">ΤΡΑΒΑ ▶</button><button class="rvg s" id="rv-tgx">‹ Πίσω στην Αποστολή</button></div></div></div></div>
+<div id="rv-fs"><span>Ώθηση κινητήρα</span><button data-d="-0.5">−0,5</button><button data-d="-0.1">−0,1</button><b id="rv-fsv">1 kN</b><button data-d="0.1">+0,1</button><button data-d="0.5">+0,5</button></div>
 <div class="rvo" id="rv-pz"><div style="font-size:46px">⏸</div><h1>Παύση</h1><p id="rv-pf"></p><div id="rv-pa"><button class="rvg s" id="rv-rp">⚠️ Αναφορά προβλήματος</button><button class="rvg s" id="rv-pm">🔊</button><input type="range" id="rv-pv" min="0" max="100" aria-label="Ένταση"><button class="rvg s" id="rv-pe">Ήχος κινητήρα: νέος</button></div><div><button class="rvg" id="rv-rs">ΣΥΝΕΧΕΙΑ</button><button class="rvg s" id="rv-rx">Έξοδος</button></div></div>
 <div class="rvo" id="rv-rot"><div style="font-size:60px">📱↻</div><h1>Γύρισε το κινητό οριζόντια</h1><p>Η βόλτα παίζεται σε landscape.</p></div>`;
   document.body.appendChild(root);
@@ -593,47 +739,51 @@ function start(opts){
     $("rv-bkr").innerHTML="<div>u<sub>0</sub> = "+fm1(r.u0)+" m/s ("+Math.round(r.u0*3.6)+" km/h) · s = <b>"+fm1(r.s)+" m</b></div><div>|α| = u<sub>0</sub>² / (2s) = <b>"+fm1(r.a)+" m/s²</b></div><hr style='opacity:.2;width:100%'>"+ln("d",brkRes.d)+ln("r",brkRes.r)+(o?"<div style='margin-top:6px;opacity:.9'>"+(brkRes.r&&brkRes.d?"Στη βροχή χρειάζεσαι "+(brkRes.r.s80>brkRes.d.s80?"+"+Math.round((brkRes.r.s80/brkRes.d.s80-1)*100)+"% μεγαλύτερη":"διαφορετική")+" απόσταση.":"")+"</div>":"<div style='margin-top:6px;opacity:.9'>Δοκίμασε και "+(wx==="r"?"στεγνό":"βρεγμένο")+" οδόστρωμα για σύγκριση.</div>");
     $("rv-bw").textContent=wx==="r"?"☀️ Δοκίμασε στεγνό":"🌧️ Δοκίμασε βροχή";tutEl.style.display="none";$("rv-bkp").classList.add("on")};
   const brkStep=dt=>{const gp=((s.idx-T.gate+N)%N)<N/3;
-    if(brk.ph==="drive"){if(gp&&inp.brake>.5&&s.vF>6){brk.ph="brake";brk.u0=s.vF;brk.d=0;brk.t=0;brk.rel=0}else tutEl.textContent=gp?"🛑 Φρέναρε τώρα · u = "+fm1(Math.max(0,s.vF))+" m/s":"🛑 Γκάζι ≥ 80 km/h · "+Math.round(Math.max(0,s.vF)*3.6)+" km/h · μετά την κόκκινη γραμμή φρέναρε"}
-    else if(brk.ph==="brake"){brk.d+=Math.max(0,s.vF)*dt;brk.t=(brk.t||0)+dt;tutEl.textContent="🛑 s = "+fm1(brk.d)+" m · u = "+fm1(Math.max(0,s.vF))+" m/s";
+    if(brk.ph==="drive"){if(gp&&inp.brake>.5&&s.vF>6){brk.ph="brake";brk.u0=s.vF;brk.d=0;brk.t=0;brk.rel=0;brk.ut=[s.vF];brk.ac=0}else tutEl.textContent=gp?"🛑 Φρέναρε τώρα · u = "+fm1(Math.max(0,s.vF))+" m/s":"🛑 Γκάζι ≥ "+(D2?"72":"80")+" km/h · "+Math.round(Math.max(0,s.vF)*3.6)+" km/h · μετά την κόκκινη γραμμή φρέναρε"}
+    else if(brk.ph==="brake"){brk.d+=Math.max(0,s.vF)*dt;brk.t=(brk.t||0)+dt;brk.ac=(brk.ac||0)+dt;if(brk.ac>=.1){brk.ac-=.1;if(brk.ut)brk.ut.push(Math.max(0,s.vF))}tutEl.textContent="🛑 s = "+fm1(brk.d)+" m · u = "+fm1(Math.max(0,s.vF))+" m/s";
       brk.rel=inp.brake<.2?brk.rel+dt:0;if(brk.rel>.5){brk.ph="drive";tutEl.textContent="⚠ Κράτα πατημένο το φρένο μέχρι να σταματήσεις"}
-      else if(s.vF<.3&&brk.d>1){brk.ph="done";const a=brk.u0*brk.u0/(2*brk.d),u80=80/3.6;brkRes[wx]={u0:brk.u0,s:brk.d,a,s80:u80*u80/(2*a)};running=false;inp.gas=0;inp.brake=0;setTimeout(()=>{if(!closed)STG?stgDone():brkShow()},500)}}};
+      else if(s.vF<.3&&brk.d>1){brk.ph="done";const a=brk.u0*brk.u0/(2*brk.d),u80=80/3.6;brkRes[wx]={u0:brk.u0,s:brk.d,a,s80:u80*u80/(2*a)};running=false;inp.gas=0;inp.brake=0;setTimeout(()=>{if(!closed)STG?(D2?d2Brake():stgDone()):brkShow()},500)}}};
   $("rv-ba").onclick=startBrk;$("rv-bw").onclick=()=>{setWx(wx==="r"?"d":"r");startBrk()};$("rv-bx").onclick=()=>close();
   const startTut=()=>{Object.assign(s,newState(T,cpNow(),N-91));rec=[];drv.ghost=null;camP=null;tutT=0;inp.go=true;running=true;gstate="tut";tutEl.style.display="block";tutEl.textContent="🎮 Δοκιμή 5″ · γκάζι δεξιά · στρίψιμο: σύρε αριστερά"};
   const endTut=()=>{running=false;gstate="tutend";inp.gas=0;inp.brake=0;inp.steer=0;inp.nitro=0;tutNeed=false;try{localStorage.setItem("pim_ride_tut","1")}catch(_){}root.classList.remove("lab");tutEl.textContent="✅ Έτοιμος! Ξεκινάμε στα σοβαρά";setTimeout(()=>{if(closed)return;tutEl.style.display="none";softReset();countdown()},1300)};
   /* ---- v198: στάδια οδήγησης ---- */
-  const SD=STG?STG_DEF[STG.k]:null,GN={ar:"Αριστοτέλης",gal:"Γαλιλαίος",arc:"Αρχιμήδης"};let stg={pred:null,ok:null,ph:"",hold:0,rel:0,ur:0,u4:0,x:0,tries:0,d:{},done:false,q0:N-6,met:0,h2:0};const RV={d0:30,u:12,lat:-3.5,tm:10,xf:250};let arcM=null;
+  const D1=!!STG&&STG.w==="dyn1",E3=!!STG&&STG.w==="en",D2=!!STG&&(STG.w==="dyn2"||D1||E3),SD=STG?(E3?STG_DEFE:D1?STG_DEF1:D2?STG_DEF2:STG_DEF)[STG.k]:null,GN={jou:"Τζέιμς Τζάουλ (1818–1889)",hle:"Ηλέκτρα, η μηχανικός",wat:"Τζέιμς Βατ (1736–1819)",dir:"Διευθυντής",nwt:"Νεύτωνας",apo:"Απόλλων 11 (1969)",kyb:"Κυβερνήτης",ar:"Αριστοτέλης",gal:"Γαλιλαίος",arc:"Αρχιμήδης",mar:"Μαρίνα, η αρχιμηχανικός",syn:"Η σύνθεση δυνάμεων",ste:"Σίμων Στέβιν",apx:"Αρχιμηχανικός"};let stg={pred:null,ok:null,ph:"",hold:0,rel:0,ur:0,u4:0,x:0,tries:0,d:{},done:false,q0:N-6,met:0,h2:0};const RV={d0:30,u:12,lat:-3.5,tm:10,xf:250};let arcM=null;
+  const SC2=[[100,400,100],[200,700,100],[50,300,50],[80,360,40],[100,500,200],[150,750,150]];let lastS2=-1,B2={m:100,F:400,T:100};const SC1=[[2000,500,5],[1000,500,5],[2000,1000,10],[4000,1000,5],[1500,300,6],[800,400,4],[1200,600,6]];let lastS1=-1,B1={m:2000,F:500,du:5,t:20};const newSc1=()=>{let i;do{i=Math.floor(Math.random()*SC1.length)}while(i===lastS1);lastS1=i;B1={m:SC1[i][0],F:SC1[i][1],du:SC1[i][2],t:SC1[i][2]*SC1[i][0]/SC1[i][1]}};
+  const SCE=[[2000,10],[1000,12],[500,20],[1500,10],[2500,8],[800,15],[3000,5]];let lastSE=-1,BE={P:2000,T:10};const newScE=()=>{let i;do{i=Math.floor(Math.random()*SCE.length)}while(i===lastSE);lastSE=i;BE={P:SCE[i][0],T:SCE[i][1]}};
+  const newSc2=()=>{let i;do{i=Math.floor(Math.random()*SC2.length)}while(i===lastS2);lastS2=i;B2={m:SC2[i][0],F:SC2[i][1],T:SC2[i][2]}};
   const SCN=[[30,12,10],[16,10,8],[32,8,8],[24,16,12],[18,6,6],[50,10,10],[48,14,12],[6,8,6]];let lastSc=-1;
   const newSc=()=>{let i;do{i=Math.floor(Math.random()*SCN.length)}while(i===lastSc);lastSc=i;RV.d0=SCN[i][0];RV.u=SCN[i][1];RV.tm=SCN[i][2]};
-  const taskTxt=()=>SD.boss?"Ο Αρχιμήδης ξεκινά "+RV.d0+" m μπροστά και τρέχει με σταθερή ταχύτητα "+RV.u+" m/s. Εσύ ξεκινάς από στάση με σταθερή επιτάχυνση α = 3 m/s² (κράτα το γκάζι). Φτάσε τον και συνέχισε μέχρι τα "+RV.xf+" m.":SD.task;
+  const taskTxt=()=>SD.boss&&E3?"Η μηχανή του εργοστασίου έχει ισχύ "+BE.P+" W και δουλεύει συνεχώς, χωρίς απώλειες. Λειτούργησε τη γραμμή παραγωγής για "+BE.T+" s (κράτα το γκάζι πατημένο). Πόσο έργο παράγει η μηχανή;":SD.boss&&D1?"Ο σταθμός μάζας "+B1.m+" kg χάνει ύψος. Η συνισταμένη δύναμη των κινητήρων του είναι "+B1.F+" N. Ανέβασε την ταχύτητά του από 0 σε "+B1.du+" m/s κρατώντας το γκάζι πατημένο.":SD.boss&&D2?"Ο γερανός τραβά κιβώτιο μάζας "+B2.m+" kg με οριζόντια δύναμη "+B2.F+" N. Η τριβή στο έδαφος είναι "+B2.T+" N. Κράτα το γκάζι 5 s και δες πώς κινείται το κιβώτιο.":SD.boss?"Ο Αρχιμήδης ξεκινά "+RV.d0+" m μπροστά και τρέχει με σταθερή ταχύτητα "+RV.u+" m/s. Εσύ ξεκινάς από στάση με σταθερή επιτάχυνση α = 3 m/s² (κράτα το γκάζι). Φτάσε τον και συνέχισε μέχρι τα "+RV.xf+" m.":SD.task;
+  const pnum=t=>{t=String(t).replace(/\s/g,"");if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");return parseFloat(t.replace(",","."))};
   const GF=id=>{try{return opts.face?opts.face(id)||"":""}catch(e){return""}};
   const pipsSet=el=>{try{const o=el.parentNode.querySelector(":scope>.pips");if(o)o.remove();const k=STG?STG.k:0,d=document.createElement("div");d.className="pips";d.innerHTML=[0,1,2].map(i=>"<i class='"+(i<k?"d":i===k?"on":"")+"'></i>").join("");el.after(d)}catch(e){}};
   const guideH=(id,txt)=>'<div class="gsp" onclick="this.classList.toggle(\'x\')"><div class="gf">'+(GF(id)||"🧑‍🔬")+'</div><div><b>'+GN[id]+'</b><br>'+txt+'</div></div>';
-  const THUMB={line:"M6 34 L64 6",flat:"M6 22 L64 22",up:"M6 36 C28 34 46 26 64 4",flatten:"M6 36 C16 12 40 6 64 6"};
+  const THUMB={k2:"M6 36 L50 20",k4:"M6 36 C30 34 50 24 64 4",k8:"M6 36 C40 36 54 20 64 2",p2:"M6 36 L50 4",p1:"M6 36 L64 20",p05:"M6 36 L64 28",g1:"M6 36 L64 8",g05:"M6 36 L64 28",g2:"M6 36 L40 4",dn:"M6 6 L64 36",mid:"M6 6 L64 24",slow:"M6 6 L64 14",line:"M6 34 L64 6",flat:"M6 22 L64 22",up:"M6 36 C28 34 46 26 64 4",flatten:"M6 36 C16 12 40 6 64 6"};
   const thumb=k=>'<svg viewBox="0 0 70 40"><path d="M5 3V36H67" fill="none" stroke="currentColor" opacity=".5" stroke-width="1.5"/><path d="'+THUMB[k]+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
-  const winFx=()=>{try{const o=document.createElement("div");o.id="rv-win";o.style.cssText="position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1b2d62ee,#050a1eee);animation:rvwin .4s both";
-    o.innerHTML='<style>@keyframes rvwin{from{opacity:0}to{opacity:1}}@keyframes rvpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1) rotate(0);opacity:1}}@keyframes rvsp{to{transform:rotate(360deg)}}@keyframes rvfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}</style><canvas id="rv-wc" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:relative;text-align:center;animation:rvpop .8s both"><div style="position:relative;width:min(38vh,210px);height:min(38vh,210px);margin:0 auto;animation:rvfl 2.2s ease-in-out infinite"><div style="position:absolute;inset:-22%;border-radius:50%;background:conic-gradient(#ffd24d66,transparent 12%,#ffd24d66 25%,transparent 37%,#ffd24d66 50%,transparent 62%,#ffd24d66 75%,transparent 87%,#ffd24d66);animation:rvsp 7s linear infinite;-webkit-mask:radial-gradient(circle,#000 35%,transparent 70%);mask:radial-gradient(circle,#000 35%,transparent 70%)"></div><img src="cars/co/archimedes.webp" alt="" style="position:relative;width:100%;height:100%;object-fit:contain"></div><div style="font:800 min(6.4vh,30px) system-ui;color:#ffd24d;margin-top:8px;text-shadow:0 2px 14px #000">🏆 Νίκησες τον Αρχιμήδη!</div><div style="font:600 min(3.8vh,17px) system-ui;color:#fff;margin:4px 0 10px">«Εύρηκα! Με νίκησε η επιτάχυνση!»</div><button id="rv-winb" class="rvg">Συνέχεια ▶</button></div>';
+  const winFx=W2=>{try{const WX=W2||{i:"archimedes",t:"🏆 Νίκησες τον Αρχιμήδη!",s:"«Εύρηκα! Με νίκησε η επιτάχυνση!»"};const o=document.createElement("div");o.id="rv-win";o.style.cssText="position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1b2d62ee,#050a1eee);animation:rvwin .4s both";
+    o.innerHTML='<style>@keyframes rvwin{from{opacity:0}to{opacity:1}}@keyframes rvpop{0%{transform:scale(.3) rotate(-8deg);opacity:0}60%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1) rotate(0);opacity:1}}@keyframes rvsp{to{transform:rotate(360deg)}}@keyframes rvfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}</style><canvas id="rv-wc" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div style="position:relative;text-align:center;animation:rvpop .8s both"><div style="position:relative;width:min(38vh,210px);height:min(38vh,210px);margin:0 auto;animation:rvfl 2.2s ease-in-out infinite"><div style="position:absolute;inset:-22%;border-radius:50%;background:conic-gradient(#ffd24d66,transparent 12%,#ffd24d66 25%,transparent 37%,#ffd24d66 50%,transparent 62%,#ffd24d66 75%,transparent 87%,#ffd24d66);animation:rvsp 7s linear infinite;-webkit-mask:radial-gradient(circle,#000 35%,transparent 70%);mask:radial-gradient(circle,#000 35%,transparent 70%)"></div><img src="cars/co/'+WX.i+'.webp" alt="" style="position:relative;width:100%;height:100%;object-fit:contain"></div><div style="font:800 min(6.4vh,30px) system-ui;color:#ffd24d;margin-top:8px;text-shadow:0 2px 14px #000">'+WX.t+'</div><div style="font:600 min(3.8vh,17px) system-ui;color:#fff;margin:4px 0 10px">'+WX.s+'</div><button id="rv-winb" class="rvg">Συνέχεια ▶</button></div>';
     document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate([60,40,60,40,120])}catch(e){}
     const cv=o.querySelector("#rv-wc"),dpr=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;const c=cv.getContext("2d");c.scale(dpr,dpr);
     const cols=["#ffd24d","#19e6c1","#ff6b8b","#6bb5ff","#ffffff","#b388ff"],P=[];for(let i=0;i<140;i++)P.push({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.8,vx:(Math.random()-.5)*60,vy:90+Math.random()*160,w:6+Math.random()*7,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*10,c:cols[i%cols.length]});
     let t0=performance.now(),last=t0;const loop=n=>{if(!document.body.contains(o))return;const dt=Math.min(.05,(n-last)/1000);last=n;c.clearRect(0,0,innerWidth,innerHeight);
       P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y>innerHeight+20&&n-t0<4500){p.y=-20;p.x=Math.random()*innerWidth}c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});requestAnimationFrame(loop)};requestAnimationFrame(loop);
     o.querySelector("#rv-winb").onclick=()=>o.remove()}catch(e){}};
-  const introStg=()=>{if(SD.boss)newSc();$("rv-it").textContent=(SD.boss?"Αρχηγός":"Στάδιο "+(STG.k+1))+" · "+SD.n;pipsSet($("rv-it"));$("rv-is").innerHTML=guideH(SD.guide,SD.say);$("rv-im2").textContent="🎯 "+taskTxt();
+  const introStg=()=>{if(SD.boss)E3?newScE():D1?newSc1():D2?newSc2():newSc();$("rv-it").textContent=(SD.boss?"Αρχηγός":"Στάδιο "+(STG.k+1))+" · "+SD.n;pipsSet($("rv-it"));$("rv-is").innerHTML=guideH(SD.guide,SD.say);$("rv-im2").textContent="🎯 "+taskTxt();
     if(SD.boss){const pq=$("rv-pq"),go=$("rv-go");pq.style.display="block";
-      pq.innerHTML='<div class="pqq">🔮 Πρόβλεψη: σε πόσα δευτερόλεπτα θα τον φτάσεις; Βάλε x<sub>Αρχιμήδη</sub> = x<sub>δικό σου</sub>: <b>'+RV.d0+' + '+RV.u+'·t = ½·3·t²</b></div><div class="pqo" style="align-items:center"><input id="rv-pn" inputmode="decimal" placeholder="t = … s" style="flex:1 1 0;min-width:0;padding:8px;border-radius:10px;border:1.5px solid #3a5a9a;background:#0b1428;color:#fff;font:700 16px system-ui"><button class="pqb" id="rv-pc" style="flex:0 0 auto">🧮</button></div>';
+      pq.innerHTML=(E3?'<div class="pqq">🔮 Πρόβλεψη: πόσο έργο παράγει η μηχανή; <b>W = P · t</b> (σε J)</div>':D1?'<div class="pqq">🔮 Πρόβλεψη: πόσα δευτερόλεπτα θα χρειαστείς; <b>α = ΣF / m και t = Δu / α</b></div>':D2?'<div class="pqq">🔮 Πρόβλεψη: με πόση επιτάχυνση ξεκινά το κιβώτιο; <b>α = ΣF / m, με ΣF = F − T</b></div>':'<div class="pqq">🔮 Πρόβλεψη: σε πόσα δευτερόλεπτα θα τον φτάσεις; Βάλε x<sub>Αρχιμήδη</sub> = x<sub>δικό σου</sub>: <b>'+RV.d0+' + '+RV.u+'·t = ½·3·t²</b></div>')+'<div class="pqo" style="align-items:center"><input id="rv-pn" inputmode="decimal" placeholder="'+(E3?"W = … J":D2&&!D1?"α = … m/s²":"t = … s")+'" style="flex:1 1 0;min-width:0;padding:8px;border-radius:10px;border:1.5px solid #3a5a9a;background:#0b1428;color:#fff;font:700 16px system-ui"><button class="pqb" id="rv-pc" style="flex:0 0 auto">🧮</button></div>';
       stg.pred=null;go.disabled=true;go.style.opacity=.5;go.textContent="ΞΕΚΙΝΑ ▶";$("rv-nt2").style.display="none";
-      const inp2=$("rv-pn");inp2.oninput=()=>{const v=parseFloat(inp2.value.replace(",","."));if(isNaN(v)){stg.pred=null;go.disabled=true;go.style.opacity=.5;return}stg.pred="t = "+inp2.value.trim()+" s";stg.ok=Math.abs(v-RV.tm)<=.6;go.disabled=false;go.style.opacity=1};
+      const inp2=$("rv-pn");inp2.oninput=()=>{const v=E3?pnum(inp2.value):parseFloat(inp2.value.replace(",","."));if(isNaN(v)){stg.pred=null;go.disabled=true;go.style.opacity=.5;return}stg.pred=E3?"W = "+inp2.value.trim()+" J":D2&&!D1?"α = "+inp2.value.trim()+" m/s²":"t = "+inp2.value.trim()+" s";stg.ok=E3?Math.abs(v-BE.P*BE.T)<=Math.max(50,BE.P*BE.T*.02):D1?Math.abs(v-B1.t)<=Math.max(.6,B1.t*.05):D2?Math.abs(v-(B2.F-B2.T)/B2.m)<=.15:Math.abs(v-RV.tm)<=.6;go.disabled=false;go.style.opacity=1};
       $("rv-pc").onclick=()=>{try{window.PIMCALC&&window.PIMCALC()}catch(e){}};return}
     const pq=$("rv-pq"),go=$("rv-go");pq.style.display="block";pq.innerHTML='<div class="pqq">🔮 Πρόβλεψη: '+SD.pq.q+'</div><div class="pqo"></div>';const row=pq.querySelector(".pqo");
     stg.pred=null;go.disabled=true;go.style.opacity=.5;go.textContent="ΞΕΚΙΝΑ ▶";
     SD.pq.o.slice().sort(()=>Math.random()-.5).forEach(([k,t,okf])=>{const b=document.createElement("button");b.className="pqb";b.innerHTML=(THUMB[k]?thumb(k):"")+"<span>"+t+"</span>";
       b.onclick=()=>{[...row.children].forEach(x=>x.classList.remove("on"));b.classList.add("on");stg.pred=t;stg.ok=!!okf;go.disabled=false;go.style.opacity=1};row.appendChild(b)});
     $("rv-nt2").style.display="none"};
-  const startStg=()=>{wx="d";$("rv-wx").className="";$("rv-rn").className="";softReset();stg.ph="go";stg.hold=0;stg.rel=0;stg.ur=0;stg.u4=0;stg.x=0;stg.d={};stg.done=false;stg.tries++;
+  const startStg=()=>{if(D2){startD2();return}wx="d";$("rv-wx").className="";$("rv-rn").className="";softReset();stg.ph="go";stg.hold=0;stg.rel=0;stg.ur=0;stg.u4=0;stg.x=0;stg.d={};stg.done=false;stg.tries++;
     stg.met=0;stg.h2=0;stg.q0=N-6;if(STG.k===3){Object.assign(s,newState(T,cpNow(),24));stg.q0=24;camP=null}if(STG.k===2)brk={ph:"drive",u0:0,d:0,rel:0};else s.lab=STG.k===3?2:STG.k+1;
     running=true;inp.go=true;gstate="run";tutEl.style.display="block";tutEl.textContent="🎯 "+taskTxt()};
-  const stgStep=dt=>{if(!STG||stg.done||stg.ph==="wait")return;const k=STG.k;if(k===2){brkStep(dt);return}
+  const stgStep=dt=>{if(!STG||stg.done||stg.ph==="wait")return;const k=STG.k;if(D2){d2Step(dt);return}if(k===2){brkStep(dt);return}
     if(k===0){
       if(stg.ph==="go"){if(inp.gas>0&&s.vF>=19.85)stg.hold+=dt;else if(inp.gas<=0)stg.hold=0;
         tutEl.textContent="🎯 Κράτα 20 m/s · u = "+fm1(Math.max(0,s.vF))+" m/s · "+fm1(Math.min(6,stg.hold))+" / 6 s";
@@ -650,15 +800,188 @@ function start(opts){
       stg.x+=Math.max(0,s.vF)*dt;
       if(!stg.met){tutEl.textContent="🏺 Αρχιμήδης: "+Math.round(X)+" m · Εσύ: "+Math.round(stg.x)+" m · Διαφορά: "+Math.round(X-stg.x)+" m";if(stg.x>=X){stg.met=Math.max(.1,s.t);stg.xm=stg.x}else if(s.t>24)again("⚠ Δεν τον έφτασες. Ξαναρχίζουμε…")}
       else{stg.h2+=dt;tutEl.textContent="✅ Τον έφτασες στα "+fm1(stg.met)+" s, στα "+Math.round(stg.xm)+" m! Συνέχισε μέχρι τα "+RV.xf+" m · "+Math.round(stg.x)+" m";if(stg.x>=RV.xf){stg.d={d0:RV.d0,uA:RV.u,tm:stg.met,xm:stg.xm};stgDone()}}}};
-  const stgDone=()=>{if(stg.done)return;if(STG.k===2&&brk.u0<22){stg.done=true;running=false;inp.gas=0;inp.brake=0;tutEl.textContent="⚠ Ξεκίνα το φρένο από τουλάχιστον 80 km/h. Ξαναρχίζουμε…";setTimeout(()=>{if(!closed)startStg()},1600);return}stg.done=true;if(STG.k===2)stg.d={u0:brk.u0,s:brk.d,t:Math.max(.1,brk.t||0)};running=false;inp.gas=0;inp.brake=0;tutEl.textContent="✅ Έτοιμο! Δες τα δεδομένα σου";setTimeout(()=>{if(!closed)stgShow()},900)};
+  const stgDone=()=>{if(stg.done)return;fsEl.style.display="none";if(!D2&&STG.k===2&&brk.u0<22){stg.done=true;running=false;inp.gas=0;inp.brake=0;tutEl.textContent="⚠ Ξεκίνα το φρένο από τουλάχιστον 80 km/h. Ξαναρχίζουμε…";setTimeout(()=>{if(!closed)startStg()},1600);return}stg.done=true;if(!D2&&STG.k===2)stg.d={u0:brk.u0,s:brk.d,t:Math.max(.1,brk.t||0)};running=false;inp.gas=0;inp.brake=0;tutEl.textContent="✅ Έτοιμο! Δες τα δεδομένα σου";setTimeout(()=>{if(!closed)stgShow()},900)};
+  /* ---- Λιμάνι Δυνάμεων (dyn2): μηχανική και πειράματα ---- */
+  const fsEl=$("rv-fs"),tgEl=$("rv-tg"),trf=v=>String(Math.round(v*10)/10).replace(".",",");
+  const SUR=[["Στεγνή άσφαλτος",6,"☀️"],["Βρεγμένη άσφαλτος",3,"🌧️"],["Λάδι στον δρόμο",1,"🛢️"]];
+  const d2Surf=()=>{softReset();s.lab=0;s.m=0;s.slope=0;s.brA=SUR[stg.run][1];brk={ph:"drive",u0:0,d:0,rel:0};running=true;inp.go=true;gstate="run";tutEl.style.display="block";tutEl.textContent=SUR[stg.run][2]+" "+SUR[stg.run][0]+" ("+(stg.run+1)+"/3) · Γκάζι ≥ 72 km/h και μετά την κόκκινη γραμμή φρέναρε"};
+  const d2Brake=()=>{if(brk.u0<18.5){tutEl.textContent="⚠ Ξεκίνα το φρένο από τουλάχιστον 72 km/h (20 m/s). Ξαναρχίζουμε…";stg.ph="wait";setTimeout(()=>{if(closed)return;stg.ph="go";d2Surf()},1500);return}
+    const t=Math.max(.1,brk.t||0);stg.runs.push({u0:brk.u0,t,s:brk.d,a:brk.u0/t,ut:brk.ut||[]});stg.run++;
+    if(stg.run>=3){stg.d={r:stg.runs};stgDone();return}
+    tutEl.textContent="✅ "+SUR[stg.run-1][0]+": σταμάτησες σε "+fm1(t)+" s. Επόμενη: "+SUR[stg.run][2]+" "+SUR[stg.run][0];stg.ph="wait";setTimeout(()=>{if(closed)return;stg.ph="go";d2Surf()},1900)};
+  /* κάτοψη: δύο ρυμουλκά */
+  const tgx=$("rv-tgc").getContext("2d");let tgs={ang:90,anim:0,tried:{}};
+  const tgR=a=>Math.hypot(3+4*Math.cos(a*Math.PI/180),4*Math.sin(a*Math.PI/180));
+  const tgDraw=pr=>{const c=tgx,W=340,H=220;c.clearRect(0,0,W,H);const sea=c.createLinearGradient(0,0,0,H);sea.addColorStop(0,"#0c3a66");sea.addColorStop(1,"#1e6f9f");c.fillStyle=sea;c.fillRect(0,0,W,H);
+    const a=tgs.ang*Math.PI/180,sc=22,e=pr*pr*(3-2*pr),ox=118+e*(3+4*Math.cos(a))*10,oy=150-e*4*Math.sin(a)*10,rx=3+4*Math.cos(a),ry=4*Math.sin(a);
+    c.strokeStyle="rgba(255,255,255,.12)";c.lineWidth=1;for(let i=1;i<7;i++){c.beginPath();c.moveTo(0,i*32);c.lineTo(W,i*32);c.stroke()}
+    c.save();c.translate(ox,oy);c.fillStyle="#e8eeff";c.beginPath();c.rect(-22,-10,44,20);c.fill();c.fillStyle="#cf3b3b";c.fillRect(-7,-6,14,12);c.restore();
+    const arr=(dx,dy,col,w,dash)=>{const x2=ox+dx,y2=oy+dy,an=Math.atan2(dy,dx);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(ox,oy);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);if(Math.hypot(dx,dy)>8){c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-10*Math.cos(an-.45),y2-10*Math.sin(an-.45));c.lineTo(x2-10*Math.cos(an+.45),y2-10*Math.sin(an+.45));c.closePath();c.fill()}};
+    arr(rx*sc,-ry*sc,"#19e6c1",3,[6,5]);arr(3*sc,0,"#ffb84d",4);arr(4*sc*Math.cos(a),-4*sc*Math.sin(a),"#ffb84d",4);
+    c.font="700 12px system-ui";c.fillStyle="#ffb84d";c.textAlign="left";c.fillText("F₁ = 3 kN",ox+4,oy+22);c.fillText("F₂ = 4 kN",ox+4*sc*Math.cos(a)+(Math.cos(a)<-.3?-62:6),oy-4*sc*Math.sin(a)+(Math.sin(a)>.5?-6:16));
+    c.font="800 17px system-ui";c.fillStyle="#19e6c1";c.fillText("ΣF = "+trf(tgR(tgs.ang))+" kN",10,24);c.font="600 11px system-ui";c.fillStyle="#cfd9f3";c.fillText("Κάτοψη · Α = δεξιά · Β = πάνω",10,H-8)};
+  const tgUpd=()=>{$("rv-tga").value=tgs.ang;$("rv-tgl").textContent="Γωνία ρυμουλκού 2: "+tgs.ang+"° · ΣF = "+trf(tgR(tgs.ang))+" kN";$("rv-tgk").innerHTML=[0,90,180].map(a=>'<button class="rvw'+(tgs.tried[a]?" on":"")+'" data-a="'+a+'">'+(tgs.tried[a]?"✓ ":"")+a+"°</button>").join("");[...$("rv-tgk").children].forEach(b=>b.onclick=()=>{if(tgs.anim)return;tgs.ang=+b.dataset.a;tgUpd();tgDraw(0)})};
+  $("rv-tga").oninput=e=>{if(tgs.anim)return;tgs.ang=+e.target.value;tgUpd();tgDraw(0)};
+  $("rv-tgb").onclick=()=>{if(tgs.anim)return;tgs.anim=1;const a=tgs.ang,t0=performance.now(),L=t=>{const pr=Math.min(1,(t-t0)/1700);tgDraw(pr);if(pr<1&&!closed)requestAnimationFrame(L);else{tgs.anim=0;if(a===0||a===90||a===180){tgs.tried[a]=1;tgUpd();if(tgs.tried[0]&&tgs.tried[90]&&tgs.tried[180])setTimeout(()=>{if(closed)return;tgEl.classList.remove("on");stg.d={r:[7,5,1]};stgDone()},1100)}}};requestAnimationFrame(L)};
+  $("rv-tgx").onclick=()=>close();
+  const tugOpen=()=>{tgs.tried={};tgs.ang=90;tgs.anim=0;tgEl.classList.add("on");tgUpd();tgDraw(0)};
+  /* ράμπα: ώθηση κινητήρα */
+  const fsUpd=()=>{$("rv-fsv").textContent=trf(stg.F)+" kN";s.Fe=stg.F*1000};
+  fsEl.querySelectorAll("button").forEach(b=>b.onclick=()=>{stg.F=clamp(Math.round((stg.F+ +b.dataset.d)*10)/10,0,8);fsUpd()});
+  const rampStart=()=>{const deg=stg.ramp?20:10;softReset();s.lab=4;s.brA=0;s.m=1000;s.slope=deg*Math.PI/180;s.Tf=0;s.Fe=stg.F*1000;s.started=true;s.vx=Math.sin(s.h)*10;s.vz=Math.cos(s.h)*10;s.vF=10;stg.hold=0;stg.pu=10;stg.aS=0;stg.ph="go";fsEl.style.display="flex";fsUpd();running=true;inp.go=true;gstate="run";tutEl.style.display="block"};
+  const startD2=()=>{wx="d";$("rv-wx").className="";$("rv-rn").className="";softReset();s.lab=0;s.brA=0;s.m=0;s.slope=0;s.Tf=0;s.Fe=0;stg.ph="go";stg.done=false;stg.tries++;stg.hold=0;stg.d={};fsEl.style.display="none";tgEl.classList.remove("on");const k=STG.k;
+    if(D1){startD1();return}
+    if(E3){startE3();return}
+    if(k===0){stg.runs=[];stg.run=0;d2Surf()}
+    else if(k===1){running=false;gstate="run";tutEl.style.display="none";tugOpen()}
+    else if(k===2){stg.ramp=0;stg.F=1;stg.f=[0,0];rampStart()}
+    else{s.lab=4;s.m=B2.m;s.slope=0;s.Fe=B2.F;s.Tf=B2.T;running=true;inp.go=true;gstate="run";tutEl.style.display="block";tutEl.textContent="🎯 "+taskTxt()}};
+  const d2Again=(m,fn)=>{stg.ph="wait";tutEl.textContent=m;running=false;setTimeout(()=>{if(closed)return;stg.ph="go";(fn||startD2)()},1500)};
+  const d2Step=dt=>{const k=STG.k;if(D1){d1Step(dt);return}if(E3){e3Step(dt);return}
+    if(k===0){brkStep(dt);return}
+    if(k===1)return;
+    if(k===2){const v=s.vF,a=(v-stg.pu)/dt;stg.pu=v;stg.aS+=(a-stg.aS)*.04;const deg=stg.ramp?20:10;
+      if(s.prog>N*.33){const sl=s.slope,Fe=s.Fe;Object.assign(s,newState(T,cpNow()),{lab:4,m:1000,slope:sl,Tf:0,Fe,started:true});s.vx=Math.sin(s.h)*v;s.vz=Math.cos(s.h)*v;s.vF=v;camP=null;return}
+      if(v<2.5||v>22){d2Again("⚠ Η ταχύτητα ξέφυγε. Ξαναρχίζουμε τη ράμπα "+deg+"°…",rampStart);return}
+      const ok=Math.abs(stg.aS)<.15&&v>=8&&v<=12&&inp.gas>0;
+      if(ok)stg.hold+=dt;else stg.hold=Math.max(0,stg.hold-dt*2);
+      tutEl.textContent="⛰️ Ράμπα "+deg+"° · u = "+fm1(v)+" m/s · α ≈ "+fm1(stg.aS)+" m/s² · "+(inp.gas<=0?"κράτα πατημένο το γκάζι":ok?"✅ σταθερή "+fm1(Math.min(4,stg.hold))+" / 4 s":stg.aS>.15?"η ώθηση είναι πολλή: επιταχύνεις":"η ώθηση είναι λίγη: επιβραδύνεις");
+      if(stg.hold>=4){stg.f[stg.ramp]=stg.F;if(stg.ramp===0){stg.ramp=1;stg.hold=0;s.slope=20*Math.PI/180;stg.pu=s.vF;stg.aS=0;tutEl.textContent="✅ Ράμπα 10°: F = "+fm1(stg.F)+" kN. Τώρα ράμπα 20°: ξαναρύθμισε την ώθηση!"}else{stg.d={f:[stg.f[0],stg.f[1]]};stgDone()}}
+      return}
+    if(!s.started)return;
+    if(inp.gas<=0&&s.t<5){d2Again("⚠ Κράτα το γκάζι πατημένο 5 s! Ξαναρχίζουμε…");return}
+    tutEl.textContent="📦 u = "+fm1(s.vF)+" m/s · t = "+fm1(Math.min(5,s.t))+" / 5 s";
+    if(s.t>=5){stg.d={m:B2.m,F:B2.F,T:B2.T,a:s.vF/5};stgDone()}};
+  /* ---- Διαστημικός Σταθμός (dyn1): μηχανική και πειράματα ---- */
+  const GP=[["🌍 Γη",9.8],["🌙 Σελήνη",1.6]],LD=[["Άδειο όχημα",1000],["Φορτωμένο όχημα (διπλό φορτίο)",2000]];
+  const d1Setup=(m,F,Tf)=>{softReset();s.lab=4;s.brA=0;s.m=m;s.slope=0;s.Fe=F;s.Tf=Tf||0;s.vm=60};
+  const d1Go=()=>{stg.ph="go";running=true;inp.go=true;gstate="run";tutEl.style.display="block"};
+  const d1Load=()=>{const L=LD[stg.run];d1Setup(L[1],2000,0);d1Go();tutEl.textContent="🚀 "+L[0]+" ("+(stg.run+1)+"/2) · m = "+L[1]+" kg · ώθηση 2000 N · κράτα το γκάζι 5 s"};
+  const d1Fall=()=>{const G=GP[stg.run];d1Setup(1000,1000*G[1],0);d1Go();tutEl.textContent=G[0]+" · g = "+trf(G[1])+" m/s² ("+(stg.run+1)+"/2) · κράτα το γκάζι 5 s"};
+  const dustStart=()=>{d1Setup(1000,stg.F*1000,2000);s.started=true;s.vx=Math.sin(s.h)*15;s.vz=Math.cos(s.h)*15;s.vF=15;stg.hold=0;stg.pu=15;stg.aS=0;stg.hist=[];stg.ha=0;fsEl.style.display="flex";fsUpd();d1Go()};
+  const bossStart=()=>{d1Setup(B1.m,B1.F,0);d1Go();tutEl.textContent="🎯 "+taskTxt()};
+  const startD1=()=>{const k=STG.k;if(k===0||k===1){stg.runs=[];stg.run=0;k?d1Fall():d1Load()}else if(k===2){stg.F=1;dustStart()}else bossStart()};
+  const d1Again=(m,fn)=>{stg.ph="wait";tutEl.textContent=m;running=false;setTimeout(()=>{if(closed)return;stg.ph="go";fn()},1500)};
+  const d1Step=dt=>{const k=STG.k;
+    if(k<2){if(!s.started)return;const redo=k?d1Fall:d1Load;
+      if(inp.gas<=0&&s.t<5){d1Again("⚠ Κράτα το γκάζι πατημένο 5 s! Ξαναρχίζουμε…",redo);return}
+      tutEl.textContent=(k?GP[stg.run][0]:LD[stg.run][0])+" · u = "+fm1(s.vF)+" m/s · t = "+fm1(Math.min(5,s.t))+" / 5 s";
+      if(s.t>=5){stg.runs.push({u5:s.vF,ut:ut.slice()});stg.run++;
+        if(stg.run>=2){stg.d={r:stg.runs};stgDone();return}
+        stg.ph="wait";tutEl.textContent="✅ "+(k?GP[0][0]:LD[0][0])+": "+fm1(stg.runs[0].u5)+" m/s στα 5 s. Επόμενο: "+(k?GP[1][0]:LD[1][0]);setTimeout(()=>{if(closed)return;stg.ph="go";redo()},1900)}
+      return}
+    if(k===2){const v=s.vF,a=(v-stg.pu)/dt;stg.pu=v;stg.aS+=(a-stg.aS)*.04;
+      stg.ha+=dt;if(stg.ha>=.1){stg.ha-=.1;stg.hist.push(stg.F)}
+      if(s.prog>N*.33){const Fe=s.Fe;Object.assign(s,newState(T,cpNow()),{lab:4,m:1000,slope:0,Tf:2000,Fe,started:true,vm:60});s.vx=Math.sin(s.h)*v;s.vz=Math.cos(s.h)*v;s.vF=v;camP=null;return}
+      if(v<4||v>28){d1Again("⚠ Η ταχύτητα ξέφυγε. Ξαναρχίζουμε…",dustStart);return}
+      const ok=Math.abs(stg.aS)<.15&&v>=12&&v<=18&&inp.gas>0;
+      if(ok)stg.hold+=dt;else stg.hold=Math.max(0,stg.hold-dt*2);
+      tutEl.textContent="☄️ Σκόνη: αντίσταση 2 kN · u = "+fm1(v)+" m/s · α ≈ "+fm1(stg.aS)+" m/s² · "+(inp.gas<=0?"κράτα πατημένο το γκάζι":ok?"✅ σταθερή "+fm1(Math.min(4,stg.hold))+" / 4 s":stg.aS>.15?"η ώθηση είναι πολλή: επιταχύνεις":"η ώθηση είναι λίγη: επιβραδύνεις");
+      if(stg.hold>=4){stg.d={hist:stg.hist.slice(-90),F:stg.F};stgDone()}
+      return}
+    if(!s.started)return;
+    if(inp.gas<=0&&s.vF<B1.du-.05){d1Again("⚠ Κράτα το γκάζι πατημένο μέχρι τα "+B1.du+" m/s! Ξαναρχίζουμε…",bossStart);return}
+    tutEl.textContent="🛰️ u = "+fm1(s.vF)+" m/s (στόχος "+B1.du+") · t = "+fm1(s.t)+" s";
+    if(s.vF>=B1.du){stg.d={m:B1.m,F:B1.F,du:B1.du,t:s.t,ut:ut.slice()};stgDone()}
+    else if(s.t>60)d1Again("⚠ Πολύ αργά. Ξαναρχίζουμε…",bossStart)};
+  const graphD1=(q,k,d,g,W,H,L0,R0,T0,B0,I,PX,PY,axes)=>{
+    const line=(arr,tm,vm,col,dash,w)=>{g.beginPath();g.moveTo(PX(0,tm),PY(0,vm));arr.forEach((u,i)=>g.lineTo(PX((i+1)*.1,tm),PY(u,vm)));g.strokeStyle=col;g.lineWidth=w||2.4;g.setLineDash(dash||[]);g.stroke();g.setLineDash([])};
+    const lab=(t,col,j,L)=>{g.fillStyle=col;g.textAlign=L?"left":"right";g.font="700 11px system-ui";g.fillText(t,L?L0+8:W-R0-4,T0+12+j*14)};
+    if(k===0){const r=d.r,vm=Math.max(5,Math.ceil(Math.max(r[0].u5,r[1].u5)/5)*5);axes(5,vm,5,"t (s)","u (m/s)");
+      line(r[0].ut,5,vm,"#19e6c1");line(r[1].ut,5,vm,"#ff7a6b");lab("άδειο m = 1000 kg: α = "+trf(r[0].u5/5)+" m/s²","#19e6c1",0);lab("φορτωμένο m = 2000 kg: α = "+trf(r[1].u5/5)+" m/s²","#ff7a6b",1);
+      I.innerHTML="Η <b>κλίση</b> είναι η επιτάχυνση <b>α = ΣF / m</b>. Με την ίδια ώθηση (2000 N), διπλάσια μάζα δίνει <b>μισή</b> επιτάχυνση: στα 5 s το άδειο έφτασε "+trf(r[0].u5)+" m/s και το φορτωμένο "+trf(r[1].u5)+" m/s."}
+    else if(k===1){const r=d.r,vm=Math.max(10,Math.ceil(Math.max(r[0].u5,r[1].u5)/10)*10);axes(5,vm,vm>20?10:5,"t (s)","u (m/s)");
+      line(r[0].ut,5,vm,"#9db0dc",[6,4]);line(r[1].ut,5,vm,"#19e6c1");lab("Γη: g = "+trf(r[0].u5/5)+" m/s²","#9db0dc",0,1);lab("Σελήνη: g = "+trf(r[1].u5/5)+" m/s²","#19e6c1",1,1);
+      I.innerHTML="Η <b>κλίση</b> της πτώσης είναι το <b>g</b>. Στη Σελήνη είναι 1,6 m/s², περίπου το 1/6 της Γης: στα 5 s έφτασες "+trf(r[0].u5)+" m/s στη Γη και μόλις "+trf(r[1].u5)+" m/s στη Σελήνη."}
+    else if(k===2){const h=d.hist,n=h.length,tm=Math.max(5,Math.ceil(n/10)),vm=Math.max(4,Math.ceil(Math.max(...h)));axes(tm,vm,1,"t (s)","F (kN)");
+      g.beginPath();g.moveTo(PX(0,tm),PY(2,vm));g.lineTo(PX(tm,tm),PY(2,vm));g.strokeStyle="#ff7a6b";g.lineWidth=2.4;g.stroke();
+      g.beginPath();h.forEach((f,i)=>{const x=PX((i+1)*.1,tm),y=PY(f,vm);i?g.lineTo(x,y):g.moveTo(x,y)});g.strokeStyle="#19e6c1";g.lineWidth=2.4;g.stroke();
+      lab("κινητήρας","#19e6c1",0);lab("αντίσταση 2 kN","#ff7a6b",1);
+      I.innerHTML="Οι δύο δυνάμεις <b>εξισώθηκαν</b>: κινητήρας = αντίσταση = "+trf(d.F)+" kN, άρα <b>ΣF = 0</b> και η ταχύτητα έμεινε σταθερή."}
+    else{const tm=Math.max(5,Math.ceil(d.t/5)*5),vm=Math.max(5,Math.ceil(d.du/5)*5),a=d.F/d.m;axes(tm,vm,vm>20?10:5,"t (s)","u (m/s)");
+      line(d.ut,tm,vm,"#19e6c1");g.strokeStyle="rgba(255,176,32,.8)";g.setLineDash([5,4]);g.lineWidth=1.5;g.beginPath();g.moveTo(PX(0,tm),PY(d.du,vm));g.lineTo(PX(tm,tm),PY(d.du,vm));g.stroke();g.setLineDash([]);
+      g.fillStyle="#19e6c1";g.textAlign="left";g.font="700 12px system-ui";g.fillText("κλίση = α = "+String(Math.round(a*100)/100).replace(".",",")+" m/s²",L0+8,T0+12);
+      I.innerHTML="Ο σταθμός (m = "+d.m+" kg) με ΣF = "+d.F+" N έχει <b>α = ΣF / m = "+String(Math.round(a*100)/100).replace(".",",")+" m/s²</b>. Για Δu = "+d.du+" m/s χρειάζεται <b>t = Δu / α = "+trf(d.du/a)+" s</b>. Εσύ χρειάστηκες "+trf(d.t)+" s."}};
+  /* ---- Εργοστάσιο Ενέργειας (en): μηχανική και πειράματα ---- */
+  const CART=[10,20],WIN=[["🐢 Αργό βαρούλκο",1],["🐇 Γρήγορο βαρούλκο",2]];
+  const eSetup=m=>{softReset();s.lab=4;s.brA=0;s.m=m||100;s.slope=0;s.Fe=0;s.Tf=0;s.vm=60;stg.x=0};
+  const eGo=()=>{stg.ph="go";running=true;inp.go=true;gstate="run";tutEl.style.display="block"};
+  const eCart=()=>{const u=CART[stg.run];eSetup(100);s.Fe=250;eGo();tutEl.textContent="🛒 Στόχος "+u+" m/s ("+(stg.run+1)+"/2) · κράτα το γκάζι μέχρι να τον φτάσεις"};
+  const eRamp=()=>{eSetup(100);s.slope=-Math.PI/6;s.started=true;stg.sm=[];eGo();tutEl.textContent="🛤️ Το βαγονέτο κατεβαίνει από ύψος 5 m, χωρίς τριβές"};
+  const eCrane=()=>{const w=WIN[stg.run];eSetup(100);eGo();tutEl.textContent=w[0]+" ("+(stg.run+1)+"/2) · κράτα το γκάζι: το βαρούλκο σηκώνει κιβώτιο 100 kg κατά 10 m"};
+  const eBoss=()=>{eSetup(100);eGo();tutEl.textContent="🎯 "+taskTxt()};
+  const startE3=()=>{const k=STG.k;if(k===0||k===2){stg.runs=[];stg.run=0;k?eCrane():eCart()}else if(k===1)eRamp();else eBoss()};
+  const eVel=v=>{s.vx=Math.sin(s.h)*v;s.vz=Math.cos(s.h)*v;s.vF=v};
+  const e3Step=dt=>{const k=STG.k,kJ=v=>trf(v/1000);
+    if(k===0){if(!s.started)return;const u=CART[stg.run];
+      if(inp.gas<=0&&s.vF<u-.05){d1Again("⚠ Κράτα το γκάζι πατημένο μέχρι τα "+u+" m/s! Ξαναρχίζουμε…",eCart);return}
+      tutEl.textContent="🛒 u = "+fm1(s.vF)+" m/s (στόχος "+u+" m/s)";
+      if(s.vF>=u){stg.runs.push({u,K:.5*100*u*u});stg.run++;
+        if(stg.run>=2){stg.d={r:stg.runs};stgDone();return}
+        stg.ph="wait";tutEl.textContent="✅ "+CART[0]+" m/s: K = ½·m·u² = "+kJ(stg.runs[0].K)+" kJ. Επόμενος στόχος: "+CART[1]+" m/s";setTimeout(()=>{if(closed)return;stg.ph="go";eCart()},2000)}
+      return}
+    if(k===1){stg.x+=Math.max(0,s.vF)*dt;stg.sm.push([stg.x,s.vF]);const h=Math.max(0,5-stg.x*.5);tutEl.textContent="🛤️ h = "+fm1(h)+" m · u = "+fm1(s.vF)+" m/s";
+      if(stg.x>=10){stg.d={sm:stg.sm,ub:s.vF};stgDone()}
+      return}
+    if(k===2){if(!s.started)return;const v=WIN[stg.run][1];
+      if(inp.gas<=0&&stg.x<10){d1Again("⚠ Κράτα το γκάζι πατημένο μέχρι να ανέβει το κιβώτιο! Ξαναρχίζουμε…",eCrane);return}
+      eVel(v);stg.x+=v*dt;tutEl.textContent=WIN[stg.run][0]+" · ύψος κιβωτίου "+fm1(Math.min(10,stg.x))+" / 10 m · t = "+fm1(s.t)+" s";
+      if(stg.x>=10){const t=Math.max(.1,s.t);stg.runs.push({t,P:10000/t});stg.run++;
+        if(stg.run>=2){stg.d={r:stg.runs};stgDone();return}
+        stg.ph="wait";tutEl.textContent="✅ Το κιβώτιο ανέβηκε σε "+fm1(t)+" s. Τώρα το γρήγορο βαρούλκο";setTimeout(()=>{if(closed)return;stg.ph="go";eCrane()},2000)}
+      return}
+    if(!s.started)return;
+    if(inp.gas<=0&&s.t<BE.T){d1Again("⚠ Κράτα το γκάζι πατημένο "+BE.T+" s! Ξαναρχίζουμε…",eBoss);return}
+    eVel(3);tutEl.textContent="⚙️ Η μηχανή δουλεύει · t = "+fm1(Math.min(BE.T,s.t))+" / "+BE.T+" s";
+    if(s.t>=BE.T){stg.d={P:BE.P,T:BE.T};stgDone()}};
+  const graphE3=(q,k,d,g,W,H,L0,R0,T0,B0,I,PX,PY,axes)=>{
+    const lab=(t,col,j,L)=>{g.fillStyle=col;g.textAlign=L?"left":"right";g.font="700 11px system-ui";g.fillText(t,L?L0+8:W-R0-4,T0+12+j*14)};
+    if(k===0){axes(20,20,5,"u (m/s)","K (kJ)");g.beginPath();for(let u=0;u<=20.01;u+=.5){const x=PX(u,20),y=PY(.05*u*u,20);u?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle="#19e6c1";g.lineWidth=2.4;g.stroke();
+      d.r.forEach(r=>{const x=PX(r.u,20),y=PY(r.K/1000,20);g.fillStyle="#ffb020";g.beginPath();g.arc(x,y,4.5,0,7);g.fill();g.fillStyle="#e8eeff";g.font="700 11px system-ui";g.textAlign=r.u<15?"left":"right";g.fillText(r.u+" m/s: "+trf(r.K/1000)+" kJ",x+(r.u<15?8:-8),y-6)});
+      lab("K = ½·m·u²  (m = 100 kg)","#19e6c1",0,1);
+      I.innerHTML="Η καμπύλη είναι <b>παραβολή</b>: <b>K = ½·m·u²</b>. Διπλή ταχύτητα σημαίνει <b>τετραπλή</b> ενέργεια: "+trf(d.r[0].K/1000)+" kJ στα 10 m/s και "+trf(d.r[1].K/1000)+" kJ στα 20 m/s."}
+    else if(k===1){axes(0,6,1,"","E (kJ)");const n=d.sm.length,m=100,PXs=f=>L0+(W-L0-R0)*f,pt=(fn)=>{g.beginPath();d.sm.forEach((p,i)=>{const f=Math.min(1,p[0]/10),x=PXs(f),y=PY(fn(p),6);i?g.lineTo(x,y):g.moveTo(x,y)})};
+      pt(p=>Math.max(0,m*10*(5-p[0]*.5))/1000);g.strokeStyle="#ffb020";g.lineWidth=2.4;g.stroke();
+      pt(p=>.5*m*p[1]*p[1]/1000);g.strokeStyle="#19e6c1";g.lineWidth=2.4;g.stroke();
+      pt(p=>(Math.max(0,m*10*(5-p[0]*.5))+.5*m*p[1]*p[1])/1000);g.strokeStyle="rgba(255,255,255,.55)";g.setLineDash([5,4]);g.lineWidth=1.6;g.stroke();g.setLineDash([]);
+      g.fillStyle="#9fb0d0";g.font="11px system-ui";g.textAlign="left";g.fillText("h = 5 m",L0,H-B0+14);g.textAlign="right";g.fillText("h = 0",W-R0,H-B0+14);
+      g.font="700 11px system-ui";g.fillStyle="#19e6c1";g.textAlign="left";g.fillText("K = ½·m·u²",L0+8,PY(1.3,6));g.fillStyle="#ffb020";g.textAlign="right";g.fillText("U = m·g·h",W-R0-4,PY(1.3,6));g.fillStyle="#cfd9f3";g.textAlign="center";g.fillText("K + U",L0+(W-L0-R0)*.5,PY(5,6)-6);
+      I.innerHTML="Το άθροισμα <b>K + U μένει σταθερό</b> (5 kJ). Κάτω όλη η ενέργεια έγινε κινητική: <b>u = √(2·g·h) = 10 m/s</b>. Εσύ μέτρησες "+trf(d.ub)+" m/s."}
+    else if(k===2){axes(0,2.5,.5,"","P (kW)");const bw=Math.min(70,(W-L0-R0)/4),xs=[L0+(W-L0-R0)*.28,L0+(W-L0-R0)*.72];
+      d.r.forEach((r,j)=>{const x=xs[j]-bw/2,Pk=r.P/1000;g.fillStyle=j?"#ff7a6b":"#19e6c1";g.fillRect(x,PY(Pk,2.5),bw,PY(0,2.5)-PY(Pk,2.5));g.fillStyle="#e8eeff";g.textAlign="center";g.font="700 12px system-ui";g.fillText(trf(Pk)+" kW",xs[j],PY(Pk,2.5)-5);g.fillStyle="#9fb0d0";g.fillText("σε "+trf(r.t)+" s",xs[j],H-B0+14)});
+      I.innerHTML="Και στις δύο δοκιμές το έργο είναι <b>W = m·g·h = 100·10·10 = 10 000 J</b>. Η ισχύς <b>P = W / t</b> διπλασιάζεται όταν ο χρόνος υποδιπλασιάζεται."}
+    else{const tm=Math.max(5,Math.ceil(d.T/5)*5),Pk=d.P/1000,vm=Math.max(1,Math.ceil(Pk*2)/2);axes(tm,vm,vm>3?1:.5,"t (s)","P (kW)");
+      g.fillStyle="rgba(25,230,193,.22)";g.fillRect(PX(0,tm),PY(Pk,vm),PX(d.T,tm)-PX(0,tm),PY(0,vm)-PY(Pk,vm));g.strokeStyle="#19e6c1";g.lineWidth=2.6;g.beginPath();g.moveTo(PX(0,tm),PY(Pk,vm));g.lineTo(PX(d.T,tm),PY(Pk,vm));g.stroke();
+      g.fillStyle="#e8eeff";g.textAlign="center";g.font="700 12px system-ui";g.fillText("W = εμβαδόν",(PX(0,tm)+PX(d.T,tm))/2,(PY(Pk,vm)+PY(0,vm))/2+4);lab("P = "+d.P+" W","#19e6c1",0,1);
+      I.innerHTML="Η μηχανή με <b>P = "+d.P+" W</b> δουλεύει <b>"+d.T+" s</b>: <b>W = P·t = "+d.P+" · "+d.T+" = "+String(d.P*d.T).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" J</b>. Στο P–t το έργο είναι το εμβαδόν του ορθογωνίου."}};
+  const graphD2=(q,k,d)=>{q.innerHTML='<canvas id="rv-gc"></canvas><div id="rv-gi" style="margin-top:5px;font-size:13px;line-height:1.35"></div>';
+    const c=q.querySelector("#rv-gc"),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.min(480,q.clientWidth||480),H=clamp(innerHeight-215,110,innerHeight>innerWidth?210:150);c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);
+    const L0=40,R0=10,T0=16,B0=28,I=q.querySelector("#rv-gi"),PX=(t,tm)=>L0+(W-L0-R0)*t/tm,PY=(v,vm)=>H-B0-(H-B0-T0)*v/vm;
+    const axes=(tm,vm,st,lx,ly)=>{g.font="11px system-ui";g.lineWidth=1;for(let v=0;v<=vm+1e-9;v+=st){const y=PY(v,vm);g.strokeStyle=v?"rgba(255,255,255,.12)":"rgba(255,255,255,.45)";g.beginPath();g.moveTo(L0,y);g.lineTo(W-R0,y);g.stroke();g.fillStyle="#9fb0d0";g.textAlign="right";g.fillText(trf(v),L0-4,y+4)}if(tm){const ts=tm>12?5:tm>6?2:1;g.textAlign="center";for(let t=0;t<=tm+1e-9;t+=ts)g.fillText(t,PX(t,tm),H-B0+13)}g.textAlign="left";g.fillText(ly,2,10);g.textAlign="right";if(lx)g.fillText(lx,W-R0,H-3)};
+    if(D1){graphD1(q,k,d,g,W,H,L0,R0,T0,B0,I,PX,PY,axes);return}
+    if(E3){graphE3(q,k,d,g,W,H,L0,R0,T0,B0,I,PX,PY,axes);return}
+    if(k===0){const r=d.r,tm=Math.max(5,Math.ceil(Math.max(...r.map(x=>x.t))/5)*5),vm=Math.ceil(Math.max(...r.map(x=>x.u0))/5)*5,col=["#19e6c1","#ffb020","#ff6b6b"],nm=["στεγνή","βρεγμένη","λάδι"];axes(tm,vm,5,"t (s)","u (m/s)");
+      r.forEach((x,j)=>{g.beginPath();g.moveTo(PX(0,tm),PY(x.u0,vm));(x.ut||[]).forEach((u,i)=>{if(i)g.lineTo(PX(i*.1,tm),PY(u,vm))});g.lineTo(PX(x.t,tm),PY(0,vm));g.strokeStyle=col[j];g.lineWidth=2.2;g.stroke();g.fillStyle=col[j];g.textAlign="right";g.font="700 11px system-ui";g.fillText(nm[j]+": α = "+trf(x.a)+" m/s²",W-R0-4,T0+12+j*14)});
+      I.innerHTML="Η <b>κλίση</b> κάθε γραμμής είναι η επιβράδυνση <b>α = μ·g</b>. Απόσταση σταματήματος: στεγνή "+Math.round(r[0].s)+" m · βρεγμένη "+Math.round(r[1].s)+" m · λάδι "+Math.round(r[2].s)+" m. Όσο μικρότερο το μ, τόσο πιο ήπια η κλίση."}
+    else if(k===1){g.clearRect(0,0,W,H);const sc=Math.min((H-46)/4,(W-90)/4),ox=Math.round(W/2-1.5*sc),oy=H-22,ex=ox+3*sc,ey=oy-4*sc;
+      const ar=(x1,y1,x2,y2,col,w,dash)=>{const an=Math.atan2(y2-y1,x2-x1);g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.setLineDash(dash||[]);g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.setLineDash([]);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-10*Math.cos(an-.45),y2-10*Math.sin(an-.45));g.lineTo(x2-10*Math.cos(an+.45),y2-10*Math.sin(an+.45));g.closePath();g.fill()};
+      g.strokeStyle="rgba(255,255,255,.25)";g.setLineDash([3,4]);g.lineWidth=1;g.beginPath();g.moveTo(ex,oy);g.lineTo(ex,ey);g.lineTo(ox,ey);g.stroke();g.setLineDash([]);
+      ar(ox,oy,ex,oy,"#ffb020",3.5);ar(ox,oy,ox,ey,"#ffb020",3.5);ar(ox,oy,ex,ey,"#19e6c1",4,[6,4]);
+      g.font="700 12px system-ui";g.textAlign="left";g.fillStyle="#ffb020";g.fillText("F₁ = 3 kN",ox+sc,oy-6);g.fillText("F₂ = 4 kN",ox+6,oy-2*sc);g.fillStyle="#19e6c1";g.fillText("F = 5 kN",ex+6,ey+14);
+      I.innerHTML="Ίδια κατεύθυνση: <b>7 kN</b> · κάθετες: <b>5 kN</b> (F = √(3² + 4²)) · αντίθετες: <b>1 kN</b>. Η συνισταμένη είναι η διαγώνιος του παραλληλογράμμου των δύο δυνάμεων."}
+    else if(k===2){axes(0,4,1,"","F (kN)");const bw=Math.min(70,(W-L0-R0)/4),xs=[L0+(W-L0-R0)*.28,L0+(W-L0-R0)*.72],id=[1.74,3.42],lb=["10°","20°"];
+      d.f.forEach((f,j)=>{const x=xs[j]-bw/2;g.fillStyle="#19e6c1";g.fillRect(x,PY(f,4),bw,PY(0,4)-PY(f,4));g.fillStyle="#e8eeff";g.textAlign="center";g.font="700 12px system-ui";g.fillText(trf(f)+" kN",xs[j],PY(f,4)-5);g.fillStyle="#9fb0d0";g.fillText(lb[j],xs[j],H-B0+14);g.strokeStyle="#ffb020";g.lineWidth=2;g.beginPath();g.moveTo(x-6,PY(id[j],4));g.lineTo(x+bw+6,PY(id[j],4));g.stroke()});
+      I.innerHTML="Για σταθερή ταχύτητα <b>F = m·g·ημφ</b> (κίτρινη γραμμή: 10° → 1,7 kN, 20° → 3,4 kN). Εσύ έβαλες "+trf(d.f[0])+" kN και "+trf(d.f[1])+" kN. Όσο πιο απότομη η ράμπα, τόσο μεγαλύτερη ώθηση."}
+    else{const tm=5,vm=Math.max(5,Math.ceil(d.a*5/5)*5);axes(tm,vm,vm>20?10:5,"t (s)","u (m/s)");g.beginPath();g.moveTo(PX(0,tm),PY(0,vm));ut.forEach((u,i)=>g.lineTo(PX((i+1)*.1,tm),PY(u,vm)));g.strokeStyle="#19e6c1";g.lineWidth=2.4;g.stroke();g.fillStyle="#19e6c1";g.textAlign="left";g.font="700 12px system-ui";g.fillText("κλίση = α = "+trf(d.a)+" m/s²",L0+8,T0+12);
+      I.innerHTML="Το κιβώτιο (m = "+d.m+" kg) τραβιέται με F = "+d.F+" N και η τριβή είναι T = "+d.T+" N: ΣF = F − T = "+(d.F-d.T)+" N, άρα <b>α = ΣF / m = "+trf((d.F-d.T)/d.m)+" m/s²</b>. Η κλίση του u–t είναι η επιτάχυνση."}};
   const stgShow=()=>{tutEl.style.display="none";const d=stg.d,o=$("rv-sg"),R=$("rv-sgm"),Q=$("rv-sgq"),X=$("rv-sgx");$("rv-sgt").textContent=(SD.boss?"Αρχηγός":"Στάδιο "+(STG.k+1))+" · "+SD.n;pipsSet($("rv-sgt"));$("rv-sgl").onclick=()=>{if(o.classList.contains("qs"))o.classList.toggle("big")};
-    o.classList.add("on");graphTo($("rv-sgg"),STG.k<2||STG.k===3?"x":"u",ut,Math.max(.1,ut.length*.1),0,0,215,STG.k===3?Object.assign({},RV,{tm:stg.d.tm}):null);
+    o.classList.add("on");if(D2)graphD2($("rv-sgg"),STG.k,d);else graphTo($("rv-sgg"),STG.k<2||STG.k===3?"x":"u",ut,Math.max(.1,ut.length*.1),0,0,215,STG.k===3?Object.assign({},RV,{tm:stg.d.tm}):null);
     R.innerHTML='<div>🔮 Πρόβλεψή σου: «'+stg.pred+'» '+(stg.ok?"✅":"❌")+'</div>'+guideH(SD.gres,SD.res);Q.innerHTML="";const exitS=()=>{close();try{opts.onExit&&opts.onExit()}catch(e){}};const top0=()=>{o.classList.remove("qs","big");R.style.display="";Q.innerHTML="";X.innerHTML='<button class="rvg" id="rv-sgn">3 ερωτήσεις στα δεδομένα σου ▶</button><button class="rvg s" id="rv-sge0">‹ Πίσω στην Αποστολή</button>';$("rv-sgn").onclick=()=>{qi=0;good=0;ask()};$("rv-sge0").onclick=exitS};X.innerHTML="";
-    const qs=stgQs(STG.k,d);let qi=0,good=0;const backB='<button class="rvg s" id="rv-sgb2">‹ Πίσω</button><button class="rvg s" id="rv-sgc">🧮</button>',bindB=()=>{const b=$("rv-sgb2");if(b)b.onclick=top0;const c=$("rv-sgc");if(c)c.onclick=()=>{try{window.PIMCALC&&window.PIMCALC()}catch(e){}}};
+    const qs=stgQs(STG.k,d,null,STG.w);let qi=0,good=0;const backB='<button class="rvg s" id="rv-sgb2">‹ Πίσω</button><button class="rvg s" id="rv-sgc">🧮</button>',bindB=()=>{const b=$("rv-sgb2");if(b)b.onclick=top0;const c=$("rv-sgc");if(c)c.onclick=()=>{try{window.PIMCALC&&window.PIMCALC()}catch(e){}}};
     const ask=()=>{const q=qs[qi];R.style.display="none";o.classList.add("qs");Q.innerHTML='<div class="sgq"><b>'+(qi+1)+"/3 · "+q.q+'</b><div id="rv-sgo"></div><div id="rv-sgf" style="margin-top:6px"></div></div>';X.innerHTML=backB;bindB();
       q.o.forEach(op=>{const b=document.createElement("button");b.className="rvw";b.textContent=op.t;b.onclick=()=>{[...$("rv-sgo").children].forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add("ok")});if(op.ok){good++;b.classList.add("ok")}else b.classList.add("no");
         $("rv-sgf").innerHTML=(op.ok?"✅ ":"❌ ")+q.x;X.innerHTML='<button class="rvg" id="rv-sgn">'+(qi<2?"Επόμενη ▶":"Αποτέλεσμα ▶")+'</button>'+backB;bindB();$("rv-sgn").onclick=()=>{qi++;qi<3?ask():fin()}};if(op.ok)b.dataset.ok="1";$("rv-sgo").appendChild(b)})};
-    const fin=()=>{o.classList.remove("qs","big");const pass=good>=2;let msg="";if(pass&&SD.boss)winFx();try{if(opts.onStage)msg=opts.onStage({k:STG.k,w:STG.w||"kin",pass,pred:stg.pred,predOK:!!stg.ok,qOK:good,qN:3,tries:stg.tries})||""}catch(e){}
+    const fin=()=>{o.classList.remove("qs","big");const pass=good>=2;let msg="";if(pass&&SD.boss)winFx(E3?{i:"joule",t:"🏆 Νίκησες τον Διευθυντή!",s:"«Η ενέργεια δεν χάνεται, μετατρέπεται!»"}:D1?{i:"galileo",t:"🏆 Νίκησες τον Κυβερνήτη!",s:"«Η μάζα και η δύναμη κάνουν τη διαφορά!»"}:D2?{i:"newton",t:"🏆 Νίκησες τον Αρχιμηχανικό!",s:"«Η συνισταμένη δύναμη κάνει τη διαφορά!»"}:null);try{if(opts.onStage)msg=opts.onStage({k:STG.k,w:STG.w||"kin",pass,pred:stg.pred,predOK:!!stg.ok,qOK:good,qN:3,tries:stg.tries})||""}catch(e){}
       R.style.display="";R.innerHTML='<div style="font-size:15px;margin:4px 0"><b>'+(pass?"🏁 Στάδιο ολοκληρώθηκε!":"Χρειάζονται 2 από 3 σωστές")+"</b> · "+good+"/3 σωστές</div>"+(msg?"<div style='margin:6px 0'>"+msg+"</div>":"")+(pass?"":"<div>Δοκίμασε ξανά: τα δεδομένα αλλάζουν κάθε φορά.</div>");Q.innerHTML="";
       const NX=pass&&opts.next;X.innerHTML=(NX?'<button class="rvg" id="rv-sgnx">'+opts.next.txt+'</button>':'')+'<button class="rvg'+(NX?" s":"")+'" id="rv-sga">↻ Ξανά</button><button class="rvg s" id="rv-sge">Πίσω στην Αποστολή</button>';
       $("rv-sga").onclick=()=>{o.classList.remove("on");stg.d={};intro()};$("rv-sge").onclick=()=>{close();try{opts.onExit&&opts.onExit()}catch(e){}};
@@ -728,7 +1051,7 @@ function start(opts){
   $("rv-ps").onclick=()=>setP(!paused);$("rv-rs").onclick=()=>setP(false);
   const vis=()=>{if(document.hidden)setP(true)};document.addEventListener("visibilitychange",vis);
   const fu=()=>{$("rv-fu").textContent=fuelTxt()};fu();
-  const resize=()=>{const ov=!!STG&&["rv-in","rv-sg"].some(i=>{const e=$(i);return e&&e.classList.contains("on")});$("rv-rot").classList.toggle("on",!ov&&innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();const rzi=setInterval(resize,300);const lmi=setInterval(()=>{try{if(STG||!opts.left)return;const l=opts.left((Date.now()-tOpen)/1000);if(l<=0&&!lmShown){lmShown=true;const d=document.createElement("div");d.className="rvo on";d.style.zIndex=99;d.innerHTML='<div style="font-size:46px">⏱️</div><h1>Τέλος χρόνου για σήμερα</h1><p>Η βόλτα ξεκουράζεται. Συνέχισε με κουίζ και έλα ξανά αύριο!</p><button class="rvg" id="rv-lx">Έξοδος</button>';root.appendChild(d);d.querySelector("#rv-lx").onclick=close}}catch(e){}},1000);
+  const resize=()=>{const ov=!!STG&&["rv-in","rv-sg","rv-tg"].some(i=>{const e=$(i);return e&&e.classList.contains("on")});$("rv-rot").classList.toggle("on",!ov&&innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();const rzi=setInterval(resize,300);const lmi=setInterval(()=>{try{if(STG||!opts.left)return;const l=opts.left((Date.now()-tOpen)/1000);if(l<=0&&!lmShown){lmShown=true;const d=document.createElement("div");d.className="rvo on";d.style.zIndex=99;d.innerHTML='<div style="font-size:46px">⏱️</div><h1>Τέλος χρόνου για σήμερα</h1><p>Η βόλτα ξεκουράζεται. Συνέχισε με κουίζ και έλα ξανά αύριο!</p><button class="rvg" id="rv-lx">Έξοδος</button>';root.appendChild(d);d.querySelector("#rv-lx").onclick=close}}catch(e){}},1000);
   try{const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 
   /* βρόχος παιχνιδιού: σταθερό βήμα φυσικής 1/60 */
@@ -752,7 +1075,7 @@ function start(opts){
       if(gstate==="tut"){if(s.started){tutT+=dt;tutEl.textContent="🎮 Δοκιμή · "+Math.max(0,Math.ceil(5-tutT))+"″";if(tutT>=5)endTut()}}
     }
     /* ύψος, κλίση, αναρτήσεις */
-    {const d2=Math.min(dt,.04),tp=clamp(s.aL*.0042,-.09,.09),tr=clamp(-s.lat*.015-s.steer*s.vF*.0018,-.12,.12),ty=(s.off?Math.sin(performance.now()*.05)*.03*clamp(s.vF/12,0,1):0)-clamp(Math.abs(s.aL)*.0016,0,.035);
+    {const d2=Math.min(dt,.04),tp=clamp(s.aL*.0042,-.09,.09)+(s.slope||0)*.6,tr=clamp(-s.lat*.015-s.steer*s.vF*.0018,-.12,.12),ty=(s.off?Math.sin(performance.now()*.05)*.03*clamp(s.vF/12,0,1):0)-clamp(Math.abs(s.aL)*.0016,0,.035);
       s.pv=(s.pv||0)+((tp-s.pitch)*150-(s.pv||0)*15)*d2;s.pitch+=s.pv*d2;s.rv=(s.rv||0)+((tr-s.roll)*130-(s.rv||0)*14)*d2;s.roll+=s.rv*d2;s.yv=(s.yv||0)+((ty-s.y)*190-(s.yv||0)*17)*d2;s.y+=s.yv*d2}
     /* κάμερα */
     const sl=Math.atan2(s.lat,Math.max(2,s.vF)),th=s.h-clamp(sl,-.5,.5)*.5;camH+=wrapPi(th-camH)*Math.min(1,dt*(3.5+Math.abs(sl)*3));
@@ -794,7 +1117,7 @@ function start(opts){
     const mnt=()=>{try{mount=G3.mount($("rv-h"),sel,opts.color||"#d8323a",opts.num||"7",{co:opts.co||null,dr:opts.dr||null,drive:drv,still:1,onReady:b=>{if(b){bb=b;drv.len=b.x1-b.x0}$("rv-ld").classList.remove("on");intro()}});
       if(!mount){$("rv-lt").textContent="Η συσκευή δεν υποστηρίζει WebGL";return}
       if(G3.GLBT[sel.t]==null){$("rv-ld").classList.remove("on");intro()}}catch(e){$("rv-lt").textContent="Σφάλμα: "+e;console.error(e)}};
-    if(STG&&STG.k===3&&window.ARC){arcM=window.ARC.make(G3);drv.rival={x:0,z:0,h:0,u:0,dt:0};drv.extra=()=>{if(!drv.rival)return[];const d=drv.rival.dt;drv.rival.dt=0;return arcM.items(drv.rival,d)}}
+    if(STG&&STG.k===3&&!D2&&window.ARC){arcM=window.ARC.make(G3);drv.rival={x:0,z:0,h:0,u:0,dt:0};drv.extra=()=>{if(!drv.rival)return[];const d=drv.rival.dt;drv.rival.dt=0;return arcM.items(drv.rival,d)}}
     mnt();if(drv.len)bb={x0:-drv.len/2,x1:drv.len/2,z1:.95*Math.max(.9,drv.len/4.2)};
     };
   G={close,state:s,inp,drv,T,setAuto:v=>{auto=v},finish};
