@@ -400,6 +400,16 @@ function start(opts){
 @media(max-height:340px){.stg #rv-it{font-size:14px;margin:0 0 2px}.stg #rv-pq .pqq{font-size:12px;margin:2px 0}#rv-pq .pqo{flex-wrap:nowrap;gap:6px}.pqb{width:auto;flex:1 1 0;min-width:0;max-width:none;flex-direction:row;padding:4px 6px;gap:5px;font-size:11px;text-align:left;line-height:1.15}.pqb span{min-width:0;overflow-wrap:anywhere}.pqb svg{width:36px;height:22px;flex:none}.stg #rv-go{padding:8px 22px;font-size:15px;margin-top:2px}#rv-sgt{display:none}.gsp{padding:5px 8px;font-size:12px;margin:3px 0}.gsp .gf{width:34px;height:34px}.pqb{width:96px}.pqb svg{height:30px}}
 .pips{display:none}
 @media(orientation:landscape){
+.stg #rv-sg{text-align:left;background:linear-gradient(180deg,#0e1730,#1f2a55 60%,#3a2f5a);-webkit-backdrop-filter:none;backdrop-filter:none}
+.stg #rv-sgt{font-size:20px;text-align:left;margin:0 0 4px}
+.stg .pips{display:flex;gap:6px;margin:0 0 6px}
+.stg .sgq b{font-size:15px;line-height:1.3;text-align:left}
+.stg #rv-sgo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stg .sgq .rvw{margin:0;min-height:46px;border-radius:12px;text-align:left}
+.stg #rv-gt{background:rgba(255,255,255,.08);border-radius:12px;padding:3px}
+.stg #rv-sgl{background:rgba(5,10,28,.55);border:1px solid #26356b;border-radius:14px;padding:8px}
+.stg #rv-sgx .rvg:not(.s){height:46px;padding:0 24px;border-radius:12px}
+.stg #rv-sgx .rvg.s{background:transparent;color:#9db0dc;font-weight:600}
 .stg #rv-in{text-align:left;background:linear-gradient(180deg,#0e1730,#1f2a55 60%,#3a2f5a);-webkit-backdrop-filter:none;backdrop-filter:none}
 .stg #rv-ii{max-width:760px;width:100%;margin:0 auto;text-align:left}
 .stg #rv-it{text-align:left;font-size:20px;margin:0 0 4px}
@@ -711,14 +721,14 @@ function start(opts){
   const countdown=()=>{gstate="cd";running=false;const el=$("rv-cd");let n=3;el.style.opacity=1;audio();if(ac&&ac.state==="suspended")ac.resume();
     (function tick(){if(closed)return;if(n>0){el.textContent=n;beep(520,.2);n--;setTimeout(tick,700)}else{el.textContent="GO!";beep(880,.4);running=true;inp.go=true;gstate="run";setTimeout(()=>{el.style.opacity=0},600)}})()};
   $("rv-ag").onclick=reset;$("rv-nt3").onclick=()=>{close();try{opts.onNew&&opts.onNew()}catch(_){}};
-  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);removeEventListener("keyup",ku);removeEventListener("resize",resize);removeEventListener("resize",sizeFv);removeEventListener("resize",sizeRn);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}try{const fix=()=>{const m=document.querySelector("meta[name=viewport]");if(m){const c=m.content;m.content=c+",maximum-scale=1";setTimeout(()=>{m.content=c},60)}scrollTo(0,0);dispatchEvent(new Event("resize"))};setTimeout(fix,150);setTimeout(fix,700)}catch(e){}};
+  const close=()=>{if(closed)return;closed=true;cancelAnimationFrame(raf);removeEventListener("keydown",kd);document.removeEventListener("visibilitychange",vis);removeEventListener("keyup",ku);removeEventListener("resize",resize);clearInterval(rzi);removeEventListener("resize",sizeFv);removeEventListener("resize",sizeRn);try{mount&&mount.destroy()}catch(e){}try{ac&&ac.close()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}root.remove();G=null;try{opts.onExit&&opts.onExit()}catch(e){}try{const fix=()=>{const m=document.querySelector("meta[name=viewport]");if(m){const c=m.content;m.content=c+",maximum-scale=1";setTimeout(()=>{m.content=c},60)}scrollTo(0,0);dispatchEvent(new Event("resize"))};setTimeout(fix,150);setTimeout(fix,700)}catch(e){}};
   $("rv-x").onclick=close;$("rv-ex").onclick=close;$("rv-rx").onclick=close;
   const fuelTxt=()=>{try{return opts.fuel?opts.fuel():""}catch(e){return""}};
   const setP=v=>{if(v&&gstate!=="run")return;paused=v;$("rv-pz").classList.toggle("on",v);$("rv-pf").textContent=fuelTxt()+" · όχημα έως "+Math.round(s.vm*3.6)+" km/h";$("rv-ps").textContent=v?"▶":"⏸";try{if(ac)v?ac.suspend():(!muted&&ac.resume())}catch(e){}};
   $("rv-ps").onclick=()=>setP(!paused);$("rv-rs").onclick=()=>setP(false);
   const vis=()=>{if(document.hidden)setP(true)};document.addEventListener("visibilitychange",vis);
   const fu=()=>{$("rv-fu").textContent=fuelTxt()};fu();
-  const resize=()=>{$("rv-rot").classList.toggle("on",innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();
+  const resize=()=>{const ov=!!STG&&["rv-in","rv-sg"].some(i=>{const e=$(i);return e&&e.classList.contains("on")});$("rv-rot").classList.toggle("on",!ov&&innerHeight>innerWidth*1.05&&matchMedia("(pointer:coarse)").matches)};addEventListener("resize",resize);resize();const rzi=setInterval(resize,300);
   try{const e=document.documentElement;if(e.requestFullscreen&&!document.fullscreenElement)e.requestFullscreen().then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}
 
   /* βρόχος παιχνιδιού: σταθερό βήμα φυσικής 1/60 */
