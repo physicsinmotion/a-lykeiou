@@ -398,6 +398,29 @@ function start(opts){
 #rv-sgx{margin-top:4px;display:flex;flex-wrap:wrap;justify-content:center}#rv-sgx .rvg{padding:7px 14px;font-size:14px;margin:4px 3px 0}
 .sgq b{display:block;margin-bottom:5px}.sgq .rvw{display:block;width:100%;text-align:left;margin:4px 0 0}.sgq .rvw.ok{background:#19e6c1;color:#04251f;border-color:#19e6c1}.sgq .rvw.no{background:#ff4d5e;border-color:#ff4d5e}
 @media(max-height:340px){.stg #rv-it{font-size:14px;margin:0 0 2px}.stg #rv-pq .pqq{font-size:12px;margin:2px 0}#rv-pq .pqo{flex-wrap:nowrap;gap:6px}.pqb{width:auto;flex:1 1 0;min-width:0;max-width:none;flex-direction:row;padding:4px 6px;gap:5px;font-size:11px;text-align:left;line-height:1.15}.pqb span{min-width:0;overflow-wrap:anywhere}.pqb svg{width:36px;height:22px;flex:none}.stg #rv-go{padding:8px 22px;font-size:15px;margin-top:2px}#rv-sgt{display:none}.gsp{padding:5px 8px;font-size:12px;margin:3px 0}.gsp .gf{width:34px;height:34px}.pqb{width:96px}.pqb svg{height:30px}}
+.pips{display:none}
+@media(orientation:portrait){
+.stg #rv-in,.stg #rv-sg{justify-content:flex-start;align-items:stretch;text-align:left;padding:max(18px,env(safe-area-inset-top,0px)) 18px max(20px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#0e1730,#1f2a55 60%,#3a2f5a);-webkit-backdrop-filter:none;backdrop-filter:none;overflow-y:auto}
+.stg #rv-ib{width:100%;display:flex;flex:1}
+.stg #rv-ii{max-width:none;width:100%;display:flex;flex-direction:column;gap:10px;flex:1}
+.stg #rv-it,.stg #rv-sgt{font-size:22px;font-weight:800;margin:0;line-height:1.2;text-align:left}
+.stg .pips{display:flex;gap:6px;margin:0}.stg .pips i{flex:1;height:5px;border-radius:3px;background:#2a3a70}.stg .pips i.d{background:#19e6c1}.stg .pips i.on{background:#ffb84d}
+.stg #rv-is{margin:0}.stg .gsp{margin:0;background:rgba(255,255,255,.08);cursor:pointer}
+.stg .gsp>div:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.stg .gsp.x>div:last-child{display:block}
+.stg #rv-im2{background:#ffb84d;color:#3a2300;font-weight:700;font-size:14px;line-height:1.35;border-radius:14px;padding:11px 14px;margin:0;opacity:1}
+.stg #rv-pq .pqq{font-size:15px;margin:4px 0 6px}
+.stg #rv-pq .pqo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stg .pqb{width:auto;min-width:0;padding:10px 4px 8px;gap:6px;border-radius:14px;font-size:12px;text-align:center;line-height:1.25}.stg .pqb svg{width:60px;height:44px}
+.stg #rv-ii>div:last-child{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.stg #rv-go{width:100%;height:54px;padding:0;margin:0;border-radius:14px;font-size:16px}
+.stg #rv-ii .rvg.s,.stg #rv-sgx .rvg.s{background:transparent;color:#9db0dc;font-size:13px;font-weight:600;padding:6px;margin:0;width:100%}
+.stg #rv-sgb{flex-direction:column;align-items:stretch;justify-content:flex-start;align-content:flex-start;gap:10px;flex:none;margin:0}.stg #rv-sg{gap:10px}.stg #rv-sgr{margin:0}.stg #rv-sgl,.stg #rv-sgr{flex:none;max-width:none;width:100%}
+.stg #rv-gt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:14px;background:rgba(255,255,255,.08);gap:0;margin-bottom:8px}.stg #rv-gt button{height:40px;border-radius:11px;background:transparent;padding:0}.stg #rv-gt button.on{background:#19e6c1;color:#052c25}
+.stg #rv-sgl{padding:8px;border-radius:14px;background:rgba(5,10,28,.55);border:1px solid #26356b}
+.stg #rv-sgx{margin-top:auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;display:flex}.stg #rv-sgx .rvg:not(.s){height:54px;padding:0;margin:0;border-radius:14px;font-size:16px;width:100%}
+.stg .sgq b{font-size:18px;line-height:1.35;margin-bottom:10px}.stg #rv-sgo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stg .sgq .rvw{min-height:54px;font-size:16px;margin:0;border-radius:14px}
+.stg #rv-sg.qs #rv-sgl{height:92px;overflow:hidden;position:relative;cursor:pointer}.stg #rv-sg.qs #rv-gt,.stg #rv-sg.qs #rv-gi{display:none}.stg #rv-sg.qs #rv-gc{transform:scale(.5);transform-origin:0 0;width:200%}.stg #rv-sg.qs.big #rv-sgl{height:auto}.stg #rv-sg.qs.big #rv-gc{transform:none}.stg #rv-sg.qs.big #rv-gt,.stg #rv-sg.qs.big #rv-gi{display:flex}
+}
 </style>
 <div id="rv-h" style="position:absolute;inset:0"></div><div id="rv-vg"></div>
 <div id="rv-wx"></div><canvas id="rv-rn"></canvas><div id="rv-mb"></div><div id="rv-sl"></div><canvas id="rv-fv"></canvas>
@@ -563,7 +586,8 @@ function start(opts){
   const newSc=()=>{let i;do{i=Math.floor(Math.random()*SCN.length)}while(i===lastSc);lastSc=i;RV.d0=SCN[i][0];RV.u=SCN[i][1];RV.tm=SCN[i][2]};
   const taskTxt=()=>SD.boss?"Ο Αρχιμήδης ξεκινά "+RV.d0+" m μπροστά και τρέχει με σταθερή ταχύτητα "+RV.u+" m/s. Εσύ ξεκινάς από στάση με σταθερή επιτάχυνση α = 3 m/s² (κράτα το γκάζι). Φτάσε τον και συνέχισε μέχρι τα "+RV.xf+" m.":SD.task;
   const GF=id=>{try{return opts.face?opts.face(id)||"":""}catch(e){return""}};
-  const guideH=(id,txt)=>'<div class="gsp"><div class="gf">'+(GF(id)||"🧑‍🔬")+'</div><div><b>'+GN[id]+'</b><br>'+txt+'</div></div>';
+  const pipsSet=el=>{try{const o=el.parentNode.querySelector(":scope>.pips");if(o)o.remove();const k=STG?STG.k:0,d=document.createElement("div");d.className="pips";d.innerHTML=[0,1,2].map(i=>"<i class='"+(i<k?"d":i===k?"on":"")+"'></i>").join("");el.after(d)}catch(e){}};
+  const guideH=(id,txt)=>'<div class="gsp" onclick="this.classList.toggle(\'x\')"><div class="gf">'+(GF(id)||"🧑‍🔬")+'</div><div><b>'+GN[id]+'</b><br>'+txt+'</div></div>';
   const THUMB={line:"M6 34 L64 6",flat:"M6 22 L64 22",up:"M6 36 C28 34 46 26 64 4",flatten:"M6 36 C16 12 40 6 64 6"};
   const thumb=k=>'<svg viewBox="0 0 70 40"><path d="M5 3V36H67" fill="none" stroke="currentColor" opacity=".5" stroke-width="1.5"/><path d="'+THUMB[k]+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
@@ -575,7 +599,7 @@ function start(opts){
     let t0=performance.now(),last=t0;const loop=n=>{if(!document.body.contains(o))return;const dt=Math.min(.05,(n-last)/1000);last=n;c.clearRect(0,0,innerWidth,innerHeight);
       P.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y>innerHeight+20&&n-t0<4500){p.y=-20;p.x=Math.random()*innerWidth}c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()});requestAnimationFrame(loop)};requestAnimationFrame(loop);
     o.querySelector("#rv-winb").onclick=()=>o.remove()}catch(e){}};
-  const introStg=()=>{if(SD.boss)newSc();$("rv-it").textContent=(SD.boss?"Αρχηγός":"Στάδιο "+(STG.k+1))+" · "+SD.n;$("rv-is").innerHTML=guideH(SD.guide,SD.say);$("rv-im2").textContent="🎯 "+taskTxt();
+  const introStg=()=>{if(SD.boss)newSc();$("rv-it").textContent=(SD.boss?"Αρχηγός":"Στάδιο "+(STG.k+1))+" · "+SD.n;pipsSet($("rv-it"));$("rv-is").innerHTML=guideH(SD.guide,SD.say);$("rv-im2").textContent="🎯 "+taskTxt();
     if(SD.boss){const pq=$("rv-pq"),go=$("rv-go");pq.style.display="block";
       pq.innerHTML='<div class="pqq">🔮 Πρόβλεψη: σε πόσα δευτερόλεπτα θα τον φτάσεις; Βάλε x<sub>Αρχιμήδη</sub> = x<sub>δικό σου</sub>: <b>'+RV.d0+' + '+RV.u+'·t = ½·3·t²</b></div><div class="pqo" style="align-items:center"><input id="rv-pn" inputmode="decimal" placeholder="t = … s" style="flex:1 1 0;min-width:0;padding:8px;border-radius:10px;border:1.5px solid #3a5a9a;background:#0b1428;color:#fff;font:700 16px system-ui"><button class="pqb" id="rv-pc" style="flex:0 0 auto">🧮</button></div>';
       stg.pred=null;go.disabled=true;go.style.opacity=.5;go.textContent="ΞΕΚΙΝΑ ▶";$("rv-nt2").style.display="none";
@@ -607,14 +631,14 @@ function start(opts){
       if(!stg.met){tutEl.textContent="🏺 Αρχιμήδης: "+Math.round(X)+" m · Εσύ: "+Math.round(stg.x)+" m · Διαφορά: "+Math.round(X-stg.x)+" m";if(stg.x>=X){stg.met=Math.max(.1,s.t);stg.xm=stg.x}else if(s.t>24)again("⚠ Δεν τον έφτασες. Ξαναρχίζουμε…")}
       else{stg.h2+=dt;tutEl.textContent="✅ Τον έφτασες στα "+fm1(stg.met)+" s, στα "+Math.round(stg.xm)+" m! Συνέχισε μέχρι τα "+RV.xf+" m · "+Math.round(stg.x)+" m";if(stg.x>=RV.xf){stg.d={d0:RV.d0,uA:RV.u,tm:stg.met,xm:stg.xm};stgDone()}}}};
   const stgDone=()=>{if(stg.done)return;if(STG.k===2&&brk.u0<22){stg.done=true;running=false;inp.gas=0;inp.brake=0;tutEl.textContent="⚠ Ξεκίνα το φρένο από τουλάχιστον 80 km/h. Ξαναρχίζουμε…";setTimeout(()=>{if(!closed)startStg()},1600);return}stg.done=true;if(STG.k===2)stg.d={u0:brk.u0,s:brk.d,t:Math.max(.1,brk.t||0)};running=false;inp.gas=0;inp.brake=0;tutEl.textContent="✅ Έτοιμο! Δες τα δεδομένα σου";setTimeout(()=>{if(!closed)stgShow()},900)};
-  const stgShow=()=>{tutEl.style.display="none";const d=stg.d,o=$("rv-sg"),R=$("rv-sgm"),Q=$("rv-sgq"),X=$("rv-sgx");$("rv-sgt").textContent=(SD.boss?"Αρχηγός":"Στάδιο "+(STG.k+1))+" · "+SD.n;
+  const stgShow=()=>{tutEl.style.display="none";const d=stg.d,o=$("rv-sg"),R=$("rv-sgm"),Q=$("rv-sgq"),X=$("rv-sgx");$("rv-sgt").textContent=(SD.boss?"Αρχηγός":"Στάδιο "+(STG.k+1))+" · "+SD.n;pipsSet($("rv-sgt"));$("rv-sgl").onclick=()=>{if(o.classList.contains("qs"))o.classList.toggle("big")};
     o.classList.add("on");graphTo($("rv-sgg"),STG.k<2||STG.k===3?"x":"u",ut,Math.max(.1,ut.length*.1),0,0,215,STG.k===3?Object.assign({},RV,{tm:stg.d.tm}):null);
-    R.innerHTML='<div>🔮 Πρόβλεψή σου: «'+stg.pred+'» '+(stg.ok?"✅":"❌")+'</div>'+guideH(SD.gres,SD.res);Q.innerHTML="";const exitS=()=>{close();try{opts.onExit&&opts.onExit()}catch(e){}};const top0=()=>{R.style.display="";Q.innerHTML="";X.innerHTML='<button class="rvg" id="rv-sgn">3 ερωτήσεις στα δεδομένα σου ▶</button><button class="rvg s" id="rv-sge0">‹ Πίσω στην Αποστολή</button>';$("rv-sgn").onclick=()=>{qi=0;good=0;ask()};$("rv-sge0").onclick=exitS};X.innerHTML="";
+    R.innerHTML='<div>🔮 Πρόβλεψή σου: «'+stg.pred+'» '+(stg.ok?"✅":"❌")+'</div>'+guideH(SD.gres,SD.res);Q.innerHTML="";const exitS=()=>{close();try{opts.onExit&&opts.onExit()}catch(e){}};const top0=()=>{o.classList.remove("qs","big");R.style.display="";Q.innerHTML="";X.innerHTML='<button class="rvg" id="rv-sgn">3 ερωτήσεις στα δεδομένα σου ▶</button><button class="rvg s" id="rv-sge0">‹ Πίσω στην Αποστολή</button>';$("rv-sgn").onclick=()=>{qi=0;good=0;ask()};$("rv-sge0").onclick=exitS};X.innerHTML="";
     const qs=stgQs(STG.k,d);let qi=0,good=0;const backB='<button class="rvg s" id="rv-sgb2">‹ Πίσω</button><button class="rvg s" id="rv-sgc">🧮</button>',bindB=()=>{const b=$("rv-sgb2");if(b)b.onclick=top0;const c=$("rv-sgc");if(c)c.onclick=()=>{try{window.PIMCALC&&window.PIMCALC()}catch(e){}}};
-    const ask=()=>{const q=qs[qi];R.style.display="none";Q.innerHTML='<div class="sgq"><b>'+(qi+1)+"/3 · "+q.q+'</b><div id="rv-sgo"></div><div id="rv-sgf" style="margin-top:6px"></div></div>';X.innerHTML=backB;bindB();
+    const ask=()=>{const q=qs[qi];R.style.display="none";o.classList.add("qs");Q.innerHTML='<div class="sgq"><b>'+(qi+1)+"/3 · "+q.q+'</b><div id="rv-sgo"></div><div id="rv-sgf" style="margin-top:6px"></div></div>';X.innerHTML=backB;bindB();
       q.o.forEach(op=>{const b=document.createElement("button");b.className="rvw";b.textContent=op.t;b.onclick=()=>{[...$("rv-sgo").children].forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add("ok")});if(op.ok){good++;b.classList.add("ok")}else b.classList.add("no");
         $("rv-sgf").innerHTML=(op.ok?"✅ ":"❌ ")+q.x;X.innerHTML='<button class="rvg" id="rv-sgn">'+(qi<2?"Επόμενη ▶":"Αποτέλεσμα ▶")+'</button>'+backB;bindB();$("rv-sgn").onclick=()=>{qi++;qi<3?ask():fin()}};if(op.ok)b.dataset.ok="1";$("rv-sgo").appendChild(b)})};
-    const fin=()=>{const pass=good>=2;let msg="";if(pass&&SD.boss)winFx();try{if(opts.onStage)msg=opts.onStage({k:STG.k,w:STG.w||"kin",pass,pred:stg.pred,predOK:!!stg.ok,qOK:good,qN:3,tries:stg.tries})||""}catch(e){}
+    const fin=()=>{o.classList.remove("qs","big");const pass=good>=2;let msg="";if(pass&&SD.boss)winFx();try{if(opts.onStage)msg=opts.onStage({k:STG.k,w:STG.w||"kin",pass,pred:stg.pred,predOK:!!stg.ok,qOK:good,qN:3,tries:stg.tries})||""}catch(e){}
       R.style.display="";R.innerHTML='<div style="font-size:15px;margin:4px 0"><b>'+(pass?"🏁 Στάδιο ολοκληρώθηκε!":"Χρειάζονται 2 από 3 σωστές")+"</b> · "+good+"/3 σωστές</div>"+(msg?"<div style='margin:6px 0'>"+msg+"</div>":"")+(pass?"":"<div>Δοκίμασε ξανά: τα δεδομένα αλλάζουν κάθε φορά.</div>");Q.innerHTML="";
       const NX=pass&&opts.next;X.innerHTML=(NX?'<button class="rvg" id="rv-sgnx">'+opts.next.txt+'</button>':'')+'<button class="rvg'+(NX?" s":"")+'" id="rv-sga">↻ Ξανά</button><button class="rvg s" id="rv-sge">Πίσω στην Αποστολή</button>';
       $("rv-sga").onclick=()=>{o.classList.remove("on");stg.d={};intro()};$("rv-sge").onclick=()=>{close();try{opts.onExit&&opts.onExit()}catch(e){}};
@@ -647,7 +671,7 @@ function start(opts){
     let lo=Math.min(0,...Y),hi=Math.max(...Y);if(gTab==="a"){lo=Math.min(lo,-1);hi=Math.max(hi,1)}if(RVG&&gTab==="x")hi=Math.max(hi,RVG.d0+RVG.u*Tm);const st=nice((hi-lo)/4||1);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi*1.04/st)*st;
     q.innerHTML='<div id="rv-gt"><button data-k="u">u–t</button><button data-k="a">α–t</button><button data-k="x">x–t</button></div><canvas id="rv-gc"></canvas><div id="rv-gi" style="margin-top:5px;font-size:13px;line-height:1.35"></div>';
     [...q.querySelectorAll("#rv-gt button")].forEach(b=>{b.className=b.dataset.k===gTab?"on":"";b.onclick=()=>{gTab=b.dataset.k;draw0()}});
-    const c=q.querySelector("#rv-gc"),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.min(480,q.clientWidth||480),H=clamp(innerHeight-(cmpH||170),90,140);c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);
+    const c=q.querySelector("#rv-gc"),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.min(480,q.clientWidth||480),H=clamp(innerHeight-(cmpH||170),90,innerHeight>innerWidth?200:140);c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";const g=c.getContext("2d");g.scale(dpr,dpr);
     const L0=40,R0=10,T0=16,B0=28,px=t=>L0+(W-L0-R0)*t/Tm,py=v=>H-B0-(H-B0-T0)*(v-lo)/(hi-lo),tA=i=>(i+1)*dts;
     const draw=ci=>{g.clearRect(0,0,W,H);g.font="11px system-ui";g.lineWidth=1;
       for(let v=lo;v<=hi+1e-9;v+=st){g.strokeStyle=Math.abs(v)<1e-9?"rgba(255,255,255,.45)":"rgba(255,255,255,.12)";g.beginPath();g.moveTo(L0,py(v));g.lineTo(W-R0,py(v));g.stroke();g.fillStyle="#9fb0d0";g.textAlign="right";g.fillText(+v.toFixed(2),L0-4,py(v)+4)}
