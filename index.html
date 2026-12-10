@@ -574,7 +574,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v226";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v228";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -631,7 +631,7 @@ const hq=q=>{let x=5381,s=q.q+"|"+q.o[q.a];for(let i=0;i<s.length;i++)x=((x<<5)+
 const mlist=()=>{const l=st.get("mist:"+P.code,[]);let u=null;try{u=UM()}catch(e){}return Array.isArray(l)?l.filter(k=>typeof k==="number"&&k!==0&&(!u||u[k]!==undefined)):[]}/* v180: αγνοεί άκυρες τιμές (0 ή άγνωστα hash) που είχε δημιουργήσει παλιότερο σφάλμα συγχρονισμού */;
 function practice(){const l=mlist(),pool=[];LEVELS.forEach(lv=>lv.qs.forEach(q=>{if(l.indexOf(hq(q))>=0)pool.push({...q,tip:lv.tip})}));
   if(!pool.length){home();return}start({id:"mist",title:"Εξάσκηση στα λάθη μου",sc:"const",tip:"Ξαναδιάβασε τη θεωρία της ενότητας.",qs:pool},pool)}
-const KSUB=[{k:"eok",n:"Ε.Ο.Κ.",d:"Μετατόπιση, ταχύτητα, x–t",e:"🚗",g:"#2f6fdc,#4cd9a0",nn:2},{k:"meet",n:"Ασκήσεις συνάντησης",d:"Πότε και πού συναντώνται",e:"🤝",g:"#d11fa8,#ff7a18",nn:4},{k:"eomk",n:"Ε.Ο.Μ.Κ.",d:"Επιτάχυνση, u–t",e:"🚀",g:"#6a2cff,#2f6fdc",nn:2},{k:"draw",n:"Σχεδίασε",d:"Σύρε και τοποθέτησε",e:"✏️",g:"#12b886,#2f6fdc",dr:1},{k:"all",n:"Συνδυαστικές",d:"Όλα μαζί",e:"🎯",g:"#ff7a18,#ffc857"}];
+const KSUB=[{k:"intro",n:"Εισαγωγή",d:"Θέση, μετατόπιση, διάστημα, μεγέθη",e:"📍",g:"#12b886,#2f6fdc",nn:2},{k:"eok",n:"Ε.Ο.Κ.",d:"Μετατόπιση, ταχύτητα, x–t",e:"🚗",g:"#2f6fdc,#4cd9a0",nn:2},{k:"meet",n:"Ασκήσεις συνάντησης",d:"Πότε και πού συναντώνται",e:"🤝",g:"#d11fa8,#ff7a18",nn:4},{k:"eomk",n:"Ε.Ο.Μ.Κ.",d:"Επιτάχυνση, u–t",e:"🚀",g:"#6a2cff,#2f6fdc",nn:2},{k:"draw",n:"Σχεδίασε",d:"Σύρε και τοποθέτησε",e:"✏️",g:"#12b886,#2f6fdc",dr:1},{k:"all",n:"Συνδυαστικές",d:"Όλα μαζί",e:"🎯",g:"#ff7a18,#ffc857"}];
 const SRCF={tr:q=>!!q.tr,sch:q=>q.src==="σχ"},srcPref=()=>{try{return st.get("srcf:"+P.code,"all")}catch(e){return"all"}};
 const srcRow=sf=>`<div style="color:var(--mute);font-size:13px;margin:4px 0 2px">Ερωτήσεις από:</div><div class="chips" style="margin:0 0 12px"><button class="chip${sf==="all"?" on":""}" data-sf="all">Όλες</button><button class="chip${sf==="tr"?" on":""}" data-sf="tr">🏦 Τράπεζα Θεμάτων</button><button class="chip${sf==="sch"?" on":""}" data-sf="sch">📘 Σχολικό</button></div>`;
 const srcBind=(re)=>$.querySelectorAll("[data-sf]").forEach(b=>b.onclick=()=>{st.set("srcf:"+P.code,b.dataset.sf);re()});
@@ -1376,7 +1376,7 @@ function unlockAnim(w,k){const pa=$.querySelector(".path");if(!pa)return;const b
  setTimeout(()=>{drive(M.pos(k),M.pos(k+1),slow?4200:1900,unlock)},900)}
 const ruleTxt=k=>k===0?"χωρίς ζωές και χρόνο":RULES[k].h+" ❤️"+(pget().nt?"":" · "+RULES[k].t+"″ ανά ερώτηση");
 const RULES=[{h:null,t:0},{h:5,t:45},{h:4,t:35},{h:4,t:30}];
-const TQR=/επιβραδ|φρεν|σταματ|ελαττ|ελάττ|αρνητικ|στάση/i,topicQs=(lv,k)=>{const e=lv.qs.filter(q=>q.sub==="eomk");if(k===0)return lv.qs.filter(q=>q.sub==="eok");const br=e.filter(q=>TQR.test(q.q+" "+q.o.join(" ")));return k===2?br:e.filter(q=>br.indexOf(q)<0)};
+const TQR=/επιβραδ|φρεν|σταματ|ελαττ|ελάττ|αρνητικ|στάση/i,topicQs=(lv,k)=>{const e=lv.qs.filter(q=>q.sub==="eomk");if(k===0)return lv.qs.filter(q=>q.sub==="eok"||q.sub==="intro");const br=e.filter(q=>TQR.test(q.q+" "+q.o.join(" ")));return k===2?br:e.filter(q=>br.indexOf(q)<0)};
 function qpool(lv,k){const RT=lv.id==="kin"&&RD(lv.id)&&k<3,QS=RT?topicQs(lv,k):lv.qs,D=d=>shuffle(QS.filter(q=>q.diff===d&&!q.num));let a;
  if(k===0)a=D(1).slice(0,8).concat(D(2),D(1));
  else if(k===1)a=D(2).concat(D(1),D(3));
@@ -2123,7 +2123,7 @@ function stageGo(w,k){
    if(!was){UNL={w,k};pend=()=>cardReveal(w,k,()=>{if(UNL)world(w)},true)}
    return was?"Το σημείο ελέγχου το είχες ήδη περάσει.":"🏁 <b>Σημείο ελέγχου "+(k+1)+" περασμένο!</b> "+"★".repeat(r.qOK>=3?3:2)},
   onExit:()=>{try{world(w);if(pend){const f=pend;pend=null;setTimeout(f,500)}}catch(e){}}})}catch(e){try{rideReport({msg:"auto: αποτυχία σταδίου "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Το στάδιο δεν ξεκίνησε")}};
- if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=226";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε το στάδιο. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=228";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε το στάδιο. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 function rideGo(seed){
  if(totXP()<100){alert("Η βόλτα ξεκλειδώνει στα 100 XP");return}
  if(!rideDev()&&(st.get(rideDay(),0)||0)>=rideCap()){alert("⏱️ Η βόλτα ξεκουράζεται για σήμερα ("+Math.round(rideCap()/60)+"′). Συνέχισε με κουίζ και έλα ξανά αύριο!");return}
@@ -2131,8 +2131,8 @@ function rideGo(seed){
  const dS=Math.floor(Date.now()/864e5),OW=seed==="owtrig",sd=BR?"brake":(typeof seed==="number"||seed==="trig")?seed:OW?"trig":dS,tn=BR?"🛑 Δοκιμή φρένου":OW?"🌍 Νέα Τρίγλια · Open world":sd==="trig"?"📍 Νέα Τρίγλια":sd===dS?"Πίστα της ημέρας":"🎲 Τυχαία πίστα #"+sd,rk=Math.max(0,CAR_TYPES.findIndex(t=>t[0]===carSel().t));
  const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,ow:OW,trackName:tn,rank:rk,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:engProf(carSel().t),engL:()=>engLayFor(carSel().t),sndOn:sndOn(),fuel:fuelTxt,tryFuel:fuelUse,left:s=>rideDev()?999:rideCap()-(st.get(rideDay(),0)||0)-s,onTime:s=>{try{st.set(rideDay(),Math.round((st.get(rideDay(),0)||0)+s))}catch(e){}},report:rideReport,onSlow:rideSlow,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   onFinish:r=>{const k="rd:"+P.code+":"+new Date().toISOString().slice(0,10),g=r.med==="🥇"?30:r.med==="🥈"?20:10;if(st.get(k,0))return"Το μπόνους XP της ημέρας το πήρες ήδη";st.set(k,1);st.set("bonus:"+P.code,bonusXP()+g);try{sfx.streak()}catch(e){}return"+"+g+" XP (πρώτη βόλτα της ημέρας)"}})}catch(e){try{rideReport({msg:"auto: αποτυχία εκκίνησης "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Η βόλτα δεν ξεκίνησε")}};
- const pre=f=>{if(sd!=="trig"||window.TRIG)f();else{const s2=document.createElement("script");s2.src="trig.js?v=226";s2.onload=f;s2.onerror=()=>alert("Δεν φορτώθηκε ο χάρτης της Τρίγλιας.");document.head.appendChild(s2)}};
- if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=226";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ const pre=f=>{if(sd!=="trig"||window.TRIG)f();else{const s2=document.createElement("script");s2.src="trig.js?v=228";s2.onload=f;s2.onerror=()=>alert("Δεν φορτώθηκε ο χάρτης της Τρίγλιας.");document.head.appendChild(s2)}};
+ if(window.RIDE)pre(run);else{const sc=document.createElement("script");sc.src="ride.js?v=228";sc.onload=()=>pre(run);sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
