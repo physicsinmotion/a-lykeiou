@@ -411,6 +411,8 @@ body.fbig .q{font-size:26px;line-height:1.35}body.fbig .opt{font-size:20px;paddi
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}
 .mb{font:inherit;font-size:12.5px;color:var(--text);background:rgba(23,40,63,.78);border:1.5px solid var(--line);border-radius:14px;padding:9px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15;text-align:center}.mb span{font-size:22px}.mb:active{transform:scale(.96)}.mb:focus-visible{outline:3px solid var(--glow)}
 .brow{display:flex;gap:8px;margin:0 0 8px}.brow .btn{margin:0;flex:1;padding:10px 6px;font-size:14px;text-align:center}
+.dkb{display:block;margin:2px 0 12px auto;font-size:13px}.dkb.on{border-color:var(--glow);color:var(--glow)}
+.dkz .q{font-size:clamp(24px,3.4vw,40px);line-height:1.3}.dkz .opt{font-size:clamp(18px,2.3vw,28px);cursor:default}.dkz .fig{max-width:760px;margin:0 auto 14px}.dkz .fig svg{width:100%;height:auto}.dkz .why{font-size:clamp(16px,2vw,24px)}
 .endact{margin-top:14px}.endact .brow .btn{white-space:nowrap}.endact #wk{text-align:center}.endact #wk small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 
 .wcard.lk{opacity:.5;filter:grayscale(.65);cursor:default}
@@ -575,7 +577,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v235";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v236";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -2537,7 +2539,7 @@ function quiz(){
    (q.num?NUMUI(q,right,wr,tm):q.opts.map((o,k)=>`<button class="btn opt${(right||tm)&&k===q.ans?" right":S.dis.has(k)?" wrong":S.hid.has(k)?" gone":""}" data-k="${k}" ${right||tm||S.dis.has(k)||S.hid.has(k)?"disabled":""}>${esc(o)}</button>`).join("")+(PWR(CO)?(!right&&!wr&&!tm&&!S.vpu&&!q.num?`<button class="ex hintb vpb" id="vp">${coImg(CO,"hni")} 🧠 Φυσική Διαίσθηση <small>(1 φορά στο τεστ · δωρεάν)</small></button>`:S.vpq===S.i&&!q.num?`<div class="why">💡 ${esc(q.tip||S.lv.tip||"")}</div>`:""):(CO&&!right&&!wr&&!tm&&q.opts.length>=3&&!S.missed&&!S.hid.size?`<button class="ex hintb" id="hn">${coImg(CO,"hni")} Ρώτα τον ${COMP[CO].g} <small>(−5 XP, ${2-(S.hn||0)} έμειναν)</small></button>`:"")))+
    (right?(CO?`<div class="cbub ok">${coImg(CO)}<div><b>${COMP[CO].n}:</b> ${S.streak>=3&&[3,5,8,10,15,20].indexOf(S.streak)>=0&&!S.missed?coLine(CO,"st",S.streak):coLine(CO,"ok")}<span>${fm(q.why||"")}</span></div></div>`:`<div class="why"><b>Σωστό!</b> ${S.quest?GUIDE[S.quest.w][0]+" "+OKL[S.i%3]+" ":""}${fm(q.why||"")}</div>`)+`${ebHtml()}<button class="ex fb" id="fb">⚑ Λάθος στην ερώτηση ή διαφωνείς; Στείλε αναφορά</button><button class="btn primary" id="nx">${S.i+1<n?"Επόμενη":"Δες το αποτέλεσμα"}</button>`:
     tm?`<div class="why"><b>⏱ Ο χρόνος τελείωσε.</b> ${dead?"Οι ζωές σου τελείωσαν. ":""}Σωστό: ${esc(q.opts[q.ans])}. ${fm(q.why||"")}</div>${dead?"":`${ebHtml()}<button class="ex fb" id="fb">⚑ Λάθος στην ερώτηση ή διαφωνείς; Στείλε αναφορά</button><button class="btn primary" id="nx">${S.i+1<n?"Επόμενη":"Δες το αποτέλεσμα"}</button>`}`:
-    wr?(CO&&!dead?`<div class="cbub no">${coImg(CO)}<div><b>${COMP[CO].n}:</b> ${coLine(CO,"bad")}<span>${fm(q.tip||S.lv.tip)}</span></div></div>`:`<div class="why"><b>Λάθος.</b> ${S.quest?GUIDE[S.quest.w][0]+" "+BADL[S.i%3]+" ":""}${dead?"Οι ζωές σου τελείωσαν!":"Βοήθεια: "+fm(q.tip||S.lv.tip)}</div>`)+`${dead?"":`${ebHtml()}<button class="ex fb" id="fb">⚑ Λάθος στην ερώτηση ή διαφωνείς; Στείλε αναφορά</button><button class="btn primary" id="rt">Προσπάθησε ξανά</button><button class="btn" id="nx">Επόμενη</button>`}`:"");
+    wr?(CO&&!dead?`<div class="cbub no">${coImg(CO)}<div><b>${COMP[CO].n}:</b> ${coLine(CO,"bad")}<span>${fm(q.tip||S.lv.tip)}</span></div></div>`:`<div class="why"><b>Λάθος.</b> ${S.quest?GUIDE[S.quest.w][0]+" "+BADL[S.i%3]+" ":""}${dead?"Οι ζωές σου τελείωσαν!":"Βοήθεια: "+fm(q.tip||S.lv.tip)}</div>`)+`${dead?"":`${ebHtml()}<button class="ex fb" id="fb">⚑ Λάθος στην ερώτηση ή διαφωνείς; Στείλε αναφορά</button><button class="btn primary" id="rt">Προσπάθησε ξανά</button><button class="btn" id="nx">Επόμενη</button>`}`:"")+(S.chal?"":`<button class="ex dkb${(S.dk||[]).indexOf(S.i)>=0?" on":""}" id="dk">${(S.dk||[]).indexOf(S.i)>=0?"✓ Θα τη δείτε ξανά στο τέλος · αναίρεση":"❓ Δεν κατάλαβα"}</button>`);
   if(!right&&!wr||wr)$.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
     if(k===q.ans){if(!S.missed){S.ok++;S.streak++;if(S.chal)cpt();S.xp+=10+Math.min(S.streak-1,5)*2;mist(q,0,S.lv&&S.lv.id==="mist");lans(q,1,"")}else S.xp+=5;S.state="right";quiz();confetti();sfx.right(S.missed?0:S.streak)}
     else{if(!S.missed){S.missed=true;S.streak=0;mist(q,1);lans(q,0,q.opts[k]);S.wrong.push({q:q.orig,mine:q.opts[k],right:q.opts[q.ans]});loseLife()}
@@ -2552,6 +2554,7 @@ function quiz(){
   if($$("hn")){if((S.hn||0)>=2)$$("hn").remove();else $$("hn").onclick=()=>{const w=q.opts.map((_,k)=>k).filter(k=>k!==q.ans&&!S.dis.has(k)&&!S.hid.has(k));if(!w.length)return;S.hid.add(w[Math.floor(Math.random()*w.length)]);S.hn=(S.hn||0)+1;S.xp=Math.max(0,S.xp-5);try{buzz(20)}catch(e){}quiz()}}
   if($$("vp"))$$("vp").onclick=()=>{S.vpu=1;if(!q.tf&&q.opts.length>=3){const w=q.opts.map((_,k)=>k).filter(k=>k!==q.ans&&!S.dis.has(k)&&!S.hid.has(k));shuffle(w).slice(0,Math.max(0,q.opts.length-2-S.hid.size)).forEach(k=>S.hid.add(k))}else S.vpq=S.i;try{buzz(20);sfx.streak()}catch(e){}quiz()};
   if($$("fb"))$$("fb").onclick=()=>feedback(q);
+  if($$("dk"))$$("dk").onclick=()=>{const d=S.dk||(S.dk=[]),j=d.indexOf(S.i);if(j>=0)d.splice(j,1);else d.push(S.i);try{buzz(15)}catch(e){}const y=scrollY;quiz();scrollTo(0,y)};
   if($$("sn"))$$("sn").onclick=()=>{st.set("snd",!sndOn());quiz()};
   if($$("fxb"))$$("fxb").onclick=()=>formulaSheet(S.lv.id);if($$("cb"))$$("cb").onclick=()=>PIMCALC();
   if($$("ex"))$$("ex").onclick=exitAsk;
@@ -2604,15 +2607,23 @@ function finish(){
   const qrew=S.quest?(S.qrew||(S.qrew=questReward(s))):"";S.rep=S.rep??report({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),name:P.name,code:P.code,unit:lv.id,sub:lv.sub||undefined,mode:S.quest?"quest":lv.id==="daily"?"daily":S.retry?"mistakes":"round",stage:S.quest?S.quest.i+1:0,g,ok:S.ok,n,xp:S.xp,stars:s,failed:!!S.failed,wrong:S.wrong.map(w=>w.q&&!w.q.num?hq(w.q):"num").slice(0,20),v:APPV});S.dm=S.dm??((S.qs.length>=5&&S.i>=4)?dailyDone():"");$.innerHTML=`<h1>${s===3?"Τέλειο":"Τελείωσες"}, ${esc(voc(P.name))}!</h1><div class="big">${g}<small style="font-size:22px;color:var(--mute)"> /20</small></div>
    <p>${stars(s)} · ${S.ok} σωστές από ${n}</p>${xpCard()}${S.cmp?`<p class="good">${S.cmp}</p>`:""}${S.dm?`<p class="good" style="font-size:14px">${S.dm.split("<br>")[1]||""}</p>`:""}${S.rep?`<p style="color:var(--mute);font-size:14px">${S.rep}</p>`:""}${(setTimeout(rateTestBind,30),rateTestHtml())}${qrew}
    <div class="endact">${nxBtn}${S.wk?`<button class="btn" id="wk">🔎 Δούλεψε την καρτέλα «${esc(S.wk.n)}»<small>εκεί έκανες τα περισσότερα λάθη (${S.wk.c})</small></button>`:""}
-   ${S.wrong.length?`<div class="brow"><button class="btn" id="rv">Δες τα λάθη (${S.wrong.length})</button><button class="btn" id="ag">Παίξε τα λάθη</button></div>`:""}
+   ${S.wrong.length?`<div class="brow"><button class="btn" id="rv">Δες τα λάθη (${S.wrong.length})</button><button class="btn" id="ag">Παίξε τα λάθη</button></div>`:""}${S.dk&&S.dk.length?`<button class="btn" id="dkv">❓ Όσα δεν κατάλαβα (${S.dk.length}) · δέστε τα από κοντά</button>`:""}
    <div class="brow"><button class="btn ghost" id="rd">↻ Ξανά</button>${lv.pk?`<button class="btn ghost" id="km">Καρτέλες</button>`:""}<button class="btn ghost" id="hm">Αρχική</button></div></div>`;
   if($$("wk"))$$("wk").onclick=()=>{const w=S.wk,L=LEVELS.find(l=>l.id===w.lv);start({...L,title:(w.lv==="kin"?"Κινηματική · ":w.lv==="dyn2"?"Δυναμική 2D · ":w.lv==="en"?"Ενέργεια · ":"Δυναμική · ")+w.n,qs:L.qs.filter(q=>q.sub===w.k),pk:w.lv+":"+w.k,sub:w.k,numId:(w.lv==="kin"?"kin_":w.lv==="dyn2"?"dyn2_":w.lv==="en"?"en_":"dyn_")+w.k,nn:w.nn},null)};
   if($$("nx"))$$("nx").onclick=()=>start(nl,null);
   if($$("rv"))$$("rv").onclick=()=>review(S.wrong,finish);
+  if($$("dkv"))$$("dkv").onclick=()=>closeUp(S.dk.slice().sort((a,b)=>a-b).map(i=>S.qs[i]),0,finish);
   if($$("ag"))$$("ag").onclick=()=>start(lv,S.wrong.map(w=>w.q));
   if($$("bw"))$$("bw").onclick=()=>world(S.quest.w);$$("rd").onclick=()=>start(lv,null);if($$("km"))$$("km").onclick=SUBM[lv.id]||kinMenu;$$("hm").onclick=home;
 }
 
+/* v236: «Δεν κατάλαβα» · μεγάλη προβολή μίας ερώτησης τη φορά, για συζήτηση στην τάξη. Η σωστή απάντηση κρύβεται μέχρι να πατηθεί. */
+function closeUp(qs,i,back,sh){const q=qs[i],n=qs.length;document.body.classList.add("dkz");const out=f=>()=>{document.body.classList.remove("dkz");f()};
+  $.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Πίσω</button><span class="xp">❓ ${i+1} / ${n}</span></div><div class="q">${qEm(q.q)}</div>${q.svg?`<div class="fig">${q.svg}</div>`:""}`+
+   (q.num?`<div class="btn opt${sh?" right":""}">${sh?esc(q.opts[q.ans])+" "+esc(q.unit||""):"Αριθμητική απάντηση σε "+esc(q.unit||"")}</div>`:q.opts.map((o,k)=>`<div class="btn opt${sh&&k===q.ans?" right":""}">${esc(o)}</div>`).join(""))+
+   (sh?`<div class="why">${fm(q.why||q.tip||"")}</div>`:`<button class="btn primary" id="sh">Δείξε τη σωστή απάντηση</button>`)+
+   `<div class="brow">${i>0?`<button class="btn ghost" id="pv">‹ Προηγούμενη</button>`:""}${i+1<n?`<button class="btn ghost" id="nv">Επόμενη ›</button>`:""}</div>`;
+  scrollTo(0,0);$$("bk").onclick=out(back);if($$("sh"))$$("sh").onclick=()=>closeUp(qs,i,back,1);if($$("pv"))$$("pv").onclick=()=>closeUp(qs,i-1,back);if($$("nv"))$$("nv").onclick=()=>closeUp(qs,i+1,back)}
 function review(items,back){
   $.innerHTML=`<h1>Τα λάθη μου</h1>`+items.map(w=>`<div class="card"><b>${esc(w.q.q)}</b>
    ${w.q.svg?`<div class="fig" style="margin:10px 0">${w.q.svg}</div>`:""}${w.mine?`<div class="bad">Η απάντησή σου: ${esc(w.mine)}</div>`:""}<div class="good">Σωστό: ${esc(w.right||w.q.o[w.q.a])}</div>
