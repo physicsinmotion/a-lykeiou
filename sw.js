@@ -1,4 +1,4 @@
-const CACHE = "pim-v236";
+const CACHE = "pim-v238";
 const FILES = ["./", "index.html", "questions.js", "ride.js", "arc.js", "nat.js", "trig.js", "triglia2d.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "img/kin.webp", "img/dyn1.webp"];
 
 self.addEventListener("install", e => {
