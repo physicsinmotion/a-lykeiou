@@ -413,7 +413,7 @@ body.fbig .q{font-size:26px;line-height:1.35}body.fbig .opt{font-size:20px;paddi
 .brow{display:flex;gap:8px;margin:0 0 8px}.brow .btn{margin:0;flex:1;padding:10px 6px;font-size:14px;text-align:center}
 .dkb{display:block;margin:2px 0 12px auto;font-size:13px}.dkb.on{border-color:var(--glow);color:var(--glow)}
 .dkz .q{font-size:clamp(24px,3.4vw,40px);line-height:1.3}.dkz .opt{font-size:clamp(18px,2.3vw,28px);cursor:default}.dkz .fig{max-width:760px;margin:0 auto 14px}.dkz .fig svg{width:100%;height:auto}.dkz .why{font-size:clamp(16px,2vw,24px)}
-.endact{margin-top:14px}.endact .brow .btn{white-space:nowrap}.endact #wk{text-align:center}.endact #wk small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.endact{margin-top:14px}.endact .btn{text-align:center}.endact .brow .btn{white-space:nowrap}.endact #wk{text-align:center}.endact #wk small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
 
 .wcard.lk{opacity:.5;filter:grayscale(.65);cursor:default}
 .nin{display:flex;align-items:center;gap:10px;margin:0 0 12px}.nin input{flex:1;min-width:0;font:inherit;font-size:22px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(23,40,63,.88);color:var(--text)}.nin b{color:var(--glow);font-size:20px;min-width:46px}.nin.ok input{border-color:var(--ok)}.nin.no input{border-color:var(--bad)}.nin input:focus-visible{outline:3px solid var(--glow)}
@@ -2605,16 +2605,16 @@ function finish(){
   if(S.wk===undefined){S.wk=null;const LT=lv.id==="kin"?KSUB:lv.id==="dyn1"?DSUB:lv.id==="dyn2"?D2SUB:lv.id==="en"?ESUB:null;if(LT&&!S.quest&&lv.id!=="daily"){const cnt={};S.wrong.forEach(w=>{const k=w.q&&w.q.sub;if(k&&k!=="comb"&&k!=="all")cnt[k]=(cnt[k]||0)+1});const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];if(top&&cnt[top]>=2){const c=LT.find(x=>x.k===top);if(c&&!c.dr)S.wk={k:top,n:c.n,c:cnt[top],lv:lv.id,nn:c.nn}}}}
   const ni=LEVELS.findIndex(l=>unitOpen(l.id)&&(!prog()[l.id]||prog()[l.id].stars<3)),nl=ni>=0?LEVELS[ni]:null,nxBtn=nl&&nl.id!==lv.id?`<button class="btn primary" id="nx">▶ Έτοιμος για το επόμενο; ${esc(nl.title)}</button>`:"";
   const qrew=S.quest?(S.qrew||(S.qrew=questReward(s))):"";S.rep=S.rep??report({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),name:P.name,code:P.code,unit:lv.id,sub:lv.sub||undefined,mode:S.quest?"quest":lv.id==="daily"?"daily":S.retry?"mistakes":"round",stage:S.quest?S.quest.i+1:0,g,ok:S.ok,n,xp:S.xp,stars:s,failed:!!S.failed,wrong:S.wrong.map(w=>w.q&&!w.q.num?hq(w.q):"num").slice(0,20),v:APPV});S.dm=S.dm??((S.qs.length>=5&&S.i>=4)?dailyDone():"");$.innerHTML=`<h1>${s===3?"Τέλειο":"Τελείωσες"}, ${esc(voc(P.name))}!</h1><div class="big">${g}<small style="font-size:22px;color:var(--mute)"> /20</small></div>
-   <p>${stars(s)} · ${S.ok} σωστές από ${n}</p>${xpCard()}${S.cmp?`<p class="good">${S.cmp}</p>`:""}${S.dm?`<p class="good" style="font-size:14px">${S.dm.split("<br>")[1]||""}</p>`:""}${S.rep?`<p style="color:var(--mute);font-size:14px">${S.rep}</p>`:""}${(setTimeout(rateTestBind,30),rateTestHtml())}${qrew}
-   <div class="endact">${nxBtn}${S.wk?`<button class="btn" id="wk">🔎 Δούλεψε την καρτέλα «${esc(S.wk.n)}»<small>εκεί έκανες τα περισσότερα λάθη (${S.wk.c})</small></button>`:""}
-   ${S.wrong.length?`<div class="brow"><button class="btn" id="rv">Δες τα λάθη (${S.wrong.length})</button><button class="btn" id="ag">Παίξε τα λάθη</button></div>`:""}${S.dk&&S.dk.length?`<button class="btn" id="dkv">❓ Όσα δεν κατάλαβα (${S.dk.length}) · δέστε τα από κοντά</button>`:""}
-   <div class="brow"><button class="btn ghost" id="rd">↻ Ξανά</button>${lv.pk?`<button class="btn ghost" id="km">Καρτέλες</button>`:""}<button class="btn ghost" id="hm">Αρχική</button></div></div>`;
+   <p>${stars(s)} · ${S.ok} σωστές από ${n}</p>${xpCard()}${S.dm?`<p class="good" style="font-size:14px">${S.dm.split("<br>")[1]||""}</p>`:""}${S.rep&&!navigator.onLine?`<p style="color:var(--mute);font-size:14px">${S.rep}</p>`:""}${(setTimeout(rateTestBind,30),rateTestHtml())}${qrew}
+   <div class="endact">${nxBtn||(S.wrong.length?`<button class="btn primary" id="ag">Παίξε τα λάθη (${S.wrong.length})</button>`:`<button class="btn primary" id="rd">↻ Ξανά</button>`)}
+   ${S.wrong.length?`<button class="btn" id="rv">Δες τα λάθη</button>`:""}${S.dk&&S.dk.length?`<button class="btn" id="dkv">❓ Όσα δεν κατάλαβα (${S.dk.length})</button>`:""}
+   <button class="btn ghost" id="hm">Αρχική</button></div>`;
   if($$("wk"))$$("wk").onclick=()=>{const w=S.wk,L=LEVELS.find(l=>l.id===w.lv);start({...L,title:(w.lv==="kin"?"Κινηματική · ":w.lv==="dyn2"?"Δυναμική 2D · ":w.lv==="en"?"Ενέργεια · ":"Δυναμική · ")+w.n,qs:L.qs.filter(q=>q.sub===w.k),pk:w.lv+":"+w.k,sub:w.k,numId:(w.lv==="kin"?"kin_":w.lv==="dyn2"?"dyn2_":w.lv==="en"?"en_":"dyn_")+w.k,nn:w.nn},null)};
   if($$("nx"))$$("nx").onclick=()=>start(nl,null);
   if($$("rv"))$$("rv").onclick=()=>review(S.wrong,finish);
   if($$("dkv"))$$("dkv").onclick=()=>closeUp(S.dk.slice().sort((a,b)=>a-b).map(i=>S.qs[i]),0,finish);
   if($$("ag"))$$("ag").onclick=()=>start(lv,S.wrong.map(w=>w.q));
-  if($$("bw"))$$("bw").onclick=()=>world(S.quest.w);$$("rd").onclick=()=>start(lv,null);if($$("km"))$$("km").onclick=SUBM[lv.id]||kinMenu;$$("hm").onclick=home;
+  if($$("bw"))$$("bw").onclick=()=>world(S.quest.w);if($$("rd"))$$("rd").onclick=()=>start(lv,null);if($$("km"))$$("km").onclick=SUBM[lv.id]||kinMenu;$$("hm").onclick=home;
 }
 
 /* v236: «Δεν κατάλαβα» · μεγάλη προβολή μίας ερώτησης τη φορά, για συζήτηση στην τάξη. Η σωστή απάντηση κρύβεται μέχρι να πατηθεί. */
