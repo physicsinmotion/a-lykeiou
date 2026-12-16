@@ -574,7 +574,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v234";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v235";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -812,7 +812,7 @@ function rateTestBind(){const w=$$("rts");if(!w||!S||!S.lv)return;
  w.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.rtS=+b.dataset.s;rPush("test",S.lv.id,"",S.rtS,S.rtR||"");try{buzz(10)}catch(e){}paint()});paint()}
 function ebHtml(){if(!uOn()||!S||!S.qs||!S.qs[S.i])return"";S.eb=S.eb||{};setTimeout(ebBind,20);return `<div class="ebw" id="ebw"><span>Βοήθησε η επεξήγηση;</span>${S.eb[S.i]===undefined?`<button data-v="1" aria-label="Ναι">👍</button><button data-v="0" aria-label="Όχι">👎</button>`:`<span>✓ Ευχαριστούμε!</span>`}</div>`}
 function ebBind(){const w=$$("ebw");if(!w||!S||!S.qs)return;const q=S.qs[S.i];if(!q)return;
- w.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;S.eb[S.i]=v;rPush("expl",S.lv.id,q.num?"num":String(hq(q.orig||q)),v?5:1,String(q.q||"").slice(0,150),"");w.innerHTML="<span>✓ Ευχαριστούμε!</span>";try{buzz(10)}catch(e){}})}
+ w.querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=+b.dataset.v;S.eb[S.i]=v;rPush("expl",S.lv.id,q.num?(q.nid||"num"):String(hq(q.orig||q)),v?5:1,String(q.q||"").slice(0,150),"");w.innerHTML="<span>✓ Ευχαριστούμε!</span>";try{buzz(10)}catch(e){}})}
 const RK=()=>"rate:"+P.code,RG=()=>st.get(RK(),{n:0,last:0,done:0});
 function rateAppOpen(){if($$("rvw"))return;const o=document.createElement("div");o.className="hcf";o.id="rvw";let n=0,sent=false,txt="",pub=false;
  const close=()=>{if(!sent){const r=RG();r.last=Date.now();st.set(RK(),r)}o.remove()};
@@ -1017,13 +1017,13 @@ const CFIRE=(x,y)=>{const f=(l,h,c,n)=>`<g class="fl ${n}"><path d="M${x} ${y}C$
 const carNum=()=>{let n="7";try{const v=String(pget().num??"7");if(/^\d{1,2}$/.test(v))n=v}catch(e){}return n};
 const GLBA={"ambulance":0.503,"delivery-flat":0.427,"delivery":0.487,"firetruck":0.478,"garbage-truck":0.468,"hatchback-sports":0.4,"kart-oobi":0.857,"kart-oodi":0.857,"kart-ooli":0.857,"kart-oopi":0.857,"kart-oozi":0.857,"police":0.431,"race":0.297,"race-future":0.32,"sedan":0.485,"sedan-sports":0.447,"suv":0.462,"suv-luxury":0.461,"taxi":0.502,"tractor":0.641,"tractor-police":0.657,"tractor-shovel":0.603,"truck":0.454,"truck-flat":0.464,"van":0.476},GLBR=["sedan","sedan-sports","hatchback-sports","race","suv","suv-luxury","van","truck","tractor"];
 Object.keys(GLBA).forEach(t=>{CARDEF[t]=(g,c)=>{const a=GLBA[t];let w=112,h=w*a;if(h>44){h=44;w=h/a}const x=(120-w)/2,y=47-h,k=GLBR.indexOf(t)<0?"x":((COLS.find(z=>z[1].toLowerCase()===String(c||"").toLowerCase())||COLS[0])[0]);
- return{b:`<image href="cars/side/${t}-${k}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`,w:"",rear:[x+3,y+h*.35],roof:[x+w*.5-6,y+2],side:null,nm:[x+w*.47,y+h*.6],exh:[x+1,y+h*.86],dec:[x+w*.27,y+h*.6]}}});
+ return{b:`<image href="cars/side/${t}-${k}.webp" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`,w:"",rear:[x+3,y+h*.35],roof:[x+w*.5-6,y+2],side:y+h*.76,sx:[x+w*.07,x+w*.93],nm:[x+w*.47,y+h*.6],exh:[x+1,y+h*.86],dec:[x+w*.27,y+h*.6]}}});
 const CAR=(c,hero,sel)=>{const g="gc"+(++gid),s=sel||carSel(),d=(CARDEF[s.t]||CARDEF.rally)(g,c),has=k=>s.a.indexOf(k)>=0,[ex,ey]=d.exh,[rx,ry]=d.rear,[ox,oy]=d.roof,[dx,dy]=d.dec;
  let o=`<svg viewBox="0 0 120 50"${hero&&(has("wings")||s.t==="hover")?` class="fb"`:""}>${CGL(g,c)}`;
  if(hero&&has("flames"))o+=CFIRE(ex,ey);
  if(hero&&has("spark"))o+=[[ex-12,ey-9,0],[ex-26,ey+1,.3],[ex-38,ey-11,.6],[ex-50,ey-3,.9]].map(a=>CSTAR(a[0],a[1],3.2,"#fff3b0","spk","animation-delay:"+a[2]+"s")).join("");
  o+=d.b;{const nu=carNum(),fs=nu.length>1?5.4:7;o+=`<circle cx="${d.nm[0]}" cy="${d.nm[1]}" r="4.6" fill="#fff"/><text x="${d.nm[0]}" y="${d.nm[1]+fs*.37}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#222" font-family="Arial,sans-serif">${nu}</text>`}
- if(has("stripe")&&d.side!=null)o+=`<path d="M8 ${d.side-2.5}H112M8 ${d.side}H112" stroke="#fff" stroke-opacity=".85" stroke-width="1.3"/>`;
+ if(has("stripe")&&d.side!=null)o+=`<path d="M${d.sx?d.sx[0]:8} ${d.side-2.5}H${d.sx?d.sx[1]:112}M${d.sx?d.sx[0]:8} ${d.side}H${d.sx?d.sx[1]:112}" stroke="#fff" stroke-opacity=".85" stroke-width="1.3"/>`;
  if(has("star"))o+=`<circle cx="${dx}" cy="${dy}" r="4.8" fill="#fff"/>`+CSTAR(dx,dy,3.8,"#e0a82e");
  if(has("spoiler"))o+=`<path d="M${rx+3} ${ry}V${ry-5}" stroke="#1b1f27" stroke-width="2"/><path d="M${rx-4} ${ry-5.5}h17l2-1.6v3.2h-19z" fill="#1b1f27"/><path d="M${rx-3} ${ry-6}h15" stroke="#fff" stroke-opacity=".35" stroke-width=".7"/>`;
  o+=d.w;
@@ -2566,7 +2566,7 @@ function formulaSheet(id){const ids=id==="kin"?["kin"]:id==="dyn1"?["dyn1"]:["ki
 function feedback(q){$.innerHTML=`<h1>Σχόλιο για την ερώτηση</h1><p>${esc(q.q)}</p><textarea id="cm" rows="5" placeholder="Γιατί διαφωνείς; Ποια απάντηση νομίζεις ότι είναι σωστή;"></textarea><button class="btn primary" id="sd">Στείλε</button><button class="btn ghost" id="bk">Πίσω</button>`;
   $$("bk").onclick=quiz;
   $$("sd").onclick=async()=>{const c=$$("cm").value.trim();if(!c)return;
-    if(RESULTS_URL){const m=report({type:"feedback",id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),name:P.name,code:P.code,unit:S.lv.id,qid:q.num?"num":hq(q.orig||q),q:q.q.slice(0,300),tr:q.tr||"",right:(q.o&&q.o[q.a])||"",comment:c.slice(0,1000),v:APPV});$$("sd").disabled=true;$$("sd").textContent="✅ Ευχαριστούμε! "+(navigator.onLine?"Το σχόλιο στάλθηκε.":"Θα σταλεί όταν συνδεθείς.");return}
+    if(RESULTS_URL){const m=report({type:"feedback",id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),name:P.name,code:P.code,unit:S.lv.id,qid:q.num?(q.nid||"num"):hq(q.orig||q),q:q.q.slice(0,300),tr:q.tr||"",right:(q.o&&q.o[q.a])||"",comment:c.slice(0,1000),v:APPV});$$("sd").disabled=true;$$("sd").textContent="✅ Ευχαριστούμε! "+(navigator.onLine?"Το σχόλιο στάλθηκε.":"Θα σταλεί όταν συνδεθείς.");return}
     const t=`ΣΧΟΛΙΟ | ${P.name} | ${P.code} | ${S.lv.title}${q.tr?" | Τράπεζα "+q.tr:""} | ${q.q} | Σωστή (σύστημα): ${q.o[q.a]} | ${c}`;
     try{if(navigator.share)await navigator.share({text:t});else{await navigator.clipboard.writeText(t);$$("sd").textContent="Αντιγράφηκε! Στείλ' το στον καθηγητή"}}catch(e){}};}
 function suggest(){setBg("kin");$.innerHTML=`<div class="top"><button class="ex" id="bk">‹ Αρχική</button><span class="xp">💬</span></div><h1>Πρόταση ή πρόβλημα</h1><p>Βρήκες λάθος σε ερώτηση, κάτι που δεν δουλεύει ή έχεις ιδέα για να γίνει καλύτερη η εφαρμογή; Γράψε μας.</p><textarea id="cm" rows="6" placeholder="Τι να διορθώσουμε ή να προσθέσουμε;"></textarea><button class="btn primary" id="sd">Στείλε</button>`;
@@ -2824,7 +2824,7 @@ setInterval(()=>lping(false),30000);
 const LID=q=>{try{return q.num?"":" ⟦"+hq(q.orig||q)+"⟧"}catch(e){return""}};
 function LQ(s){s=String(s==null?"":s);const m=s.match(/\s?⟦([^⟧]+)⟧\s*$/),t=s.replace(/\s?⟦[^⟧]+⟧\s*$/,"");let q=null;try{q=m&&RQM()[m[1]]}catch(e){}
  if(q&&q.svg)return esc(t.replace(" 📐[έχει σχήμα]","")).replace(/\n/g,"<br>")+`<div class="fig" style="margin:8px 0;max-width:100%;overflow:hidden">${q.svg}</div>`;return esc(t)}
-function lans(q,ok,mine){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_push",{p_app:"a",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qid:q.num?"num":String(hq(q.orig||q)),p_qi:S.i+1,p_n:S.qs.length,p_ok:!!ok,p_q:String(q.q||"").slice(0,200)+(q.svg?LID(q):""),p_mine:String(mine||"").slice(0,100),p_right:String((q.opts&&q.opts[q.ans])||"").slice(0,100)})}catch(e){}}
+function lans(q,ok,mine){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_push",{p_app:"a",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qid:q.num?(q.nid||"num"):String(hq(q.orig||q)),p_qi:S.i+1,p_n:S.qs.length,p_ok:!!ok,p_q:String(q.q||"").slice(0,200)+(q.svg?LID(q):""),p_mine:String(mine||"").slice(0,100),p_right:String((q.opts&&q.opts[q.ans])||"").slice(0,100)})}catch(e){}}
 function lcur(q){try{if(!uOn()||!navigator.onLine||!S||!S.qs)return;lrpc("live_now",{p_app:"a",p_code:P.code,p_name:P.name||"",p_unit:(S.lv&&S.lv.id)||"",p_qi:S.i+1,p_n:S.qs.length,p_q:String(q.q||"").slice(0,250)+(q.svg?" 📐[έχει σχήμα]"+LID(q):""),p_opts:q.opts?q.opts.slice(0,8).map(o=>String(o).slice(0,100)):[(q.num?"(αριθμητική απάντηση)":"")]})}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")lping(false)});
 function liveText(c){if(!c)return"";if(c.quiz>=LIVE_MIN)return"👥 "+c.quiz+" συμμαθητές λύνουν τεστ τώρα";if(c.tests_today>=LIVE_MIN)return"✅ Σήμερα η τάξη έλυσε "+c.tests_today+" τεστ";return""}
