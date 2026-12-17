@@ -2032,3 +2032,15 @@ window.LEVELS.forEach(l=>(l.qs||[]).forEach(q=>{if(!q.why&&W[q.q])q.why=W[q.q]})
 // Βοήθεια ανά ερώτηση (από σχόλια μαθητών)
 (function(){const T={"Στο διάγραμμα u–t η μέση ταχύτητα στα 12 s είναι 13 m/s.":"Μέση ταχύτητα = ολικό διάστημα / 12 s. Το διάστημα είναι το εμβαδόν: χώρισέ το σε τρία κομμάτια.","Η επιτάχυνση μετριέται στο S.I. σε m/s.":"Επιτάχυνση = μεταβολή ταχύτητας (m/s) ανά δευτερόλεπτο (s). Άρα ποια είναι η μονάδα της;","Σώμα τη στιγμή t₁ = 2 s είναι στη θέση x = +2 m, κινείται 4 s χωρίς να αλλάξει φορά και φτάνει στην αρχή O. Το διάστημα και το μέτρο της μετατόπισης ταυτίζονται.":"Διάστημα S = όλος ο δρόμος που διανύει. Μετατόπιση Δx = τελική θέση − αρχική. Σύγκρινέ τα όταν δεν αλλάζει φορά."};
 window.LEVELS.forEach(l=>(l.qs||[]).forEach(q=>{if(!q.tip&&T[q.q])q.tip=T[q.q]}))})();
+
+// Έλεγχος 17/12: ετικέτες σχημάτων που έπεφταν η μία πάνω στην άλλη
+window.FIXFIG=function(s){
+  if(s.includes('Fₓ</text>')&&s.includes('Fᵧ</text>'))s=s.replace('<text x="128" y="68"','<text x="128" y="86"').replace('<text x="170" y="100"','<text x="188" y="111"');
+  if(s.includes('>τραχύ κεκλιμένο</text>'))s=s.replace('<text x="176" y="88" text-anchor="middle">Α</text>','<text x="156" y="95" text-anchor="middle">Α</text>');
+  if(s.includes('>Μ₂</text>')&&s.includes('x (cm)'))s=s.replace(/<text x="(\d+)" y="67"([^>]*)>−/g,'<text x="$1" y="54"$2>−').replace(/<text x="57" y="(\d+)" text-anchor="end"([^>]*)>−/g,'<text x="63" y="$1" text-anchor="start"$2>−');
+  if(s.includes('height="16" rx="4" fill="url(#pw)"')&&s.includes('<text x="110" y="57"'))s=s.replace('<text x="110" y="57"','<text x="125" y="57"');
+  if(s.includes('>Σ₂</text>')&&s.includes('>F₂</text>'))s=s.replace('<text x="147" y="75"','<text x="147" y="88"').replace('<text x="217" y="92"','<text x="229" y="80"');
+  if(s.includes('>Ν₃</text>'))s=s.replace('<text x="140" y="22"','<text x="140" y="26"');
+  if(s.startsWith('<svg viewBox="0 0 150 106"'))s=s.replace('viewBox="0 0 150 106"','viewBox="0 0 150 111"');
+  return s};
+window.LEVELS.forEach(l=>(l.qs||[]).forEach(q=>{if(q.svg)q.svg=window.FIXFIG(q.svg)}));
