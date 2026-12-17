@@ -2027,3 +2027,5 @@ LEVELS.forEach(l=>(l.qs||[]).forEach(q=>{if(!q.why&&W[q.q])q.why=W[q.q]}))})();
 "Συντηρητικές ονομάζονται οι δυνάμεις:": "Με μόνο αυτές, η Κ + U μένει σταθερή."
 };
 LEVELS.forEach(l=>(l.qs||[]).forEach(q=>{if(!q.why&&W[q.q])q.why=W[q.q]}))})();
+// Αφαίρεση διπλής ερώτησης (μένει αυτή με την πηγή)
+(function(){const T="Το βάρος ενός σώματος είναι διανυσματικό μέγεθος.";LEVELS.forEach(l=>{const f=(l.qs||[]).filter(q=>q.q===T);if(f.length<2)return;const keep=f.find(q=>q.pan||q.ex)||f[0];for(let i=l.qs.length-1;i>=0;i--)if(l.qs[i].q===T&&l.qs[i]!==keep)l.qs.splice(i,1)})})();
