@@ -388,7 +388,7 @@ function buildWorld(T,G){
     const base=[P[0]+Nr[0]*(W+16)+T0[0]*18,P[1]+Nr[1]*(W+16)+T0[1]*18];
     for(let row=0;row<4;row++)for(let k=0;k<26;k++){const t=-22+k*1.6,c=[.2+R()*.8,.2+R()*.8,.2+R()*.8];
       G.box(g,P[0]+Nr[0]*(W+14+row*1.7)+T0[0]*t,1+row*.9,P[1]+Nr[1]*(W+14+row*1.7)+T0[1]*t,.7,.7,.7,c,20)}
-    for(let row=0;row<4;row++)for(let k=0;k<2;k++)G.box(g,P[0]+Nr[0]*(W+14+row*1.7)+T0[0]*3,.4+row*.9,P[1]+Nr[1]*(W+14+row*1.7)+T0[1]*3,1.2,.8+row*.9,42,[.55,.56,.6],20);
+    for(let row=0;row<4;row++)for(let k=0;k<27;k++){const t=-22+k*1.6;G.box(g,P[0]+Nr[0]*(W+14+row*1.7)+T0[0]*t,(.8+row*.9)/2-.05,P[1]+Nr[1]*(W+14+row*1.7)+T0[1]*t,1.7,.8+row*.9,1.7,[.55,.56,.6],20)}
     chk()}
   if(T.brake){const g0=T.gate,P=pts[g0],Nr=nrm[g0],Tn=tan[g0];
     [-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*(W+1.6),3.2,P[1]+Nr[1]*sd*(W+1.6),.7,6.4,.7,[.9,.15,.2],20));
