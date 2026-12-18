@@ -580,7 +580,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v289";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v290";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -3068,7 +3068,7 @@ addEventListener("keydown",e=>{try{if(e.ctrlKey||e.metaKey||e.altKey)return;cons
  const k="1234".indexOf(e.key);const k2="abcdαβγδ".indexOf(e.key.toLowerCase());const i=k>=0?k:(k2>=0?k2%4:-1);if(i<0)return;const b=document.querySelector('.opt[data-k="'+i+'"]');if(b&&!b.disabled){e.preventDefault();b.click()}}catch(x){}});
 const lrpc=(fn,body)=>{try{return fetch(LIVE_URL+fn,{method:"POST",headers:{"apikey":LIVE_KEY,"Content-Type":"application/json"},body:JSON.stringify(body||{}),keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null)}catch(e){return Promise.resolve(null)}};
 function lping(isNew){try{if(!uOn()||!navigator.onLine||document.visibilityState!=="visible")return;lrpc("ping",{p_sid:"s"+U.sid,p_state:U.q?"quiz":"online",p_new:!!isNew})}catch(e){}}
-setInterval(()=>lping(false),30000);
+setInterval(()=>lping(false),60000);
 /* Live πίνακας καθηγητή: μόνο όσοι έχουν συμφωνήσει στα ανώνυμα δεδομένα· στέλνει το αποτέλεσμα της 1ης προσπάθειας κάθε ερώτησης */
 /* Live πίνακας: το κείμενο της ερώτησης μαζί με το σχήμα της (το σχήμα βρίσκεται με το id της ερώτησης στο τέλος του κειμένου) */
 const LID=q=>{try{return q.num?"":" ⟦"+hq(q.orig||q)+"⟧"}catch(e){return""}};
