@@ -357,7 +357,26 @@ function buildWorld(T,G){
       for(let i=0;i<m;i++){const q=o2+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}});
     for(let i=tun[0]+3;i<tun[1];i+=10){const j=i%N,P=pts[j],Nr=nrm[j];[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*5.2,H0+Rr*.62*.9,P[1]+Nr[1]*sd*5.2,1.2,.12,.5,[1,.96,.8],4))}
     /* πύλες */
-    [tun[0],tun[1]].forEach(i=>{const j=i%N,P=pts[j],Nr=nrm[j],T0=tan[j];[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*(Rr+1.2),3.4,P[1]+Nr[1]*sd*(Rr+1.2),2.2,6.8,2.2,[.42,.42,.46],20));G.box(g,P[0],H0+Rr*.62+1.1,P[1],Rr*2+4,1.6,2.2,[.86,.12,.18],20)})}
+    [tun[0],tun[1]].forEach(i=>{const j=i%N,P=pts[j],Nr=nrm[j],T0=tan[j];[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*(Rr+1.2),3.4,P[1]+Nr[1]*sd*(Rr+1.2),2.2,6.8,2.2,[.42,.42,.46],20));G.box(g,P[0],H0+Rr*.62+1.1,P[1],Rr*2+4,1.6,2.2,[.86,.12,.18],20)})
+    /* v241: περισσότερη λεπτομέρεια στο τούνελ */
+    {const D=H0+Rr*.62,wstrip=(sd,y0,y1,col,ins)=>{const o3=g.p.length/3;for(let i=tun[0];i<=tun[1];i++){const j=i%N,P=pts[j],Nr=nrm[j],x=(Rr-ins)*sd;g.v([P[0]+Nr[0]*x,y0,P[1]+Nr[1]*x],[-Nr[0]*sd,0,-Nr[1]*sd],col,20,[0,0]);g.v([P[0]+Nr[0]*x,y1,P[1]+Nr[1]*x],[-Nr[0]*sd,0,-Nr[1]*sd],col,20,[0,0])}for(let i=0;i<m;i++){const q=o3+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}};
+      [-1,1].forEach(sd=>{wstrip(sd,0,1.15,[.88,.88,.92],.05);wstrip(sd,1.15,1.38,[.95,.74,.1],.05);wstrip(sd,1.38,1.52,[.2,.2,.24],.05)});
+      /* νευρώσεις αψίδας κάθε 6 δείγματα */
+      for(let i=tun[0]+2;i<tun[1]-1;i+=6){const o4=g.p.length/3;for(let k2=0;k2<2;k2++){const j=(i+k2)%N,P=pts[j],Nr=nrm[j];for(let a=0;a<=K;a++){const t=a/K*Math.PI,x=Math.cos(t)*(Rr-.2),y=H0+Math.sin(t)*(Rr*.62-.12);g.v([P[0]+Nr[0]*x,y,P[1]+Nr[1]*x],[-Nr[0]*Math.cos(t),-Math.sin(t),-Nr[1]*Math.cos(t)],[.3,.3,.34],20,[0,0])}}for(let a=0;a<K;a++){const q=o4+a;g.i.push(q,q+1,q+K+1,q+1,q+K+2,q+K+1)}}
+      /* συνεχής φωτεινή λωρίδα στην κορυφή */
+      {const o5=g.p.length/3;for(let i=tun[0];i<=tun[1];i++){const j=i%N,P=pts[j],Nr=nrm[j];[-.35,.35].forEach(x=>g.v([P[0]+Nr[0]*x,D-.05,P[1]+Nr[1]*x],[0,-1,0],[1,.96,.8],4,[0,0]))}for(let i=0;i<m;i++){const q=o5+i*2;g.i.push(q,q+1,q+2,q+1,q+3,q+2)}}
+      for(let i=tun[0]+2;i<tun[1];i++){const j=i%N,P=pts[j],Nr=nrm[j],T0=tan[j];
+        if((i-tun[0])%4===2)[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*Rr*.6,H0+.8*Rr*.62-.1,P[1]+Nr[1]*sd*Rr*.6,1,.14,.5,[1,.96,.8],4));
+        if((i-tun[0])%3===0)[-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*(Rr-.1),.7,P[1]+Nr[1]*sd*(Rr-.1),.22,.14,.22,sd<0?[1,1,1]:[1,.55,.1],4));
+        if((i-tun[0])%22===9)[-1,1].forEach(sd=>{const x=Rr*.28*sd;G.cyl(g,[P[0]+Nr[0]*x-T0[0]*1.8,D-1.1,P[1]+Nr[1]*x-T0[1]*1.8],[P[0]+Nr[0]*x+T0[0]*1.8,D-1.1,P[1]+Nr[1]*x+T0[1]*1.8],.55,.55,[.62,.64,.7],20,10);G.cyl(g,[P[0]+Nr[0]*x+T0[0]*1.8,D-1.1,P[1]+Nr[1]*x+T0[1]*1.8],[P[0]+Nr[0]*x+T0[0]*1.85,D-1.1,P[1]+Nr[1]*x+T0[1]*1.85],.45,.45,[.12,.12,.14],20,10)});
+        if((i-tun[0])%24===12){G.box(g,P[0]+Nr[0]*(Rr-.15),1.1,P[1]+Nr[1]*(Rr-.15),1.4,2.2,1.4,[.1,.5,.25],20);G.box(g,P[0]+Nr[0]*(Rr-.15),2.9,P[1]+Nr[1]*(Rr-.15),1.2,.5,.5,[.2,1,.45],4)}
+        if((i-tun[0])%24===24-6)G.box(g,P[0]-Nr[0]*(Rr-.15),1,P[1]-Nr[1]*(Rr-.15),.9,1.4,.9,[.95,.45,.1],20)}
+      /* πύλες: πλαίσιο αψίδας, ριγέ κολώνες, πινακίδα και πτερυγότοιχοι */
+      [[tun[0],-1],[tun[1],1]].forEach(([i,dir])=>{const j=i%N,P=pts[j],Nr=nrm[j],T0=tan[j];
+        for(let a=0;a<=K;a++){const t=a/K*Math.PI,x=Math.cos(t)*(Rr+.5),y=H0+Math.sin(t)*(Rr*.62+.4);G.box(g,P[0]+Nr[0]*x,y,P[1]+Nr[1]*x,1.5,1.5,1.5,[.36,.36,.4],20)}
+        [-1,1].forEach(sd=>{for(let b=0;b<6;b++)G.box(g,P[0]+Nr[0]*sd*(Rr+1.2),.4+b*1.2,P[1]+Nr[1]*sd*(Rr+1.2),2.5,.62,2.5,b%2?[.95,.95,.95]:[.86,.12,.18],20);
+          for(let k=0;k<5;k++){const o6=(2.4+k*2.3)*dir,h=6.4-k*1.25;G.box(g,P[0]+Nr[0]*sd*(Rr+1.2)+T0[0]*o6,h/2,P[1]+Nr[1]*sd*(Rr+1.2)+T0[1]*o6,2.2,h,2.2,[.4+k*.03,.4+k*.03,.44+k*.03],20)}});
+        G.box(g,P[0]+T0[0]*.3*dir,D+3.3,P[1]+T0[1]*.3*dir,4.4,1.8,4.4,[.1,.3,.7],20);G.box(g,P[0]+T0[0]*.3*dir,D+3.3,P[1]+T0[1]*.3*dir,3.4,.3,3.4,[1,1,1],4)})}}
   push();
   /* εκκίνηση: γραμμή, αψίδα, εξέδρα */
   {const P=pts[0],T0=tan[0],Nr=nrm[0];
@@ -761,7 +780,7 @@ function start(opts){
 .rvw{padding:5px 9px;font-size:12px;margin:4px 4px 0 0}.rvg{padding:8px 14px;font-size:15px;margin-top:6px}#rv-ii .rvg,.rvo .rvg.s{margin-left:0;margin-right:6px}#rv-pz .rvg.s,#rv-end .rvg.s{margin-left:0}
 .rvo h1{font-size:22px;margin:0 0 2px}.rvo p{margin:2px 0;font-size:13px}.rvbig{font-size:38px;margin:0}#rv-md{font-size:34px!important}}
 @media(max-height:430px){#rv-end .rvg{padding:7px 11px;font-size:13px;margin:5px 3px 0}#rv-end>div:last-child{display:flex;flex-wrap:wrap;justify-content:center}}
-@media(max-height:340px){#rv-et{display:none}#rv-end .rvbig{font-size:26px}#rv-ei{font-size:12px;line-height:1.3}.rvbig{font-size:30px}#rv-md{font-size:26px!important}.rvo p{font-size:12px}#rv-ic{height:min(88vh,260px);width:min(88vh,260px)}}
+@media(max-height:340px){#rv-et{display:none}#rv-end .rvbig{font-size:26px}#rv-ei{font-size:12px;line-height:1.3}#rv-ei>div{margin:2px 0}.rvbig{font-size:30px}#rv-md{font-size:26px!important}.rvo p{font-size:12px}#rv-ic{height:min(88vh,260px);width:min(88vh,260px)}}
 .rvb{position:absolute;top:10px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(10,16,32,.55);color:#fff;font:700 13px system-ui;padding:8px 12px}
 #rv-x{right:max(16px,env(safe-area-inset-right,0px))}
 #rv-sn{right:calc(max(16px,env(safe-area-inset-right,0px)) + 52px)}#rv-ps{right:calc(max(16px,env(safe-area-inset-right,0px)) + 104px)}#rv-fu{pointer-events:none;display:none}
@@ -780,7 +799,7 @@ function start(opts){
 .rvo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:rgba(6,10,22,.7);backdrop-filter:blur(4px);padding:20px;box-sizing:border-box}
 .rvo.on{display:flex}.rvo h1{margin:0 0 6px;font-size:32px}.rvo p{margin:4px 0;color:#c4d0e8;max-width:440px;line-height:1.45}
 #rv-pa{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px}#rv-pa .rvg{margin:0;padding:8px 14px;font-size:15px}#rv-pv{-webkit-appearance:none;appearance:none;width:140px;height:6px;padding:0;margin:0 6px;border:0;border-radius:3px;background:rgba(255,255,255,.3);outline:0}#rv-pv::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#19e6c1;border:0}#rv-pv::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#19e6c1;border:0}#rv-pe{font-size:13px!important}#rv-gc{touch-action:none;display:block;margin:0 auto}#rv-gt{display:flex;gap:6px;justify-content:center;margin-bottom:4px}#rv-gt button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:700 14px system-ui;padding:6px 16px}#rv-gt button.on{background:#19e6c1;color:#04251f}.rvo.gz #rv-md,.rvo.gz #rv-et{display:none}.rvo.gz .rvbig{font-size:30px;margin:0}
-.rvg{margin-top:14px;border:0;border-radius:14px;background:#19e6c1;color:#04251f;font:800 18px system-ui;padding:13px 32px}.rvg.s{background:rgba(255,255,255,.16);color:#fff;margin-left:8px}
+.rvs{font-size:12px;opacity:.75}.rvg{margin-top:14px;border:0;border-radius:14px;background:#19e6c1;color:#04251f;font:800 18px system-ui;padding:13px 32px}.rvg.s{background:rgba(255,255,255,.16);color:#fff;margin-left:8px}
 .rvbig{font-size:54px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}
 .stg #rv-ic,.stg #rv-iw{display:none}.stg #rv-ii{max-width:min(600px,92vw)}
 #rv-pq .pqq{font-size:13px;font-weight:700;margin:4px 0}#rv-pq .pqo{display:flex;gap:8px;flex-wrap:wrap}
@@ -912,7 +931,7 @@ function start(opts){
     if(TRM&&running&&s.started&&!s.done){
       coins.forEach(c=>{if(c.got)return;if(Math.hypot(c.x-s.x,c.z-s.z)<2.5){c.got=1;cnN++;try{localStorage.setItem("pim_ride_coins",String((+localStorage.getItem("pim_ride_coins")||0)+1))}catch(_){}beep(1100+Math.min(cnN,12)*40,.08);drawCn()}});
       if(!anim){evT-=dt;if(evT<=0){const sp=Math.hypot(s.vx,s.vz),ia=Math.round(s.idx+Math.max(16,sp)*3.4/T.SP)%N;if(sp>9&&!(ia>=T.tun[0]-12&&ia<=T.tun[1]+12)&&!T.inZ(ia,18)&&!(T.obs||[]).some(o=>!o.dyn&&Math.abs(o.i-ia)<14)){const sd=Math.random()<.5?1:-1;anim={ti:ia,ci:Math.floor(Math.random()*4),lat:sd*(W+2.5),dir:-sd,c:{dyn:true,x:0,z:0,r:.95,i:ia,vx:0,vz:0,g:300}};T.obs&&T.obs.push(anim.c);evT=20+Math.random()*14;const ob=$("rv-ob");if(ob){ob.textContent=window.ARC?"🐎 Άλογο στον δρόμο!":["🦌 Ζώο στον δρόμο!","🐪 Καμήλα στον δρόμο!","🦊 Αλεπού στον δρόμο!","🐕 Σκυλάκι στον δρόμο!"][T.env|0];ob.classList.add("on");clearTimeout(obT);obT=setTimeout(()=>ob.classList.remove("on"),1800)}}else evT=2}}
-      else{anim.lat+=anim.dir*(window.ARC?4.2:3.3)*dt;const p=posAt(anim.ti,anim.lat);anim.x=p.x;anim.z=p.z;const nx=-p.tz,nz=p.tx;anim.h=Math.atan2(nx*anim.dir,nz*anim.dir);anim.c.x=p.x;anim.c.z=p.z;anim.c.i=anim.ti%N;if(Math.abs(anim.lat)>W+3){const k=T.obs.indexOf(anim.c);if(k>=0)T.obs.splice(k,1);anim=null}}}};
+      else{anim.lat+=anim.dir*(window.ARC?4.2:3.3)*dt;const p=posAt(anim.ti,anim.lat);anim.x=p.x;anim.z=p.z;const nx=p.tz,nz=-p.tx;anim.h=Math.atan2(nx*anim.dir,nz*anim.dir);anim.c.x=p.x;anim.c.z=p.z;anim.c.i=anim.ti%N;if(Math.abs(anim.lat)>W+3){const k=T.obs.indexOf(anim.c);if(k>=0)T.obs.splice(k,1);anim=null}}}};
   const trItems=()=>{const out=[];const ph=Math.floor(trT*3);
     drv.cars=traf.map(c=>({y:T.hy(c.ti),x:c.x,z:c.z,h:c.h,col:tcols[c.col],st:clamp((c.tl-c.lat)*.08,-.3,.3),wa:trT*c.v/.42}));if(T.ow&&T.ow.cars)T.ow.cars.forEach(c=>drv.cars.push({y:0,x:c.x,z:c.z,h:c.h,col:tcols[c.col],st:0,wa:trT*c.v/.42}));
     if(T.ow&&T.ow.peds)T.ow.peds.forEach(p=>{const sw=(ph+p.col)%2,id="pd"+p.col+sw,cc=[[.8,.2,.2],[.2,.45,.8],[.85,.7,.2]][p.col];if(!PG[id])PG[id]=pedGeo(cc,sw?1:-1);out.push({id,g:PG[id],x:p.x,y:Math.abs(Math.sin(trT*5+p.col))*.03,z:p.z,h:p.h})});
@@ -1323,11 +1342,13 @@ function start(opts){
   sylRes=()=>{const u=ut,dt=.1;if(SYK===0){const U=SU(),i=u.findIndex(v=>v>=U);if(i<0)return{ok:false,txt:"Δεν έφτασες τα "+U+" m/s"};const t=(i+1)*dt;return{ok:t<=STL,txt:"Σε "+fm1x(t)+" s: αμ = Δu/Δt = "+U+" / "+fm1x(t)+" = <b>"+fm1x(U/t)+" m/s²</b>"}}
     const n=SWN*10;for(let i=0;i+n<=u.length;i++){let lo=1e9,hi=-1e9;for(let j=i;j<i+n;j++){const v=u[j];if(v<lo)lo=v;if(v>hi)hi=v}if(lo>=10&&hi-lo<=STOL)return{ok:true,txt:"u ≈ "+fm1x((lo+hi)/2)+" m/s σταθερή ⇒ Δu ≈ 0 ⇒ <b>α ≈ 0</b> (ευθύγραμμη ομαλή)"}}
     return{ok:false,txt:"Δεν κράτησες σταθερή ταχύτητα αρκετή ώρα (στις στροφές και στα τούνελ αλλάζει η u)"}};
-  const finish=()=>{running=false;gstate="end";const t=s.t,med=t<=gold?"🥇":t<=silver?"🥈":"🥉";let info="Τελική ταχύτητα "+Math.round(s.top*3.6)+" km/h · Drift "+Math.round(s.driftD)+" m"+(s.driftD>=250?" 🌀":"")+" · 🥇 ≤ "+fmt(gold)+" · 🥈 ≤ "+fmt(silver)+(T.obs?(s.obsHit?" · 💥 "+s.obsHit+(s.obsHit>1?" χτυπήματα":" χτύπημα"):" · 🧼 καθαρή διαδρομή"):"")+(TRM&&coins.length?" · 🪙 "+cnN+"/"+coins.length:"");
-    const nb=!best||t<best.t;if(nb){try{best={t,rec:rec.slice(),med};localStorage.setItem(bkey(),JSON.stringify(best))}catch(e){}bestT=t;lblB();info="🏆 Νέο ρεκόρ! "+info}
-    const stars=1+(t<=silver?1:0)+(!s.obsHit?1:0),gok=!!GOAL[1](t,s);info+="<br>🎯 Στόχος ημέρας: "+GOAL[0]+(gok?" ✅":" ❌");const sy=T.brake||T.ow||!ut.length?null:sylRes();if(sy)info+="<br>🎓 "+SYLT()+(sy.ok?" ✅":" ❌")+"<br><small>"+sy.txt+"</small>";$("rv-et").textContent="Τερμάτισες! "+"⭐".repeat(stars)+"☆".repeat(3-stars);
+  const finish=()=>{running=false;gstate="end";const t=s.t,med=t<=gold?"🥇":t<=silver?"🥈":"🥉";
+    const nb=!best||t<best.t;if(nb){try{best={t,rec:rec.slice(),med};localStorage.setItem(bkey(),JSON.stringify(best))}catch(e){}bestT=t;lblB()}
+    const stars=1+(t<=silver?1:0)+(!s.obsHit?1:0),gok=!!GOAL[1](t,s),sy=T.brake||T.ow||!ut.length?null:sylRes();
+    let info="<div>"+(nb?"🏆 Νέο ρεκόρ · ":"")+Math.round(s.top*3.6)+" km/h · Drift "+Math.round(s.driftD)+" m"+(s.driftD>=250?" 🌀":"")+(T.obs?(s.obsHit?" · 💥 "+s.obsHit:" · 🧼"):"")+(TRM&&coins.length?" · 🪙 "+cnN+"/"+coins.length:"")+"</div><div class=\"rvs\">🥇 ≤ "+fmt(gold)+" · 🥈 ≤ "+fmt(silver)+"</div><div>🎯 "+GOAL[0]+(gok?" ✅":" ❌")+"</div>"+(sy?"<div>🎓 "+SYLT()+(sy.ok?" ✅":" ❌")+"</div>"+(sy.ok?"<div class=\"rvs\">"+sy.txt+"</div>":""):"");
+    $("rv-et").textContent="Τερμάτισες! "+"⭐".repeat(stars)+"☆".repeat(3-stars);
     let xpTxt="";try{if(opts.onFinish){const r=opts.onFinish({t,med,top:s.top,record:nb,stars,goal:gok,syl:!!(sy&&sy.ok)});if(r)xpTxt=r}}catch(e){}
-    $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt?"<br><b>"+xpTxt+"</b>":"")+(fuelTxt()?"<br>"+fuelTxt():"");fu();lastT=t;$("rv-qz").style.display="none";$("rv-ei").style.display="";$("rv-qb").style.display="";$("rv-gb").style.display=ut.length>5?"":"none";$("rv-end").classList.remove("gz");$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
+    $("rv-md").textContent=med;$("rv-ti").textContent=fmt(t);$("rv-ei").innerHTML=info+(xpTxt||fuelTxt()?"<div class=\"rvs\"><b>"+xpTxt+"</b>"+(xpTxt&&fuelTxt()?" · ":"")+fuelTxt()+"</div>":"");fu();lastT=t;$("rv-qz").style.display="none";$("rv-ei").style.display="";$("rv-qb").style.display="";$("rv-gb").style.display=ut.length>5?"":"none";$("rv-end").classList.remove("gz");$("rv-end").classList.add("on");window.__ride_res={t,top:s.top}};
   let lastT=0;const quiz=()=>{const Lr=Math.round(T.L),tr=Math.round(lastT*10)/10,u=Lr/tr,fm=x=>x.toFixed(1).replace(".",","),o=[[u,1],[u/2,0],[u*2,0],[u*3.6,0]],R2=rnd(Math.round(lastT*100)+7);o.sort(()=>R2()-.5);
     const q=$("rv-qz");$("rv-ei").style.display="none";q.style.display="block";$("rv-end").classList.add("gz");
     q.innerHTML='<div style="font-size:15px;line-height:1.4;margin:4px 0 8px">🧠 Έκανες απόσταση s = '+Lr+' m σε χρόνο t = '+fm(tr)+' s. Ποια είναι η μέση ταχύτητα u<sub>μ</sub>;</div><div id="rv-qo"></div><div id="rv-qf" style="margin-top:8px;font-size:14px"></div>';
