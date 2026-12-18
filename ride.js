@@ -721,6 +721,61 @@ function buildWorld(T,G){
     G.cyl(g,[cx+Math.cos(a)*r,-5,cz+Math.sin(a)*r],[cx+Math.cos(a)*r,h,cz+Math.sin(a)*r],120+R()*110,.5,col,19.7,7)}
   for(let i=0;i<14;i++){const a=R()*Math.PI*2,r=120+R()*620,y=140+R()*90,s=26+R()*34;[[0,0,1],[.8,.1,.7],[-.8,0,.8],[.2,.3,.6]].forEach(q=>G.sphere(g,cx+Math.cos(a)*r+q[0]*s,y+q[1]*s*.3,cz+Math.sin(a)*r+q[2]*s*.4,s*q[2],s*.32*q[2],s*q[2]*.8,[1,1,1],19.7,6))}
   push();
+  /* v243: έξτρα λεπτομέρεια στις πίστες (παντού εκτός Τρίγλιας/open world) */
+  if(!T.ow&&!VIL){
+    const okI=i=>!(i>=tun[0]-10&&i<=tun[1]+10)&&i>26&&i<N-26&&!inZ(i,8)&&!(T.bridge!=null&&Math.abs(i-T.bridge)<30);
+    const at=(i,sd,l)=>{const j=((i%N)+N)%N;return[pts[j][0]+nrm[j][0]*sd*l,pts[j][1]+nrm[j][1]*sd*l,tan[j][0],tan[j][1]]};
+    const OB=(x,z,tx,tz,L,Wd,h,y0,col,k)=>{const nx=-tz,nz=tx,hl=L/2,hw=Wd/2,P=(a,b,y)=>[x+tx*a+nx*b,y,z+tz*a+nz*b],y1=y0+h;k=k||20;
+      G.quad(g,P(-hl,-hw,y0),P(hl,-hw,y0),P(hl,-hw,y1),P(-hl,-hw,y1),[-nx,0,-nz],col,k);G.quad(g,P(hl,hw,y0),P(-hl,hw,y0),P(-hl,hw,y1),P(hl,hw,y1),[nx,0,nz],col,k);
+      G.quad(g,P(hl,-hw,y0),P(hl,hw,y0),P(hl,hw,y1),P(hl,-hw,y1),[tx,0,tz],col,k);G.quad(g,P(-hl,hw,y0),P(-hl,-hw,y0),P(-hl,-hw,y1),P(-hl,hw,y1),[-tx,0,-tz],col,k);
+      G.quad(g,P(-hl,-hw,y1),P(hl,-hw,y1),P(hl,hw,y1),P(-hl,hw,y1),[0,1,0],col,k)};
+    const person=(x,z,col,sk)=>{G.box(g,x,.45,z,.3,.9,.22,[.18,.2,.3],20);G.box(g,x,1.2,z,.44,.62,.26,col,20);G.sphere(g,x,1.72,z,.17,.17,.17,sk||[.9,.7,.55],20,5)};
+    const BRIGHT=[[.9,.2,.2],[.2,.5,.9],[.95,.75,.15],[.2,.7,.4],[.8,.3,.8],[.95,.5,.1]];
+    /* ελαστικά στις εξωτερικές των στροφών */
+    for(let i=2;i<N;i+=1){if(Math.abs(T.curv[i])>.016&&Math.abs(T.curv[(i+N-6)%N])<.016&&Math.abs(T.curv[(i+N-20)%N])<.016){const sd=T.curv[i]>0?-1:1;for(let q=0;q<7;q++){const ii=i+q*2;if(!okI(ii))continue;const a=at(ii,sd,W+2.2);for(let h=0;h<3;h++)G.cyl(g,[a[0],h*.46,a[1]],[a[0],h*.46+.44,a[1]],.5,.5,(q+h)%2?[.95,.95,.95]:[.86,.12,.18],20,8)}chk()}}
+    /* διαφημιστικά πάνελ στις ευθείες */
+    for(let i=60,k=0;i<N-40;i+=58,k++){if(!okI(i)||Math.abs(T.curv[i])>.006)continue;const sd=k%2?1:-1,a=at(i,sd,W+5.4),c=BRIGHT[k%6];
+      [-2.6,2.6].forEach(o=>G.cyl(g,[a[0]+a[2]*o,0,a[1]+a[3]*o],[a[0]+a[2]*o,3.2,a[1]+a[3]*o],.1,.1,[.3,.3,.34],20,5));OB(a[0],a[1],a[2],a[3],6.4,.22,1.9,1.4,c);OB(a[0],a[1],a[2],a[3],6.5,.24,.3,1.4,[1,1,1]);OB(a[0],a[1],a[2],a[3],4.2,.24,.5,2.3,[1,1,1]);chk()}
+    if(E===0){
+      /* ξύλινος φράχτης */
+      for(let s0=80;s0<N-60;s0+=140){const sd=(s0/140|0)%2?1:-1;for(let q=0;q<16;q++){const i=s0+q*2;if(!okI(i))continue;const a=at(i,sd,W+6.3);G.cyl(g,[a[0],0,a[1]],[a[0],1.2,a[1]],.09,.09,[.42,.28,.16],20,5);if(q<15){const b=at(i+2,sd,W+6.3);[.5,.95].forEach(y=>G.cyl(g,[a[0],y,a[1]],[b[0],y,b[1]],.05,.05,[.55,.38,.22],20,4))}}chk()}
+      /* κούτσουρα και μανιτάρια */
+      for(let k=0;k<26;k++){const i=30+Math.floor(R()*(N-60));if(!okI(i))continue;const sd=R()<.5?-1:1,a=at(i,sd,W+4+R()*9);if(R()<.5){G.cyl(g,[a[0],0,a[1]],[a[0],.55,a[1]],.34,.34,[.4,.27,.16],20,7);G.cyl(g,[a[0],.55,a[1]],[a[0],.57,a[1]],.28,.28,[.8,.65,.42],20,7)}else for(let m=0;m<3;m++){const x=a[0]+(R()-.5)*1.4,z=a[1]+(R()-.5)*1.4,s=.6+R()*.6;G.cyl(g,[x,0,z],[x,.4*s,z],.07*s,.07*s,[.92,.9,.82],20,5);G.sphere(g,x,.42*s,z,.26*s,.14*s,.26*s,[.85,.16,.14],20,6)}}
+      /* λουλούδια */
+      for(let k=0;k<60;k++){const i=30+Math.floor(R()*(N-60));if(!okI(i))continue;const a=at(i,R()<.5?-1:1,W+3.2+R()*6),c=[[1,.9,.2],[.95,.4,.6],[.95,.95,.98],[.6,.5,.95]][k%4];for(let m=0;m<4;m++)G.sphere(g,a[0]+(R()-.5)*1.4,.2,a[1]+(R()-.5)*1.4,.11,.11,.11,c,20,4)}
+    }
+    if(E===1){
+      /* στύλοι τηλεφώνου με καλώδια */
+      const pole=[];for(let i=40;i<N-30;i+=26){if(!okI(i)||!okI(i+26)){pole.push(null);continue}const a=at(i,-1,W+6.5);pole.push(a);G.cyl(g,[a[0],0,a[1]],[a[0],8.2,a[1]],.16,.12,[.45,.32,.2],20,5);OB(a[0],a[1],a[2],a[3],.2,2.6,.22,7.7,[.4,.28,.18])}
+      for(let k=0;k+1<pole.length;k++){const a=pole[k],b=pole[k+1];if(!a||!b)continue;[-1.1,0,1.1].forEach(o=>{G.cyl(g,[a[0]-a[3]*o,7.9,a[1]+a[2]*o],[b[0]-b[3]*o,7.9,b[1]+b[2]*o],.03,.03,[.1,.1,.12],20,3)})}
+      /* ξερά χόρτα, τσουκνίδες, κρανία ζώων, βαρέλια */
+      for(let k=0;k<30;k++){const i=30+Math.floor(R()*(N-60));if(!okI(i))continue;const a=at(i,R()<.5?-1:1,W+3.5+R()*10);if(k%3===0){G.sphere(g,a[0],.5,a[1],.55,.5,.55,[.62,.5,.3],20,5)}else if(k%3===1){for(let m=0;m<5;m++)G.cyl(g,[a[0]+(R()-.5),0,a[1]+(R()-.5)],[a[0]+(R()-.5)*1.3,.7,a[1]+(R()-.5)*1.3],.03,.01,[.7,.6,.3],20,3)}else{G.cyl(g,[a[0],0,a[1]],[a[0],1,a[1]],.4,.4,[.55,.25,.15],20,8);G.cyl(g,[a[0],.4,a[1]],[a[0],.45,a[1]],.43,.43,[.25,.25,.28],20,8)}}
+    }
+    if(E===2){
+      /* πάγκοι χιονιού κατά μήκος του δρόμου */
+      for(let i=28;i<N-26;i+=5){if(!okI(i))continue;[-1,1].forEach(sd=>{const a=at(i,sd,W+3.4+R()*.5);G.sphere(g,a[0],.3,a[1],1.8+R()*.5,.7,1.3,[.96,.97,1],20,5)});if(i%30===3)chk()}
+      /* φράχτες χιονιού (πορτοκαλί) και χιονάνθρωποι */
+      for(let s0=70;s0<N-60;s0+=150){const sd=(s0/150|0)%2?1:-1;for(let q=0;q<12;q++){const i=s0+q*2;if(!okI(i))continue;const a=at(i,sd,W+6);G.cyl(g,[a[0],0,a[1]],[a[0],1.5,a[1]],.07,.07,[.35,.25,.15],20,4);if(q<11){const b=at(i+2,sd,W+6);G.quad(g,[a[0],.4,a[1]],[b[0],.4,b[1]],[b[0],1.4,b[1]],[a[0],1.4,a[1]],[0,0,1],[.95,.5,.12],20)}}chk()}
+      for(let k=0;k<7;k++){const i=60+Math.floor(R()*(N-120));if(!okI(i))continue;const a=at(i,R()<.5?-1:1,W+7+R()*6);G.sphere(g,a[0],.7,a[1],.8,.7,.8,[.97,.98,1],20,7);G.sphere(g,a[0],1.7,a[1],.58,.52,.58,[.97,.98,1],20,7);G.sphere(g,a[0],2.45,a[1],.4,.36,.4,[.97,.98,1],20,7);G.cyl(g,[a[0],2.52,a[1]],[a[0]+.45,2.45,a[1]+.1],.07,.01,[1,.5,.1],20,5);G.cyl(g,[a[0],2.74,a[1]],[a[0],3.15,a[1]],.28,.28,[.15,.15,.2],20,7);G.cyl(g,[a[0],2.74,a[1]],[a[0],2.78,a[1]],.46,.46,[.15,.15,.2],20,7)}
+      /* στύλοι φωτισμού */
+      for(let i=40;i<N-30;i+=22){if(!okI(i))continue;const a=at(i,1,W+4.2);G.cyl(g,[a[0],0,a[1]],[a[0],5.4,a[1]],.1,.08,[.3,.32,.38],20,5);G.sphere(g,a[0],5.6,a[1],.34,.34,.34,[1,.95,.75],4,5)}
+    }
+    if(E===3){
+      /* παρκαρισμένα αυτοκίνητα */
+      for(let k=0,i=34;i<N-30;i+=19,k++){if(!okI(i)||Math.abs(T.curv[i])>.012)continue;const a=at(i,k%2?1:-1,W+6.4),c=[[.8,.16,.16],[.2,.4,.8],[.9,.9,.92],[.15,.15,.18],[.9,.7,.1],[.2,.6,.4]][k%6];
+        OB(a[0],a[1],a[2],a[3],4.2,1.8,.7,.35,c);OB(a[0]-a[2]*.3,a[1]-a[3]*.3,a[2],a[3],2.2,1.6,.6,1.05,[c[0]*.6+.2,c[1]*.6+.25,c[2]*.6+.3]);[[1.4,-.9],[-1.4,-.9],[1.4,.9],[-1.4,.9]].forEach(([u,v])=>{const wx=a[0]+a[2]*u-a[3]*v,wz=a[1]+a[3]*u+a[2]*v;G.sphere(g,wx,.32,wz,.34,.34,.34,[.08,.08,.1],20,5)});chk()}
+      /* στάσεις λεωφορείου με επιβάτες */
+      for(let i=100;i<N-60;i+=170){if(!okI(i)||Math.abs(T.curv[i])>.01)continue;const sd=(i/170|0)%2?1:-1,a=at(i,sd,W+4.6);OB(a[0],a[1],a[2],a[3],4.4,1.1,.14,2.6,[.2,.45,.7]);[-2,2].forEach(o=>G.cyl(g,[a[0]+a[2]*o,0,a[1]+a[3]*o],[a[0]+a[2]*o,2.7,a[1]+a[3]*o],.06,.06,[.3,.32,.36],20,5));OB(a[0]+a[3]*sd*-.5,a[1]-a[2]*sd*-.5,a[2],a[3],4.2,.06,1.6,.8,[.6,.82,.92]);OB(a[0],a[1],a[2],a[3],1.8,.4,.1,.5,[.45,.3,.2]);
+        for(let p=0;p<3;p++)person(a[0]+a[2]*(p-1)*.9+a[3]*sd*.7,a[1]+a[3]*(p-1)*.9-a[2]*sd*.7,BRIGHT[(i+p)%6],p===1?[.55,.38,.28]:null);chk()}
+      /* φανάρια στις διαβάσεις και πεζοί που περιμένουν */
+      for(let k=0;k<4;k++){const a0=150+k*160,j=a0%N;if(Math.abs(T.curv[j])>.006||inZ(a0,18)||(a0>=tun[0]-12&&a0<=tun[1]+12)||(T.bridge!=null&&Math.abs(a0-T.bridge)<30))continue;[-1,1].forEach(sd=>{const a=at(a0-3,sd,W+3.2);G.cyl(g,[a[0],0,a[1]],[a[0],4.2,a[1]],.07,.07,[.25,.26,.3],20,5);OB(a[0],a[1],a[2],a[3],.3,.3,1.1,3.2,[.1,.1,.12]);[[3.95,[1,.15,.1]],[3.7,[1,.8,.1]],[3.45,[.15,.9,.3]]].forEach(([y,c],q)=>G.sphere(g,a[0],y,a[1],.1,.1,.1,c,q===0?4:20,5));for(let p=0;p<2;p++)person(a[0]+a[2]*(p?.6:-.5),a[1]+a[3]*(p?.6:-.5),BRIGHT[(k+p+sd+2)%6])});chk()}
+      /* δέντρα σε γλάστρες και παγκάκια */
+      for(let i=36;i<N-30;i+=24){if(!okI(i))continue;const a=at(i,i%48?1:-1,W+3.7);G.cyl(g,[a[0],0,a[1]],[a[0],.5,a[1]],.5,.42,[.5,.32,.2],20,7);G.cyl(g,[a[0],.5,a[1]],[a[0],2.2,a[1]],.11,.09,[.4,.28,.18],20,5);G.sphere(g,a[0],3.1,a[1],1.1,1.05,1.1,[.22+R()*.1,.5+R()*.12,.2],20,6)}
+      for(let i=50;i<N-30;i+=44){if(!okI(i)||Math.abs(T.curv[i])>.01)continue;const a=at(i,i%88?-1:1,W+3.2);OB(a[0],a[1],a[2],a[3],1.8,.5,.1,.5,[.5,.32,.2]);OB(a[0],a[1],a[2],a[3],1.8,.1,.5,.6,[.5,.32,.2]);if(i%2===0)person(a[0]+a[2]*.4,a[1]+a[3]*.4,BRIGHT[i%6])}
+    }
+    push()
+  }
+  push();
   /* ουρανός */
   const sg=new G.Geo();G.sphere(sg,0,0,0,460,460,460,[1,1,1],23,10);parts.push({g:sg,sky:true});
   return parts;
@@ -897,7 +952,7 @@ function start(opts){
   let arcA=null,lastDt=.016;const traf=[],peds=[],birds=[],coins=[];let trT=0,cnN=0,anim=null,evT=20;const AG={},cnEl=()=>$("rv-cn"),drawCn=()=>{const e=cnEl();if(!e)return;if(!TRM||!coins.length){e.textContent="";return}let tot=0;try{tot=+localStorage.getItem("pim_ride_coins")||0}catch(_){}e.textContent="🪙 "+cnN+" / "+coins.length+"  · σύνολο "+tot};
   const trInit=()=>{traf.length=0;peds.length=0;birds.length=0;drv.cars=[];if(T.obs)T.obs=T.obs.filter(o=>!o.dyn);const R=rnd(T.env*977+Math.round(T.L)+13);
     if(TRM){[110,310,500].forEach((i0,k)=>{const lat=(k%2?1:-1)*(3+R()*1.2),c={ti:i0+R()*20,lat,tl:lat,v:12+k*1.5+R()*1.5,col:k%8,cs:[0,1,2].map(()=>({dyn:true,x:0,z:0,r:1,i:i0,vx:0,vz:0,g:100+k}))};c.cs.forEach(o=>T.obs&&T.obs.push(o));traf.push(c)});
-      {const np=T.env>=3?26:9;for(let k=0;k<np;k++)peds.push({s:60+R()*(N-120),dir:k%2?1:-1,lat:(R()<.5?-1:1)*(T.env>=3?W+2.2+R()*1.6:W+5+R()*3),v:1.1+R()*.6,col:k%3})}
+      {const np=T.env>=3?60:12;for(let k=0;k<np;k++)peds.push({s:60+R()*(N-120),dir:k%2?1:-1,lat:(R()<.5?-1:1)*(T.env>=3?W+2.2+R()*1.6:W+5+R()*3),v:1.1+R()*.6,col:k%3})}
     s.sn=T.env===2?1:0;coins.length=0;cnN=0;anim=null;evT=9+R()*6;
     {const nc=0,used=[];for(let g=0;g<nc;g++){let a=0,ok=false;for(let tr=0;tr<30&&!ok;tr++){a=Math.floor(50+R()*(N-130));ok=used.every(u=>Math.abs(u-a)>38)&&!(T.obs||[]).some(o=>!o.dyn&&Math.abs(o.i-a)<45)&&!(a>=T.tun[0]-8&&a<=T.tun[1]+8)}if(!ok)continue;used.push(a);const lc=(R()-.5)*5,am=1.6+R()*1.6;for(let q=0;q<6;q++){const p=posAt(a+q*5,lc+Math.sin(q*.9)*am);coins.push({x:p.x,z:p.z,i:(a+q*5)%N,got:0})}}}
     drawCn()}
@@ -1001,9 +1056,9 @@ function start(opts){
   const spawnPuff=(x,z,c,a,r)=>{if(puffs.length>=26)puffs.shift();puffs.push({x,y:.25,z,vy:.7+rr()*.8,vx:(rr()-.5)*1.2,vz:(rr()-.5)*1.2,r,gr:1.8+rr()*1.4,a,a0:a,c,life:0,max:.9+rr()*.5})};
   const addSkid=()=>{const wx=bb.x0*.62,hz=Math.max(.7,bb.z1*.82),sn=Math.sin(s.h),cs=Math.cos(s.h);
     const pL=[s.x+sn*wx+cs*hz,s.z+cs*wx-sn*hz],pR=[s.x+sn*wx-cs*hz,s.z+cs*wx+sn*hz];
-    if(lastW&&s.skid){[[lastW[0],pL],[lastW[1],pR]].forEach(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz)||1,nx=-dz/m*.18,nz=dx/m*.18;skSeg.push([a[0]-nx,a[1]-nz,a[0]+nx,a[1]+nz,b[0]+nx,b[1]+nz,b[0]-nx,b[1]-nz,clamp(s.slip/6,.35,1)])});if(skSeg.length>2400)skSeg.splice(0,skSeg.length-2400);skid.dirty=true;skid.pend=true}
+    if(lastW&&s.skid){[[lastW[0],pL],[lastW[1],pR]].forEach(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],m=Math.hypot(dx,dz)||1,nx=-dz/m*.1,nz=dx/m*.1;skSeg.push([a[0]-nx,a[1]-nz,a[0]+nx,a[1]+nz,b[0]+nx,b[1]+nz,b[0]-nx,b[1]-nz,clamp(s.slip/6,.3,.8)])});if(skSeg.length>2400)skSeg.splice(0,skSeg.length-2400);skid.dirty=true;skid.pend=true}
     lastW=s.skid?[pL,pR]:null};
-  const rebuildSkid=()=>{if(!skid.pend)return;skid.pend=false;const g=new G3.Geo();skSeg.forEach(q=>{const o=g.p.length/3;[[0,1],[2,3],[4,5],[6,7]].forEach(([a,b],i)=>g.v([q[a*2],.022,q[a*2+1]],[0,1,0],[0,0,0],24,[q[8],0]));g.i.push(o,o+1,o+2,o,o+2,o+3)});skid.g=g;skid.dirty=true};
+  const rebuildSkid=()=>{if(!skid.pend)return;skid.pend=false;const g=new G3.Geo(),nS=skSeg.length;skSeg.forEach((q,qi)=>{const o=g.p.length/3,al=q[8]*(.35+.65*qi/Math.max(1,nS-1));[[0,1],[2,3],[4,5],[6,7]].forEach(([a,b],i)=>g.v([q[a*2],.03,q[a*2+1]],[0,1,0],[0,0,0],24,[al,0]));g.i.push(o,o+1,o+2,o,o+2,o+3)});skid.g=g;skid.dirty=true};
   const nitroOK=!!opts.nitro;$("rv-nl").textContent=nitroOK?"":"🔒 Nitro: αξεσουάρ Twin-Turbo";$("rv-nw").style.display=nitroOK?"block":"none";
   const dl=$("rv-dl"),dx2=dl.getContext("2d");
   const drawDial=()=>{const c=dx2,S=260,cx=130,cy=128,a0=.75*Math.PI,a1=2.25*Math.PI,kmax=Math.ceil((s.vm+14)*3.6/40)*40,ks=kmax>200?40:20;c.clearRect(0,0,S,S);
@@ -1449,8 +1504,8 @@ function start(opts){
       s.hp=H;
       if(T.inZ(bi,0)&&!s.air&&Math.abs(s.ld)>W-.6){const sg=Math.sign(s.ld),ex=Math.abs(s.ld)-(W-.6),nx=T.nrm[bi][0],nz=T.nrm[bi][1];s.x-=nx*sg*ex;s.z-=nz*sg*ex;const vn=s.vx*nx+s.vz*nz;if(vn*sg>0){s.vx-=nx*vn;s.vz-=nz*vn}}
       if(T.jz!=null&&!s.jh&&s.idx>=T.jz-34&&s.idx<T.jz-20){s.jh=1;const ob=$("rv-ob");if(ob){ob.textContent="🚀 Ράμπα! Γκάζι πάνω από 70 km/h";ob.classList.add("on");clearTimeout(obT);obT=setTimeout(()=>ob.classList.remove("on"),2400)}}}
-    {const d2=Math.min(dt,.04),tp=clamp(s.aL*.0042,-.09,.09)+(s.slope||0)*.6+((T.jz!=null||T.wb!=null)?clamp((s.air?s.jv:(s.hv||0))/Math.max(10,s.vF||0),-.35,.35)*.9:0),tr=clamp(-s.lat*.015-s.steer*s.vF*.0018,-.12,.12),ty=(s.off?Math.sin(performance.now()*.05)*.03*clamp(s.vF/12,0,1):0)-clamp(Math.abs(s.aL)*.0016,0,.035)+(s.jy||0);
-      s.pv=(s.pv||0)+((tp-s.pitch)*150-(s.pv||0)*15)*d2;s.pitch+=s.pv*d2;s.rv=(s.rv||0)+((tr-s.roll)*130-(s.rv||0)*14)*d2;s.roll+=s.rv*d2;s.yv=(s.yv||0)+((ty-s.y)*190-(s.yv||0)*17)*d2;s.y+=s.yv*d2}
+    {const d2=Math.min(dt,.04),tp=clamp(s.aL*.0068,-.15,.15)+(s.slope||0)*.6+((T.jz!=null||T.wb!=null)?clamp((s.air?s.jv:(s.hv||0))/Math.max(10,s.vF||0),-.35,.35)*.9:0),tr=clamp(-s.lat*.015-s.steer*s.vF*.0034,-.2,.2),ty=(s.off?Math.sin(performance.now()*.05)*.03*clamp(s.vF/12,0,1):0)-clamp(Math.abs(s.aL)*.0016,0,.035)+(s.jy||0)+((!s.air&&Math.abs(s.ld)>W-.35)?Math.sin(performance.now()*.06)*.022*clamp(s.vF/18,0,1):0);
+      s.pv=(s.pv||0)+((tp-s.pitch)*95-(s.pv||0)*8.5)*d2;s.pitch+=s.pv*d2;s.rv=(s.rv||0)+((tr-s.roll)*85-(s.rv||0)*8)*d2;s.roll+=s.rv*d2;s.yv=(s.yv||0)+((ty-s.y)*130-(s.yv||0)*10)*d2;s.y+=s.yv*d2}
     /* κάμερα */
     const sl=Math.atan2(s.lat,Math.max(2,s.vF)),th=s.h-clamp(sl,-.5,.5)*.5;camH+=wrapPi(th-camH)*Math.min(1,dt*(3.5+Math.abs(sl)*3));
     ck+=((gstate==="cd"||gstate==="ld"||gstate==="in")?1-ck:-ck)*Math.min(1,dt*2.2);const v=Math.max(0,s.vF),kk=clamp((drv.len||4.2)/4.2,.9,2.4),dist=(4.7+v*.03)*kk*(1+.9*ck),hgt=Math.max((2.2+v*.007)*(.75+.32*kk),(bb.y1||1.4)*1.6+.9)*(1+.6*ck),fx=Math.sin(camH),fz=Math.cos(camH);
