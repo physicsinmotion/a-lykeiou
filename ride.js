@@ -1463,7 +1463,7 @@ function start(opts){
     mnt();if(drv.len)bb={x0:-drv.len/2,x1:drv.len/2,z1:.95*Math.max(.9,drv.len/4.2)};
     };
   G={close,state:s,inp,drv,T,setAuto:v=>{auto=v},finish};
-  const need=[];if(!window.NAT)need.push("nat.js?v=203");if(!opts.stage&&!T.brake&&!window.ARC)need.push("arc.js?v=203");if(STG&&STG.k===3&&!window.ARC)need.push("arc.js?v=203");
+  const need=[];if(!window.NAT)need.push("nat.js?v=203");if(!opts.stage&&!T.brake&&!window.ARC)need.push("arc.js?v=204");if(STG&&STG.k===3&&!window.ARC)need.push("arc.js?v=204");
   const ld=i=>{if(i>=need.length){setTimeout(go,30);return}const sc=document.createElement("script");sc.src=need[i];sc.onload=()=>ld(i+1);sc.onerror=()=>{if(/nat/.test(need[i])||(/arc/.test(need[i])&&!STG))ld(i+1);else $("rv-lt").textContent="Δεν φορτώθηκε το άρμα. Έλεγξε τη σύνδεσή σου."};document.head.appendChild(sc)};ld(0);
   return G;
 }

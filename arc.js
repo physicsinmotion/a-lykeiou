@@ -33,6 +33,10 @@ function make(G3){
  const COATS=[hx("#9a5a3c"),hx("#8a4a30")],DARK=hx("#1c1410");
  function mkHorse(ci){const g=new Geo();for(let k=0;k<NT;k++){const t=order[k],col=TMT[t]===0?COATS[ci]:DARK;for(let c=0;c<3;c++){g.p.push(0,0,0);g.n.push(0,1,0);g.c.push(col[0],col[1],col[2]);g.k.push(2);g.t.push(0,0);g.i.push(k*3+c)}}return{g,fi:-1,id:"hz"+ci}}
  const HZ=[mkHorse(0),mkHorse(1)];
+ /* άλογο που διασχίζει τον δρόμο (ζώο στη βόλτα): ίδια ψημένα καρέ, δικό του ζευγάρι γεωμετριών */
+ const AH=[mkHorse(0),mkHorse(1)];AH.forEach((h,i)=>{h.id="ah"+i});const az={phi:0};
+ function animalItems(ci,pose,dt){const h=AH[(ci|0)&1];az.phi=(az.phi+(dt||.016)*1.1)%1;const f=Math.floor(az.phi*HD.n)%HD.n;setFrame(h,RUN,f,f);
+  return[{id:h.id,g:h.g,dirty:true,x:pose.x,y:0,z:pose.z,h:pose.h}]}
  function setFrame(h,F2,f,key){if(h.fi===key)return false;h.fi=key;const g=h.g,p=g.p,n=g.n;
   for(let k=0;k<NT;k++){const t=order[k];for(let c=0;c<3;c++){const v=TRI[t*3+c],a=(f*NV+v)*3,o=k*9+c*3;p[o]=F2[a]*K;p[o+1]=F2[a+1]*K;p[o+2]=F2[a+2]*K}
    const o=k*9,ux=p[o+3]-p[o],uy=p[o+4]-p[o+1],uz=p[o+5]-p[o+2],vx=p[o+6]-p[o],vy=p[o+7]-p[o+1],vz=p[o+8]-p[o+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
@@ -52,5 +56,5 @@ function make(G3){
   HZ.forEach((h,i)=>{const run=u>=.3,cyc=st.phi+(i?.3:0),nf=run?HD.n:HD.ni,f=Math.floor(((run?cyc:cyc*.25)%1+1)%1*nf),d=setFrame(h,run?RUN:IDL,f,(run?0:1000)+f)||st.first;
    items.push(Object.assign({id:h.id,g:h.g,dirty:d,lx:.25,ly:0,lz:i?.5:-.5},base))});
   st.first=false;return items}
- return{items,reset(){st.first=true;st.phi=0;st.ang=0;HZ.forEach(h=>h.fi=-1)}}}
+ return{items,animalItems,reset(){st.first=true;st.phi=0;st.ang=0;HZ.forEach(h=>h.fi=-1)}}}
 return{make,AX,OX}})();
