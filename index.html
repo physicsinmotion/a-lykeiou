@@ -580,7 +580,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v313";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v314";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -3522,7 +3522,7 @@ function hostScreen(msg){try{qeSync()}catch(e){}rstop();document.body.classList.
  <label>Δυσκολία</label><div class="hch" id="hd"><button data-v="1">⭐ Εύκολες</button><button data-v="2">⭐⭐ Μέτριες</button><button data-v="3">⭐⭐⭐ Δύσκολες</button></div>
  <label>Τύπος</label><div class="hch" id="ht"><button data-v="tf">Σωστό/Λάθος</button><button data-v="mc">Πολλαπλής επιλογής</button></div>
  <label>Πηγή</label><div class="hch" id="hsr"><button data-v="all">Όλες</button><button data-v="tr">🏦 Τράπεζα Θεμάτων</button><button data-v="sch">📘 Σχολικό</button></div>
- ${hRole()==="admin"?`<button class="btn ghost" id="hnewq" style="margin:0 0 8px">➕ Νέα ερώτηση (με γραφική)</button>`:""}<input id="hqs" placeholder="🔎 Αναζήτηση (π.χ. μετατόπιση, βάρος, έργο)" autocomplete="off" value="${esc(H.q)}">
+ ${hRole()==="admin"?`<button class="btn ghost" id="hnewq" style="margin:0 0 8px">➕ Νέα ερώτηση</button>`:""}<input id="hqs" placeholder="🔎 Αναζήτηση (π.χ. μετατόπιση, βάρος, έργο)" autocomplete="off" value="${esc(H.q)}">
  <div class="hsum"><span id="hcnt"></span><span style="display:flex;gap:6px"><button class="btn ghost" id="hmx" style="width:auto;padding:6px 10px;margin:0">⚖️ Μείγμα 10</button> <button class="btn ghost" id="hrnd" style="width:auto;padding:6px 10px;margin:0">🎲 Τυχαίες</button> <button class="btn ghost" id="hclr" style="width:auto;padding:6px 10px;margin:0">Καθαρισμός</button></span></div>
  <div id="hl"></div>
  <div class="hbar"><div class="hsum"><span style="display:flex;align-items:center;gap:6px">⏱ <select id="htl" style="width:auto;margin:0;padding:6px 8px">${[10,15,20,30,45,60].map(v=>`<option value="${v}"${v===H.tl?" selected":""}>${v}″ / ερώτηση</option>`).join("")}</select></span><span class="hch" style="margin:0"><button id="hmix" class="${H.mix?"on":""}">🔀 Ανακάτεμα σειράς</button></span></div>
