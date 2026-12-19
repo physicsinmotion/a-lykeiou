@@ -580,7 +580,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v312";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v313";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -1008,6 +1008,12 @@ const qeBind=(root,cb)=>{if(!root)return;root.querySelectorAll(".qeb").forEach(b
 const qeStars=(v,mx)=>`<div class="qst" data-v="${v}" style="font-size:32px;line-height:1;margin:2px 0 8px;letter-spacing:8px">${Array.from({length:mx},(_,i)=>`<span data-s="${i+1}" style="cursor:pointer;color:${i<v?"#ffc857":"#5b6585"}">★</span>`).join("")}</div>`;
 const qeStarBind=root=>{const w=root.querySelector(".qst");if(!w)return;w.querySelectorAll("[data-s]").forEach(s=>s.onclick=()=>{const v=+s.dataset.s;w.dataset.v=v;w.querySelectorAll("[data-s]").forEach(x=>x.style.color=+x.dataset.s<=v?"#ffc857":"#5b6585")})};
 const qeRef=async()=>{const r=await lrpc("qedit_get",{p_app:APPL});if(Array.isArray(r)){st.set("qe:v",r);qeApply(r)}};
+function hNewQ(done,sl){const o=document.createElement("div");o.className="hcf";
+ const subs=l=>{const m={};l.qs.forEach(q=>{if(!q.num&&q.sub)m[q.sub]=1});return Object.keys(m)};
+ o.innerHTML=`<div class="hcc" style="text-align:left;width:min(94vw,420px)"><h3 style="margin:0 0 8px">➕ Νέα ερώτηση</h3><label>Κεφάλαιο</label><select id="nql">${LEVELS.map((l,i)=>`<option value="${i}">${esc(l.title||l.id)}</option>`).join("")}</select><div id="nqsw"><label>Υποκαρτέλα</label><select id="nqs"></select></div><button class="btn primary" id="nqg">Συνέχεια</button><button class="btn ghost" id="nqx">Άκυρο</button></div>`;document.body.appendChild(o);
+ const fill=()=>{const l=LEVELS[+o.querySelector("#nql").value],k=subs(l);o.querySelector("#nqsw").style.display=k.length?"":"none";o.querySelector("#nqs").innerHTML=k.map(x=>`<option value="${esc(x)}">${esc(sl?sl(l.id,x):x)}</option>`).join("")};
+ o.querySelector("#nql").onchange=fill;fill();o.querySelector("#nqx").onclick=()=>o.remove();
+ o.querySelector("#nqg").onclick=()=>{const l=LEVELS[+o.querySelector("#nql").value],sub=subs(l).length?o.querySelector("#nqs").value:"";o.remove();qeNew(l,sub,2,done)}}
 function qgOpen(init,onMsg){const f=document.createElement("iframe");f.src="qg.html";f.title="Νέα ερώτηση";f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483000;background:#0f1830";
  const close=()=>{removeEventListener("message",h);f.remove()};
  const h=e=>{if(e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data||{};if(d.qgReady){f.contentWindow.postMessage(Object.assign({qgInit:1},init),location.origin);return}onMsg(d,close)};
@@ -3516,7 +3522,7 @@ function hostScreen(msg){try{qeSync()}catch(e){}rstop();document.body.classList.
  <label>Δυσκολία</label><div class="hch" id="hd"><button data-v="1">⭐ Εύκολες</button><button data-v="2">⭐⭐ Μέτριες</button><button data-v="3">⭐⭐⭐ Δύσκολες</button></div>
  <label>Τύπος</label><div class="hch" id="ht"><button data-v="tf">Σωστό/Λάθος</button><button data-v="mc">Πολλαπλής επιλογής</button></div>
  <label>Πηγή</label><div class="hch" id="hsr"><button data-v="all">Όλες</button><button data-v="tr">🏦 Τράπεζα Θεμάτων</button><button data-v="sch">📘 Σχολικό</button></div>
- <input id="hqs" placeholder="🔎 Αναζήτηση (π.χ. μετατόπιση, βάρος, έργο)" autocomplete="off" value="${esc(H.q)}">
+ ${hRole()==="admin"?`<button class="btn ghost" id="hnewq" style="margin:0 0 8px">➕ Νέα ερώτηση (με γραφική)</button>`:""}<input id="hqs" placeholder="🔎 Αναζήτηση (π.χ. μετατόπιση, βάρος, έργο)" autocomplete="off" value="${esc(H.q)}">
  <div class="hsum"><span id="hcnt"></span><span style="display:flex;gap:6px"><button class="btn ghost" id="hmx" style="width:auto;padding:6px 10px;margin:0">⚖️ Μείγμα 10</button> <button class="btn ghost" id="hrnd" style="width:auto;padding:6px 10px;margin:0">🎲 Τυχαίες</button> <button class="btn ghost" id="hclr" style="width:auto;padding:6px 10px;margin:0">Καθαρισμός</button></span></div>
  <div id="hl"></div>
  <div class="hbar"><div class="hsum"><span style="display:flex;align-items:center;gap:6px">⏱ <select id="htl" style="width:auto;margin:0;padding:6px 8px">${[10,15,20,30,45,60].map(v=>`<option value="${v}"${v===H.tl?" selected":""}>${v}″ / ερώτηση</option>`).join("")}</select></span><span class="hch" style="margin:0"><button id="hmix" class="${H.mix?"on":""}">🔀 Ανακάτεμα σειράς</button></span></div>
@@ -3544,6 +3550,7 @@ function hostScreen(msg){try{qeSync()}catch(e){}rstop();document.body.classList.
  renderSubs();
  $$("hmx").onclick=()=>{const P=pool().filter(q=>H.sel.indexOf(hq(q))<0),by=d=>shuffle(P.filter(q=>(+q.diff||2)===d)),want=[[1,3],[2,4],[3,3]],room=HMAX-H.sel.length;let add=[];want.forEach(([d,n])=>add.push(...by(d).slice(0,n)));if(add.length<10)add.push(...shuffle(P.filter(q=>add.indexOf(q)<0)).slice(0,10-add.length));add.slice(0,Math.min(10,room)).forEach(q=>H.sel.push(hq(q)));draw()};
  $$("hqs").oninput=e=>{H.q=e.target.value;lim=120;draw()};
+ if($$("hnewq"))$$("hnewq").onclick=()=>hNewQ(draw,typeof subLab==="function"?subLab:null);
  $$("hrnd").onclick=()=>{const P=pool().map(hq).filter(id=>H.sel.indexOf(id)<0),n=Math.min(HMAX-H.sel.length,P.length,H.sel.length?5:10);shuffle(P).slice(0,n).forEach(id=>H.sel.push(id));draw()};
  $$("hclr").onclick=()=>{H.sel=[];draw()};
  $$("htl").onchange=e=>{H.tl=+e.target.value;hsSave(H)};$$("hmix").onclick=e=>{H.mix=!H.mix;e.target.classList.toggle("on",H.mix);hsSave(H)};
