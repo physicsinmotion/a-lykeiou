@@ -384,6 +384,13 @@ function buildWorld(T,G){
       const q=(uu,vv)=>[P[0]+Nr[0]*uu+T0[0]*vv,.02,P[1]+Nr[1]*uu+T0[1]*vv],o=g.p.length/3;[q(u,v-.4),q(u+1,v-.4),q(u+1,v+.4),q(u,v+.4)].forEach(p=>g.v(p,[0,1,0],c,20.3,[0,0]));g.i.push(o,o+2,o+1,o,o+3,o+2)}
     [-1,1].forEach(sd=>G.box(g,P[0]+Nr[0]*sd*(W+1.8),3.6,P[1]+Nr[1]*sd*(W+1.8),.8,7.2,.8,[.85,.86,.9],20));
     for(let a=0;a<18;a++)G.box(g,P[0]+Nr[0]*(-W-1.2+a*(2*W+2.4)/17),7.4,P[1]+Nr[1]*(-W-1.2+a*(2*W+2.4)/17),(2*W+2.4)/17+.02,1.6,.5,a%2?[.95,.95,.95]:[.86,.12,.18],20);
+    /* γιρλάντες με σημαιάκια και φωτεινοί στύλοι (στυλ γιορτής) */
+    if(!T.brake&&!T.vil){const BC=[[.95,.3,.35],[.98,.82,.25],[.3,.85,.9],[.96,.96,.96]],bunt=(i,hh)=>{const j=((i%N)+N)%N,Pb=pts[j],Nb=nrm[j],Tb=tan[j],xs=W+1.8,K=16,nz=[Tb[0],0,Tb[1]];
+        [-1,1].forEach(sd=>G.cyl(g,[Pb[0]+Nb[0]*sd*xs,0,Pb[1]+Nb[1]*sd*xs],[Pb[0]+Nb[0]*sd*xs,hh,Pb[1]+Nb[1]*sd*xs],.14,.2,[.55,.95,1],20,6));
+        const sg=x=>hh-.5-Math.sin(Math.PI*(x+xs)/(2*xs))*1.1;
+        for(let a=0;a<K;a++){const u0=-xs+2*xs*a/K,u1=-xs+2*xs*(a+1)/K,um=(u0+u1)/2,A0=[Pb[0]+Nb[0]*u0,sg(u0),Pb[1]+Nb[1]*u0],A1=[Pb[0]+Nb[0]*u1,sg(u1),Pb[1]+Nb[1]*u1],A2=[Pb[0]+Nb[0]*um,sg(um)-.75,Pb[1]+Nb[1]*um];G.quad(g,A0,A1,A2,A2,nz,BC[a%4],20)}};
+      bunt(5,7.6);
+      for(let i=70;i<N-25;i+=95){if(i>=tun[0]-12&&i<=tun[1]+12)continue;if(T.inZ&&T.inZ(i,8))continue;const a0=Math.atan2(tan[i%N][1],tan[i%N][0]),a1=Math.atan2(tan[(i+4)%N][1],tan[(i+4)%N][0]);let da=Math.abs(a1-a0);if(da>Math.PI)da=2*Math.PI-da;if(da<.04)bunt(i,6.6)}}
     /* εξέδρα θεατών */
     const base=[P[0]+Nr[0]*(W+16)+T0[0]*18,P[1]+Nr[1]*(W+16)+T0[1]*18];
     for(let row=0;row<4;row++)for(let k=0;k<26;k++){const t=-22+k*1.6,c=[.2+R()*.8,.2+R()*.8,.2+R()*.8];
@@ -1006,7 +1013,7 @@ function start(opts){
   const loadBest=()=>{try{best=JSON.parse(localStorage.getItem(bkey())||"null")}catch(e){best=null}bestT=best&&best.t||0;lblB();drv.ghost=best&&best.rec&&best.rec.length?{x:best.rec[0][0],y:0,z:best.rec[0][1],h:best.rec[0][2]}:null};
   const STG=opts.stage||null,BRK=!!T.brake&&!STG;if(T.brake)root.classList.add("brk");if(STG)root.classList.add("stg");
   const wxOK=w=>T.brake||XPv>=WXU[w]||opts.wxAll;
-  {const td=$("rv-td"),r0=Math.random(),ti=r0<.45?0:r0<.78?1:2;if(td)td.className=ti===0?"":ti===1?"g":"c";const L=ti===0?[.45,.8,.4]:ti===1?[.82,.36,.44]:[.2,.9,.15],m=Math.hypot(L[0],L[1],L[2]);drv.ls=L.map(v=>v/m);drv.sha=ti===0?.46:ti===1?.52:.16;drv.sh=true;drv.tod=ti}
+  {const td=$("rv-td"),r0=Math.random(),ti=r0<.45?0:r0<.78?1:2;if(td)td.className=ti===0?"":ti===1?"g":"c";const L=ti===0?[.45,.8,.4]:ti===1?[.86,.2,.45]:[.2,.9,.15],m=Math.hypot(L[0],L[1],L[2]);drv.ls=L.map(v=>v/m);drv.sha=ti===0?.46:ti===1?.52:.16;drv.sh=true;drv.tod=ti;drv.ss=ti===1}
   const setWx=w=>{wx=w;s.wet=w==="r"?1:0;const e=$("rv-wx");e.className=w==="d"?"":w;$("rv-rn").className=w==="r"?"on":"";medals();loadBest();try{localStorage.setItem("pim_ride_wx",w)}catch(_){}};
   const cpNow=()=>carPerf(RK,wx==="r");
 
