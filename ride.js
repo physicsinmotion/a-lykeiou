@@ -14,7 +14,45 @@ function spline(c){const n=c.length,raw=[];for(let i=0;i<n;i++){const p0=c[(i+n-
 function geom(pts,L){const tan=pts.map((p,i)=>{const q=pts[(i+1)%N],o=pts[(i+N-1)%N],dx=q[0]-o[0],dz=q[1]-o[1],m=Math.hypot(dx,dz);return[dx/m,dz/m]}),SP=L/N,K=8;
   const curv=tan.map((t,i)=>{const u=tan[(i+K)%N];return wrapPi(Math.atan2(u[0],u[1])-Math.atan2(t[0],t[1]))/(K*SP)});return{tan,SP,curv}}
 /* τυχαία πίστα από seed: αστεροειδής βρόχος, έλεγχος ελάχιστης ακτίνας στροφής και αυτοτομών */
-function genControl(seed){const R=rnd(seed*7919+13);
+/* v324: πίστες με χαρακτήρα ανά περιβάλλον (0 δάσος, 1 έρημος, 2 χιόνι, 3 πόλη): στριφτή / μεγάλες ευθείες με φουρκέτες / ρέουσες καμπύλες / οικοδομικά τετράγωνα με στροφές 90° */
+function fitCtl(c){const sp0=spline(c);const k=clamp(1280/sp0.L,.7,2.4),c2=c.map(p=>[p[0]*k,p[1]*k]),sp=spline(c2),g=geom(sp.pts,sp.L);
+  let mx=0;for(let i=0;i<N;i++)mx=Math.max(mx,Math.abs(g.curv[i]));if(mx>1/12.5)return null;
+  for(let i=0;i<N;i+=5)for(let j=i+90;j<N-90+i&&j<N;j+=5){if(Math.hypot(sp.pts[i][0]-sp.pts[j][0],sp.pts[i][1]-sp.pts[j][1])<2*W+14)return null}
+  return c2}
+function ctlCity(R){const GW=4,GH=3,cells=new Set(),key=(x,y)=>x+","+y,nb=[[1,0],[-1,0],[0,1],[0,-1]];
+  cells.add(key(1+Math.floor(R()*2),1));const want=6+Math.floor(R()*4);let guard=0;
+  while(cells.size<want&&guard++<200){const arr=[...cells],b=arr[Math.floor(R()*arr.length)].split(",").map(Number),d=nb[Math.floor(R()*4)],x=b[0]+d[0],y=b[1]+d[1];if(x>=0&&x<GW&&y>=0&&y<GH)cells.add(key(x,y))}
+  const has=(x,y)=>cells.has(key(x,y)),E=new Map();let ne=0;
+  for(const s of cells){const[x,y]=s.split(",").map(Number);
+    if(!has(x,y-1)){E.set(x+","+y,[x+1,y]);ne++}
+    if(!has(x+1,y)){E.set((x+1)+","+y,[x+1,y+1]);ne++}
+    if(!has(x,y+1)){E.set((x+1)+","+(y+1),[x,y+1]);ne++}
+    if(!has(x-1,y)){E.set(x+","+(y+1),[x,y]);ne++}}
+  /* κάθε κορυφή πρέπει να έχει μία μόνο έξοδο (αλλιώς πινακίδα με «χιαστί» ή τρύπα) */
+  if(E.size!==ne)return null;
+  const start=E.keys().next().value,loop=[start];let cur=start,n=0;
+  while(n++<200){const nx=E.get(cur);if(!nx)return null;const k=nx[0]+","+nx[1];if(k===start)break;loop.push(k);cur=k}
+  if(loop.length!==ne)return null;
+  const S=135+R()*35,P=loop.map(k=>k.split(",").map(Number)),V=[];
+  for(let i=0;i<P.length;i++){const a=P[(i+P.length-1)%P.length],b=P[i],c3=P[(i+1)%P.length],d1=[Math.sign(b[0]-a[0]),Math.sign(b[1]-a[1])],d2=[Math.sign(c3[0]-b[0]),Math.sign(c3[1]-b[1])];
+    if(d1[0]===d2[0]&&d1[1]===d2[1])continue;
+    const o=.34*S,q=[(b[0]-d1[0]*.32)*S,(b[1]-d1[1]*.32)*S],r=[(b[0]+d2[0]*.32)*S,(b[1]+d2[1]*.32)*S];V.push(q,[b[0]*S+(d2[0]-d1[0])*-o*.0,b[1]*S],r)}
+  /* κορυφές: δύο σημεία πριν/μετά τη γωνία, χωρίς το ίδιο το σημείο (στρογγυλεύει σε στροφή ~90°) */
+  const out=[];for(let i=0;i<V.length;i+=3){out.push(V[i],V[i+2])}
+  const cx=out.reduce((s,p)=>s+p[0],0)/out.length,cz=out.reduce((s,p)=>s+p[1],0)/out.length,rot=R()<.5?0:Math.PI/2*0;
+  return out.map(p=>[p[0]-cx,p[1]-cz])}
+function ctlDesert(R){const n=14,sx=1.9+R()*.8,p=2.6+R()*.8,c=[],ph=R()*6.28,amp=22+R()*18;
+  for(let i=0;i<n;i++){const t=i/n*Math.PI*2,ct=Math.cos(t),st=Math.sin(t);let x=Math.sign(ct)*Math.pow(Math.abs(ct),2/p)*100*sx,z=Math.sign(st)*Math.pow(Math.abs(st),2/p)*78;
+    if(Math.abs(st)>.7)z+=Math.sin(x*.022+ph)*amp*Math.sign(st);  /* σικάνες στις ευθείες */
+    c.push([x,z])}
+  const rot=R()*6.28;return c.map(q=>[q[0]*Math.cos(rot)-q[1]*Math.sin(rot),q[0]*Math.sin(rot)+q[1]*Math.cos(rot)])}
+function ctlSnow(R){const n=18,k=3+Math.floor(R()*2),ph=R()*6.28,ph2=R()*6.28,sx=1.2+R()*.5,c=[],base=105+R()*25,a1=.28+R()*.14,a2=.1+R()*.1;
+  for(let i=0;i<n;i++){const t=i/n*Math.PI*2,r=base*(1+a1*Math.sin(k*t+ph)+a2*Math.sin(2*t+ph2));c.push([Math.cos(t)*r*sx,Math.sin(t)*r])}
+  return c}
+function genControl(seed){const st=typeof seed==="number"?Math.abs(seed|0)%4:0;
+  if(st){const R=rnd(seed*104729+7);for(let at=0;at<60;at++){const c=st===3?ctlCity(R):st===1?ctlDesert(R):ctlSnow(R);if(!c)continue;const f=fitCtl(c);if(f)return f}}
+  return genControlBase(seed)}
+function genControlBase(seed){const R=rnd(seed*7919+13);
   for(let at=0;at<150;at++){const n=8+Math.floor(R()*5),sx=1+R()*.55,rot=R()*6.28,base=95+R()*40,c=[];let prev=base;
     for(let i=0;i<n;i++){const a=(i+(R()-.5)*.55)/n*Math.PI*2,rr=clamp(prev+(R()-.5)*125,50,185);prev=rr*.5+base*.5+(R()-.5)*20;const x=Math.cos(a)*rr*sx,z=Math.sin(a)*rr;c.push([x*Math.cos(rot)-z*Math.sin(rot),x*Math.sin(rot)+z*Math.cos(rot)])}
     let sp=spline(c);const k=clamp(1280/sp.L,.7,2.4);const c2=c.map(p=>[p[0]*k,p[1]*k]);sp=spline(c2);const g=geom(sp.pts,sp.L);
