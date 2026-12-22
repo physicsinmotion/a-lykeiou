@@ -17,6 +17,8 @@ button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0
 .bar{height:9px;background:#0c1228;border-radius:9px;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--acc);transition:width .5s}
 .big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.gain{color:var(--gold);font-weight:700}
 footer{font-size:12px;color:var(--mute);margin-top:12px}footer a{color:var(--mute)}
+
+.emb,.emb body{height:100%;background:radial-gradient(110% 80% at 50% 0%,#33457f,#141d3c 60%,#0c1228)}.emb body{padding:0;overflow:hidden}.emb h1,.emb p,.emb .row,.emb footer,.emb #paint,.emb .wrap>.box:not(#view){display:none!important}.emb main{max-width:none;height:100%}.emb .wrap{display:block;height:100%}.emb #view{height:100%;background:none;border-radius:0}
 </style></head><body><main>
 <h1>🔧 Βελτιώσεις οχήματος</h1><p class="sub">Δοκιμαστική κάρτα. Ταχύτητες και XP είναι παραδείγματα, όχι τελικοί αριθμοί.</p>
 <div class="row" id="veh"></div><div class="row" id="stg"></div>
@@ -64,6 +66,8 @@ if(ty){$("v").textContent=m(ty.d);const df=m(ty.d)-m(.9);$("gain").textContent=s
 if(APP){const b=$("eq"),on=isOn();b.hidden=false;b.textContent=S[k][0]==="Turbo"?(on?"✓ Τοποθετημένο (πάτα για αφαίρεση)":"Τοποθέτηση turbo"):on?"✓ Τοποθετημένο":"Τοποθέτηση";b.setAttribute("aria-pressed",on);$("now").textContent=nowTxt()}
 $("phys").innerHTML=ty?"Φυσική: d = u²/(2μg). Ενδεικτικές τιμές:<br>στεγνό: μ = "+String(ty.d).replace(".",",")+" ("+m(ty.d)+" m)<br>βρεγμένο: μ = "+String(ty.w).replace(".",",")+" ("+m(ty.w)+" m)":n===null?"Φυσική: περισσότερη δύναμη F, άρα μεγαλύτερη επιτάχυνση a = ΣF/m.":"Φυσική: η αντίσταση του αέρα μεγαλώνει με το u², άρα η ισχύς που χρειάζεται μεγαλώνει περίπου με το u³."}
 $("eq").onclick=()=>{const s=S[k];if(s[5])EQ.ty=s[1];else if(s[0]==="Turbo")EQ.turbo=!EQ.turbo;else EQ.e=k;try{localStorage.setItem(Q.get("k"),JSON.stringify(EQ))}catch(e){}ui()};
+const EMB=Q.has("embed"),pick=p=>{const i=S.findIndex(x=>x[1]===p);if(i>=0){k=i;ui();show()}};
+if(EMB){document.documentElement.classList.add("emb");const i=S.findIndex(x=>x[1]===Q.get("p"));if(i>=0)k=i;addEventListener("message",e=>{if(e.origin===location.origin&&e.data&&e.data.upPart)pick(e.data.upPart)})}
 ui();
 try{
 const T=await import("three"),{GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js"),{RoomEnvironment}=await import("three/addons/environments/RoomEnvironment.js"),{OrbitControls}=await import("three/addons/controls/OrbitControls.js");
