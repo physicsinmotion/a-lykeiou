@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PiM Βελτιώσεις κινητήρα</title>
+<meta name="claude:search" content="Δοκιμαστική κάρτα αναβάθμισης οχήματος σε παιχνίδι οδήγησης με φυσική. Διαλέγεις όχημα και στάδιο κινητήρα και γυρίζεις τον κινητήρα σε 3D. Σκούρα κάρτα γκαράζ με μπάρες ταχύτητας.">
+<style>
+:root{--bg:#0f1730;--card:#1a2547;--ink:#eef2ff;--mute:#a9b6dc;--acc:#19e6c1;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:12px}
+main{max-width:860px;margin:0 auto}h1{font-size:20px;margin:4px 0}p.sub{margin:0 0 10px;color:var(--mute);font-size:13px}
+button{font:700 14px system-ui;border:1px solid #3b4a7c;border-radius:999px;background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#06231d}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}@media(max-width:640px){.wrap{grid-template-columns:1fr}}
+.box{background:var(--card);border-radius:16px;padding:12px}
+#view{position:relative;height:340px;padding:0;overflow:hidden;touch-action:none}#view canvas{display:block}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);padding:20px;pointer-events:none}
+#paint{position:absolute;right:8px;bottom:8px;font-size:12px;padding:6px 10px}
+.bar{height:9px;background:#0c1228;border-radius:9px;overflow:hidden;margin:4px 0 12px}.bar i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.gain{color:var(--gold);font-weight:700}
+footer{font-size:12px;color:var(--mute);margin-top:12px}footer a{color:var(--mute)}
+</style></head><body><main>
+<h1>🔧 Βελτιώσεις οχήματος</h1><p class="sub">Δοκιμαστική κάρτα. Ταχύτητες και XP είναι παραδείγματα, όχι τελικοί αριθμοί.</p>
+<div class="row" id="veh"></div><div class="row" id="stg"></div>
+<div class="wrap"><div class="box" id="view"><div id="msg">Φορτώνει…</div><button id="paint" aria-pressed="true">🎨 Χρώματα παιχνιδιού</button></div>
+<div class="box"><b id="name"></b><p class="sub" id="desc"></p><div id="lab">Τελική ταχύτητα</div><div class="big"><span id="v"></span> <small id="unit">km/h</small></div><div class="gain" id="gain"></div><div class="bar"><i id="bar"></i></div><div>Ξεκλείδωμα: <b id="xp"></b></div><button id="eq" hidden style="width:100%;margin-top:6px"></button><p class="sub" id="now" style="margin:8px 0 0"></p><p class="sub" id="phys" style="margin-top:12px"></p></div></div>
+<footer>3D μοντέλα (άδεια <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, απλοποιημένα και ξαναβαμμένα):<br>
+<a href="https://sketchfab.com/3d-models/low-poly-car-engine-7bd4187a0ec7478eb60ceff5813005d0">LOW POLY CAR ENGINE</a> από gamers_universe ·
+<a href="https://sketchfab.com/3d-models/car-engine-19-mb-c2b05e337d474a80a1d305cdaae8fb70">car_engine_19_mb</a> από teacherap123 ·
+<a href="https://sketchfab.com/3d-models/f6-boxer-engine-5700259eeb494b8f8a0b8f63486c59cc">F6 Boxer Engine</a> από Scuderia Morello ·
+<a href="https://sketchfab.com/3d-models/nelson-racing-engine-c-a928fe963a9e43c09e92b37daf400295">Nelson Racing Engine C</a> από Rudy ·
+<a href="https://sketchfab.com/3d-models/low-poly-car-mode-engine-1c0bcdb9d5ed42c1a154f1197c7cefbc">Low Poly Car- Mode Engine</a> από Aditya Graphical ·
+<a href="https://sketchfab.com/3d-models/car-wheel-with-brake-disc-low-poly-5b9bb83857674cd5a866f35fbf7fe8d4">Car wheel with brake disc</a> από Márcio Meireles ·
+<a href="https://sketchfab.com/3d-models/free-all-terrain-wheel-sdc-9f55ab4b4e36455baae46c7edd9297e5">All terrain wheel SDC</a> από SDC PERFORMANCE ·
+<a href="https://sketchfab.com/3d-models/semi-slick-racing-tire-1f2ba59e13cf427d80c7314da81e2b06">Semi Slick Racing Tire</a> από FreddieSign<br>Το slick λάστιχο είναι δικό μας μοντέλο. Με δύο δάχτυλα κάνεις ζουμ.</footer>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i);
+const V={"Τρακτέρ":[60,70,80,90],"Σεντάν":[130,150,170,190],"Φόρμουλα":[240,260,280,300]};
+const S=[["1","low","Βασικός κινητήρας","Απλός κινητήρας, όπως βγαίνει το όχημα από το γκαράζ.",0],
+["2","e19","4κύλινδρος με turbo","Περισσότερος αέρας στους κυλίνδρους, άρα καίγεται περισσότερο καύσιμο.",500],
+["3","f6","Boxer 6κύλινδρος","Τα έμβολα κινούνται οριζόντια, αντικριστά. Χαμηλό κέντρο βάρους.",1500],
+["4","nel","Αγωνιστικός V8 διπλού turbo","Οκτώ κύλινδροι και δύο turbo: η μεγαλύτερη ισχύς.",4000],
+["Turbo","blow","Υπερσυμπιεστής","Ξεχωριστό εξάρτημα: πιο γρήγορη επιτάχυνση.",2000],
+["Δρόμου","road","Λάστιχο δρόμου","Αυλάκια που διώχνουν το νερό. Καλό παντού, πρώτο πουθενά.",0,{d:.9,w:.6}],
+["Χωμάτινο","off","Χωμάτινο λάστιχο","Βαθύ πέλμα που γαντζώνει στο χώμα, έξω από την άσφαλτο.",1000,{d:.8,w:.55}],
+["Βροχής","wet","Λάστιχο βροχής","Τα κανάλια στο πέλμα αδειάζουν το νερό κάτω από τη ρόδα.",1500,{d:.85,w:.8}],
+["Slick","slick","Αγωνιστικό λάστιχο (slick)","Λείο πέλμα: όλο το λάστιχο ακουμπά στον δρόμο. Οι μικρές τρύπες δείχνουν πόσο έχει φθαρεί.",2500,{d:1.3,w:.3}]];
+const Q=new URLSearchParams(location.search),APP=Q.has("k");let EQ={e:0,turbo:false,ty:"road"};
+if(APP){try{Object.assign(EQ,JSON.parse(localStorage.getItem(Q.get("k"))||"{}"))}catch(e){}
+const t=(Q.get("t")||"").split(",").map(Number);for(const n in V)delete V[n];V[Q.get("v")||"Όχημα"]=t;
+document.querySelector("p.sub").textContent="Διάλεξε και πάτα «Τοποθέτηση». Δοκιμαστικό: όλα ξεκλείδωτα. Ισχύει στην επόμενη βόλτα."}
+const isOn=()=>{const s=S[k];return s[5]?EQ.ty===s[1]:s[0]==="Turbo"?EQ.turbo:EQ.e===k};
+const nowTxt=()=>"Τώρα: στάδιο "+(EQ.e+1)+(EQ.turbo?" · turbo":"")+" · λάστιχα "+S.find(x=>x[1]===EQ.ty)[0].toLowerCase();
+let veh=Object.keys(V)[0],k=APP?EQ.e:0,paint=true,show=()=>{};
+function chips(el,list,on,fn){el.innerHTML="";list.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-pressed",i===on);b.onclick=()=>fn(i);el.append(b)})}
+function ui(){const s=S[k],t=V[veh],n=k<4?k:null;
+if(APP)$("veh").hidden=true;else chips($("veh"),Object.keys(V),Object.keys(V).indexOf(veh),i=>{veh=Object.keys(V)[i];ui()});
+chips($("stg"),S.map(x=>x[0]==="Turbo"?"💨 Turbo":x[5]?"🛞 "+x[0]:"Στάδιο "+x[0]),k,i=>{k=i;ui();show()});
+$("name").textContent=s[2];$("desc").textContent=s[3];
+$("v").textContent=n===null?t[0]:t[n];$("gain").textContent=n===null?"+ πιο γρήγορη επιτάχυνση":n?"+"+(t[n]-t[n-1])+" km/h από το στάδιο "+n:"αρχικό";
+$("bar").style.width=(n===null?t[0]:t[n])/300*100+"%";$("xp").textContent=s[4]?s[4]+" XP":"από την αρχή";
+const ty=s[5],m=x=>Math.round(771.6/(2*9.81*x));$("lab").textContent=ty?"Φρενάρισμα από 100 km/h σε στεγνό":"Τελική ταχύτητα";$("unit").textContent=ty?"m":"km/h";
+if(ty){$("v").textContent=m(ty.d);const df=m(ty.d)-m(.9);$("gain").textContent=s[1]==="road"?"αρχικό":df<0?-df+" m λιγότερα από λάστιχο δρόμου":df+" m περισσότερα από λάστιχο δρόμου";$("bar").style.width=m(ty.d)/131*100+"%"}
+if(APP){const b=$("eq"),on=isOn();b.hidden=false;b.textContent=S[k][0]==="Turbo"?(on?"✓ Τοποθετημένο (πάτα για αφαίρεση)":"Τοποθέτηση turbo"):on?"✓ Τοποθετημένο":"Τοποθέτηση";b.setAttribute("aria-pressed",on);$("now").textContent=nowTxt()}
+$("phys").innerHTML=ty?"Φυσική: d = u²/(2μg). Ενδεικτικές τιμές:<br>στεγνό: μ = "+String(ty.d).replace(".",",")+" ("+m(ty.d)+" m)<br>βρεγμένο: μ = "+String(ty.w).replace(".",",")+" ("+m(ty.w)+" m)":n===null?"Φυσική: περισσότερη δύναμη F, άρα μεγαλύτερη επιτάχυνση a = ΣF/m.":"Φυσική: η αντίσταση του αέρα μεγαλώνει με το u², άρα η ισχύς που χρειάζεται μεγαλώνει περίπου με το u³."}
+$("eq").onclick=()=>{const s=S[k];if(s[5])EQ.ty=s[1];else if(s[0]==="Turbo")EQ.turbo=!EQ.turbo;else EQ.e=k;try{localStorage.setItem(Q.get("k"),JSON.stringify(EQ))}catch(e){}ui()};
+ui();
+try{
+const T=await import("three"),{GLTFLoader}=await import("three/addons/loaders/GLTFLoader.js"),{RoomEnvironment}=await import("three/addons/environments/RoomEnvironment.js"),{OrbitControls}=await import("three/addons/controls/OrbitControls.js");
+const el=$("view"),r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));el.prepend(r.domElement);
+const sc=new T.Scene();sc.environment=new T.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture;
+const d=new T.DirectionalLight(0xffffff,1.2);d.position.set(3,5,2);sc.add(d);
+const cam=new T.PerspectiveCamera(35,1,.01,50);cam.position.set(2.1,1.5,2.3);
+const oc=new OrbitControls(cam,r.domElement);oc.enablePan=false;oc.minDistance=1.6;oc.maxDistance=6;oc.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;
+const size=()=>{r.setSize(el.clientWidth,el.clientHeight);cam.aspect=el.clientWidth/el.clientHeight;cam.updateProjectionMatrix()};size();addEventListener("resize",size);
+const PAL=["#d9dee8","#e5484d","#4b5577","#ffc857","#19c6a1","#8b96b8"].map(c=>new T.MeshStandardMaterial({color:c,roughness:.55,metalness:.15,flatShading:true,side:T.DoubleSide}));
+const cache={},L=new GLTFLoader();let cur=null,want=null;
+const VC=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.15,flatShading:true,side:T.DoubleSide});
+/* ένα μόνο υλικό στο αρχείο: χρώμα ανά ξεχωριστό κομμάτι */
+/* δικό μας slick: λάστιχο, ζάντα, δισκόφρενο */
+const slickModel=()=>{const g=new T.Group(),M=(c,r,m,o)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,side:T.DoubleSide,...o}),
+rub=M("#23262e",.82,0),alu=M("#d9dee8",.28,.85),dk=M("#4b5577",.45,.6),steel=M("#9aa3b8",.35,.9),red=M("#e5484d",.4,.3),gold=M("#ffc857",.4,.3),blk=M("#0b0d12",.9,0);
+const add=(geo,mat,x=0,y=0,z=0,par=g)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m},flat=m=>{m.rotation.x=Math.PI/2;return m};
+const pr=[[.66,-.27],[.72,-.33],[.84,-.355],[.93,-.34],[.975,-.3],[.995,-.24],[1,-.12],[1,.12],[.995,.24],[.975,.3],[.93,.34],[.84,.355],[.72,.33],[.66,.27]].map(([r,y])=>new T.Vector2(r,y));
+flat(add(new T.LatheGeometry(pr,96),rub));
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2;[-.13,.13].forEach(z=>{const d=add(new T.CircleGeometry(.022,16),blk,Math.cos(a)*1.002,Math.sin(a)*1.002,z);d.lookAt(d.position.x*2,d.position.y*2,z)})}
+const cv=document.createElement("canvas");cv.width=cv.height=1024;const c=cv.getContext("2d");c.translate(512,512);
+c.strokeStyle="#ffc857";c.lineWidth=10;c.beginPath();c.arc(0,0,492,0,7);c.stroke();c.fillStyle="#fff";c.font="800 64px system-ui";c.textAlign="center";c.textBaseline="middle";
+[["PiM RACING",-Math.PI/2],["SLICK  μ 1,3",Math.PI/2]].forEach(([t,mid])=>{const R=440,w=[...t].map(ch=>c.measureText(ch).width),tot=w.reduce((a,b)=>a+b,0);let a=mid-tot/R/2;[...t].forEach((ch,i)=>{a+=w[i]/R/2;c.save();c.rotate(a+Math.PI/2);c.fillText(ch,0,-R);c.restore();a+=w[i]/R/2})});
+const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;const dec=new T.MeshStandardMaterial({map:tx,transparent:true,roughness:.7,polygonOffset:true,polygonOffsetFactor:-2});
+[1,-1].forEach(sd=>{const m=add(new T.RingGeometry(.74,.93,96),dec,0,0,sd*.359);if(sd<0)m.rotation.y=Math.PI;const uv=m.geometry.attributes.uv,P=m.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+P.getX(i)/1.86,.5+P.getY(i)/1.86)});
+flat(add(new T.CylinderGeometry(.66,.66,.54,64,1,true),dk));
+[.27,-.27].forEach(z=>{add(new T.TorusGeometry(.655,.028,16,96),alu,0,0,z);add(new T.TorusGeometry(.6,.012,10,96),steel,0,0,z*.9)});
+const sp=new T.Shape();sp.moveTo(-.07,.12);sp.lineTo(-.035,.34);sp.lineTo(-.12,.63);sp.lineTo(-.055,.64);sp.lineTo(0,.42);sp.lineTo(.055,.64);sp.lineTo(.12,.63);sp.lineTo(.035,.34);sp.lineTo(.07,.12);
+const spg=new T.ExtrudeGeometry(sp,{depth:.055,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:3});
+for(let i=0;i<5;i++)add(spg,alu,0,0,.17).rotation.z=i*Math.PI*2/5;
+flat(add(new T.CylinderGeometry(.17,.19,.12,48),alu,0,0,.2));flat(add(new T.CylinderGeometry(.075,.08,.05,32),gold,0,0,.285));
+for(let i=0;i<5;i++){const a=i*Math.PI*2/5+Math.PI/2+Math.PI/5;flat(add(new T.CylinderGeometry(.026,.026,.05,6),steel,Math.cos(a)*.125,Math.sin(a)*.125,.275))}
+flat(add(new T.CylinderGeometry(.5,.5,.045,64),steel,0,0,.02));flat(add(new T.CylinderGeometry(.22,.22,.09,48),dk,0,0,.05));
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r=i%2?.42:.34;add(new T.CircleGeometry(.02,12),blk,Math.cos(a)*r,Math.sin(a)*r,.044)}
+const cs=new T.Shape();cs.absarc(0,0,.54,-.5,.5,false);cs.absarc(0,0,.33,.5,-.5,true);add(new T.ExtrudeGeometry(cs,{depth:.09,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,curveSegments:24}),red,0,0,.035);
+const va=add(new T.CylinderGeometry(.018,.022,.11,12),blk,0,-.6,.27);va.rotation.x=1.1;
+g.rotation.y=.35;const w=new T.Group();w.add(g);w.scale.setScalar(.8);return w};
+const byPart=g=>{if(g.attributes.color)return;const n=g.attributes.position.count,ix=g.index.array,P=[...Array(n).keys()],f=i=>{while(P[i]!==i)i=P[i]=P[P[i]];return i},pos=g.attributes.position,seen=new Map();
+for(let i=0;i<n;i++){const key=pos.getX(i)+","+pos.getY(i)+","+pos.getZ(i);if(seen.has(key))P[f(i)]=f(seen.get(key));else seen.set(key,i)}
+for(let i=0;i<ix.length;i+=3){P[f(ix[i+1])]=f(ix[i]);P[f(ix[i+2])]=f(ix[i])}
+const size=new Map();for(let i=0;i<n;i++)size.set(f(i),(size.get(f(i))||0)+1);
+const order=[...size].sort((a,b)=>b[1]-a[1]).map(x=>x[0]),rank=new Map(order.map((r,i)=>[r,i])),col=new Float32Array(n*3);
+for(let i=0;i<n;i++){const k=rank.get(f(i)),c=PAL[k<2?2:k<12?0:[5,0,5,1,0,5,3,0][k%8]].color;col.set([c.r,c.g,c.b],i*3)}
+g.setAttribute("color",new T.BufferAttribute(col,3))};
+const tone=m=>{const c=m.color,h={};c.getHSL(h);return PAL[h.s>.5&&h.l>.05?(h.h<.05||h.h>.9?1:h.h<.2?3:4):h.l<.03?2:h.l<.3?5:0]};
+const repaint=o=>{if(S[k][5]){o.traverse(x=>{if(x.isMesh&&x.userData.orig)x.material=x.userData.orig});return}if(S[k][1]==="blow"){o.traverse(m=>{if(m.isMesh&&m.userData.orig)m.material=m.userData.orig});return}
+if(S[k][1]==="nel"){o.traverse(m=>{if(m.isMesh){m.userData.orig||=m.material;byPart(m.geometry);m.material=paint?VC:m.userData.orig}});return}
+if(S[k][1]==="f6"){o.traverse(m=>{if(m.isMesh){m.userData.orig||=m.material;m.material=paint?tone(m.userData.orig):m.userData.orig}});return}const by=new Map();o.traverse(m=>{if(m.isMesh){m.userData.orig||=m.material;const id=m.userData.orig.uuid;by.set(id,(by.get(id)||0)+m.geometry.attributes.position.count)}});
+const order=[...by].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);o.traverse(m=>{if(m.isMesh)m.material=paint?PAL[order.indexOf(m.userData.orig.uuid)%PAL.length]:m.userData.orig})};
+show=async()=>{const id=S[k][1];want=id;if(cur){sc.remove(cur);cur=null}
+if(!id){$("msg").textContent="Εδώ θα μπει ο 4ος κινητήρας.";return}
+$("msg").textContent="Φορτώνει…";
+try{if(id==="slick")cache[id]||=Promise.resolve(slickModel());
+cache[id]||=L.loadAsync(id+".glb").then(g=>{const o=g.scene;o.updateMatrixWorld(true);const b=new T.Box3().setFromObject(o),z=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),f=2/z.length(),w=new T.Group();o.position.sub(c);w.add(o);w.scale.setScalar(f);return w});
+const o=await cache[id];$("paint").hidden=!!S[k][5];if(want!==id)return;if(cur)sc.remove(cur);cur=o;repaint(o);sc.add(o);$("msg").textContent=""}catch(e){delete cache[id];$("msg").textContent="Το μοντέλο δεν φόρτωσε.";console.error(e)}};
+$("paint").onclick=()=>{paint=!paint;$("paint").setAttribute("aria-pressed",paint);if(cur)repaint(cur)};
+$("view").dataset.ok=1;r.setAnimationLoop(()=>{oc.update();r.render(sc,cam)});show();
+}catch(e){$("msg").textContent="Η 3D προβολή δεν άνοιξε σε αυτή τη συσκευή.";console.error(e)}
+</script></body></html>
