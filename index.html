@@ -590,7 +590,7 @@ const $=document.getElementById("app"),$$=i=>document.getElementById(i);
 /* ---- Αποστολή αποτελεσμάτων στον καθηγητή (προαιρετική) ----
    Βάλε εδώ τη διεύθυνση του Google Apps Script (βλέπε ΟΔΗΓΙΕΣ) και το ίδιο κλειδί με του script.
    Αν η RESULTS_URL είναι κενή, δεν στέλνεται τίποτα. */
-const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v370";
+const RESULTS_URL="https://script.google.com/macros/s/AKfycbxTsRypouAOHG01jLq_i8qeU2p6K-JSeNS60VXb19GWERRxxVUR2OQvTGKXgUkpKmDlsw/exec",RESULTS_KEY="pim-2026-xyz",APPV="pim-v371";
 const st={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const voc=n=>{n=String(n||"").trim();if(!/^[Α-Ωα-ωΆ-Ώά-ώϊϋΐΰ]+$/.test(n))return n;const l=n.toLowerCase();
  if(/(ιος|ειος)$/.test(l)&&n.length>5)return n.slice(0,-2)+"ε";if(/ος$/.test(l))return n.slice(0,-1);if(/ης$/.test(l)||/ας$/.test(l))return n.slice(0,-1);return n};
@@ -2495,7 +2495,10 @@ function mount(host,sel,color,num,opt){opt=opt||{};let cv=document.createElement
  cv.addEventListener("wheel",e=>{e.preventDefault();st.dist=Math.max(opt.minD||5.2,Math.min(opt.maxD||12,st.dist*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
  let last=performance.now(),wa=0;const fs=()=>(opt.co||opt.dr)?(win&&!opt.portrait?Math.max(.55,Math.min(.85,(win.y1-win.y0)*(win.xc!==undefined&&!win.x0?1.9:1.2))):opt.fsc||(car.bb?Math.max(.9,Math.min(1.5,(car.bb.x1-car.bb.x0)/4.2)):Math.max(.9,Math.min(1.25,car.T.L/4.4)))):1;
   let trkP=0,trkL=0;
- function frame(now){if(!st.live)return;if(!opt.sprite&&!document.body.contains(cv)){destroy();return}
+ function frame(now){try{frameStep(now)}catch(e){if(!st.live)return;try{DV&&DV.err&&DV.err(e)}catch(_){}requestAnimationFrame(frame)}}
+ /* αν η συσκευή κόψει τα γραφικά (συμβαίνει σε iPhone), το λέμε αντί να μένει παγωμένη η εικόνα */
+ cv.addEventListener("webglcontextlost",e=>{e.preventDefault();if(st.live&&DV&&DV.lost)DV.lost()});
+ function frameStep(now){if(!st.live)return;if(!opt.sprite&&!document.body.contains(cv)){destroy();return}
   const raw=now-last,dt=Math.min(.05,raw/1000);last=now;const t=now/1000;if(DV){DV.ft=DV.ft*.93+raw*.07;if(now-DV.t0>1200){DV.t0=now;if(DV.ft>27&&DV.rs>.7){DV.dn=(DV.dn||0)+1;DV.up=0;if(DV.dn>=3){DV.rs=Math.max(.7,DV.rs-.1);DV.dn=0}}else if(DV.ft<13&&DV.rs<DV.rsMax){DV.up=(DV.up||0)+1;DV.dn=0;if(DV.up>=8){DV.rs=Math.min(DV.rsMax,DV.rs+.05);DV.up=0}}else{DV.dn=0;DV.up=0}}DV.tick(dt)}if(CO){let tg=opt.sprite?(opt.hyS||.2):DV?-DV.s.steer*.7:st.yaw-Math.PI/2;tg=Math.atan2(Math.sin(tg),Math.cos(tg));tg=Math.max(-1.25,Math.min(1.25,tg));hy+=(tg-hy)*Math.min(1,dt*6)}
   const dpr=Math.min(2,window.devicePixelRatio||1)*(DV?DV.rs:1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   if(!st.drag){st.idle+=dt;st.yaw+=st.vy;st.vy*=.92;if(st.idle>2.2&&!opt.still)st.yaw+=dt*.32*Math.min(1,(st.idle-2.2))}
@@ -2579,6 +2582,9 @@ function rideRefresh(force){try{if(!P||!P.code)return;if(!force&&Date.now()-RCt<
 const glOK=(()=>{let v=null;return()=>{if(v!==null)return v;try{const c=document.createElement("canvas");v=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){v=false}return v}})();
 const rideBad=()=>{try{const t=+localStorage.getItem("ridebad")||0;return t&&Date.now()-t<3*864e5}catch(e){return false}};
 const rideOK=()=>{try{if(rideDev())return true;return!!RCget().on&&glOK()&&!rideBad()}catch(e){return false}};
+/* αν η προηγούμενη βόλτα δεν έκλεισε κανονικά (κόλλησε ή έκλεισε η σελίδα), στέλνουμε αναφορά */
+const RIDEPREV=(()=>{try{const v=localStorage.getItem("pim_ride_live");localStorage.removeItem("pim_ride_live");return JSON.parse(v||"null")}catch(e){return null}})();
+setTimeout(()=>{try{const x=RIDEPREV;if(!x||!P||!P.code)return;if(!x.h)rideReport({msg:("auto: η βόλτα διακόπηκε απρόσμενα · "+x.i).slice(0,390),fps:x.fps},true)}catch(e){}},6000);
 function rideSlow(f){try{localStorage.setItem("ridebad",String(Date.now()));rideReport({msg:"auto: αργή συσκευή, "+Math.round(f)+" fps",fps:Math.round(f)},true)}catch(e){}}
 function rideReport(x,auto){x=x||{};let msg=x.msg||"";if(!auto){const r=prompt("Τι πρόβλημα είδες; (π.χ. κόλλησε, δεν φάνηκε κάτι)","");if(r===null)return;msg=r}
  const info={ua:String(navigator.userAgent).slice(0,170),w:innerWidth,h:innerHeight,dpr:window.devicePixelRatio||1,gl:glOK()?1:0,fps:x.fps||0,pwa:matchMedia("(display-mode: standalone)").matches?1:0,ls:innerWidth>innerHeight?1:0};
@@ -2625,7 +2631,7 @@ function stageGo(w,k){
    if(!was){UNL={w,k};pend=()=>cardReveal(w,k,()=>{if(UNL)world(w)},true)}
    return was?"Το σημείο ελέγχου το είχες ήδη περάσει.":"🏁 <b>Σημείο ελέγχου "+(k+1)+" περασμένο!</b> "+"★".repeat(r.qOK>=3?3:2)},
   onExit:()=>{try{world(w);if(pend){const f=pend;pend=null;setTimeout(f,500)}}catch(e){}}})}catch(e){try{rideReport({msg:"auto: αποτυχία σταδίου "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Το στάδιο δεν ξεκίνησε")}};
- if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=360";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε το στάδιο. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=361";sc.onload=run;sc.onerror=()=>alert("Δεν φορτώθηκε το στάδιο. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 function rideMenu(){
  if(totXP()<100){alert("Η βόλτα ξεκλειδώνεται στα 100 XP");return}
  const im=e=>"background-image:url(img/tr"+e+".webp)",dE=Math.floor(Date.now()/864e5)%4,sr=k=>rideStarTxt(k).replace(/<\/?small>/g,"").trim(),cd=(v,e,n,k)=>`<button data-rd="${v}" style="${im(e)}"><span>${n}<small>${sr(k)}</small></span></button>`;
@@ -2638,7 +2644,7 @@ function rideGo(seed){
  const dS=Math.floor(Date.now()/864e5),sd=BR?"brake":typeof seed==="number"?seed:dS,tn=BR?"🛑 Δοκιμή φρένου":sd===dS?"Πίστα της ημέρας":({3:"🏙️ Πόλη",4:"🌲 Δάσος",5:"🏜️ Έρημος",6:"❄️ Χιόνι",9:"⛰️ Βουνό της ερήμου"})[sd]||"🎲 Τυχαία πίστα #"+sd,rk=rideSpec(carSel().t).r;
  const run=()=>{try{RIDE.start({profile:{code:P.code},seed:sd,trackName:tn,rank:rk,drift:rideSpec(carSel().t).d,xp:totXP(),wxAll:TST(),onNew:()=>rideGo(1+Math.floor(Math.random()*89999)),onBrake:()=>rideGo("brake"),eng:engProf(carSel().t),engL:()=>engLayFor(carSel().t),sndOn:sndOn(),fuel:fuelTxt,tryFuel:fuelUse,left:s=>rideDev()?999:rideCap()-(st.get(rideDay(),0)||0)-s,onTime:s=>{try{st.set(rideDay(),Math.round((st.get(rideDay(),0)||0)+s))}catch(e){}},report:rideReport,onSlow:rideSlow,nitro:carSel().a.indexOf("nitro")>=0,sel:carSel(),color:carC(),num:carNum(),co:carCo()||null,dr:carDr(),
   gl:rideGL(),onFinish:r=>{if(r.drift>0)medBump("dr",Math.min(1500,Math.round(r.drift)));const dy=new Date().toISOString().slice(0,10),k="rd:"+P.code+":"+dy,g=r.med==="🥇"?30:r.med==="🥈"?20:10,out=[];let xp=0;if(!st.get(k,0)){st.set(k,1);xp+=g;out.push("+"+g+" XP")}const sk=rideStarKey(sd,dS);if(sk){const o=st.get("rstar:"+P.code,{})||{};if((o[sk]||0)<r.stars){o[sk]=r.stars;st.set("rstar:"+P.code,o)}}const gk="rg:"+P.code+":"+dy;if(r.goal&&!st.get(gk,0)){st.set(gk,1);xp+=15;out.push("🎯 +15 XP"+(fuelAdd(1)?" · ⛽ +1":""))}const sk2="rs:"+P.code+":"+dy;if(r.syl&&!st.get(sk2,0)){st.set(sk2,1);xp+=10;out.push("🎓 +10 XP")}const fk="r3:"+P.code+":"+dy;if(r.stars>=3&&!st.get(fk,0)){st.set(fk,1);if(fuelAdd(1))out.push("⭐⭐⭐ ⛽ +1")}const lg=rideGLupd(r.goal,!!st.get(gk,0));if(lg)out.push(lg);if(xp){st.set("bonus:"+P.code,bonusXP()+xp);try{sfx.streak()}catch(e){}}return out.join(" · ")}})}catch(e){try{rideReport({msg:"auto: αποτυχία εκκίνησης "+String(e&&e.message).slice(0,120)},true)}catch(_){}alert("Η βόλτα δεν ξεκίνησε")}};
- if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=360";sc.onload=()=>run();sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
+ if(window.RIDE)run();else{const sc=document.createElement("script");sc.src="ride.js?v=361";sc.onload=()=>run();sc.onerror=()=>alert("Δεν φορτώθηκε η βόλτα. Έλεγξε τη σύνδεσή σου.");document.head.appendChild(sc)}}
 const carCo=()=>{try{const p=pget();return p.co&&coGot(p.co)?p.co:""}catch(e){return""}};
 const coImg=(id,cls)=>`<img class="${cls||"coi"}" src="cars/co/${id}.webp" alt="">`;
 const coLine=(id,k,n)=>{const a=COMP[id][k];return a[Math.floor(Math.random()*a.length)].replace("{n}",n)};
