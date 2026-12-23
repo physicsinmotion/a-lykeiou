@@ -1,4 +1,4 @@
-const CACHE = "pim-v386";
+const CACHE = "pim-v387";
 const FILES = ["./", "index.html","qg.html", "mp4mux.js", "month.js","garage.js","start.js","tips.js","steps.js","coach.js","live.js", "questions.js", "mp.js", "ride.js","img/tr0.webp","img/tr1.webp","img/tr2.webp","img/tr3.webp","img/tr4.webp","img/dirt.webp","img/trr.webp", "schools.js", "arc.js", "nat.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "img/kin.webp", "img/dyn1.webp"];
 
 // Εικόνες και 3D μοντέλα: δική τους αποθήκη που μένει στις ενημερώσεις (κατεβαίνουν μόνο όσες λείπουν)
